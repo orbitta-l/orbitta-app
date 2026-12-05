@@ -5,7 +5,7 @@
 ---
 
 O Orbitta é uma ferramenta de gestão de talentos projetada para líderes que desejam acompanhar e impulsionar o desenvolvimento técnico e comportamental de suas equipes. Consolidamos avaliações de competências em indicadores visuais de maturidade e evolução, auxiliando a tomada de decisão e o planejamento de desenvolvimento individual e coletivo.
-
+ 
 | FUNCIONALIDADES | DESCRIÇÃO
 ------------ | -------------
 `Painel de Maturidade da Equipe` | `Oferece ao líder uma visão macro e instantânea da distribuição de maturidade de toda a sua equipe.`
