@@ -1,0 +1,218 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1000" width="1400" height="1000" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .sm{font-size:11.5px;fill:#475569}
+      .h{font-size:12px;font-weight:700;fill:#475569;letter-spacing:.6px}
+      .ln{stroke:#334155;stroke-width:1.6;fill:none}
+      .dl{stroke:#64748b;stroke-width:1.4;fill:none;stroke-dasharray:5 3}
+      .src{fill:#eef2f7;stroke:#64748b;stroke-width:1.4}
+      .code{fill:#e0f2fe;stroke:#0284c7;stroke-width:1.4}
+      .ai{fill:#fef3c7;stroke:#d97706;stroke-width:1.4}
+      .data{fill:#dcfce7;stroke:#16a34a;stroke-width:1.4}
+      .sec{fill:#fee2e2;stroke:#dc2626;stroke-width:1.4}
+      .usr{fill:#ede9fe;stroke:#7c3aed;stroke-width:1.4}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1400" height="1000" fill="#ffffff"/>
+
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f172a">ORBITTA · Fluxo de dados (funcional no MVP)</text>
+  <text x="30" y="66" class="s">Quem escreve cada dado, o que o sistema faz com ele e quem pode ver o resultado. Tudo que sai passa pelo filtro de visibilidade.</text>
+
+  <text x="30" y="102" class="h">ENTRADAS · QUEM ESCREVE</text>
+  <text x="380" y="102" class="h">PROCESSAMENTO</text>
+  <text x="1060" y="102" class="h">SAÍDAS · QUEM VÊ</text>
+
+  <!-- ENTRADAS -->
+  <rect x="30" y="115" width="300" height="95" rx="8" class="usr"/>
+  <text x="44" y="140" class="t">① RH</text>
+  <text x="44" y="162" class="s">missão, valores, cargos e documentos;</text>
+  <text x="44" y="181" class="s">prioridades e fornecedores de cursos</text>
+
+  <rect x="30" y="230" width="300" height="95" rx="8" class="src"/>
+  <text x="44" y="255" class="t">② Quadro (Jira, só leitura)</text>
+  <text x="44" y="277" class="s">bloco ORBITTA escrito pelo liderado:</text>
+  <text x="44" y="296" class="s">tecnologias, dificuldade 1–5, impedimento, ajuda</text>
+
+  <rect x="30" y="345" width="300" height="115" rx="8" class="usr"/>
+  <text x="44" y="370" class="t">③ Liderado</text>
+  <text x="44" y="392" class="s">currículo, autoavaliação em situações,</text>
+  <text x="44" y="411" class="s">interesses, ajustes na trilha e provas</text>
+  <text x="44" y="430" class="s">de etapa (card, mini projeto, certificado)</text>
+
+  <rect x="30" y="480" width="300" height="95" rx="8" class="usr"/>
+  <text x="44" y="505" class="t">④ Líder técnico</text>
+  <text x="44" y="527" class="s">avaliação comportamental semestral;</text>
+  <text x="44" y="546" class="s">perguntas ao copiloto</text>
+
+  <rect x="30" y="595" width="300" height="80" rx="8" class="usr"/>
+  <text x="44" y="620" class="t">⑤ Liderado que sai da empresa</text>
+  <text x="44" y="642" class="s">autoriza (ou não) ficar na base de talentos</text>
+
+  <!-- PROCESSAMENTO -->
+  <rect x="380" y="112" width="620" height="740" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.4"/>
+
+  <rect x="395" y="125" width="230" height="75" rx="8" class="ai"/>
+  <text x="407" y="149" class="t">Gerador de modelos</text>
+  <text x="407" y="168" class="s">e rubricas (Sonnet 5.5)</text>
+  <text x="407" y="187" class="sm">usa também CBO e SFIA</text>
+  <rect x="645" y="125" width="120" height="75" rx="8" class="usr"/>
+  <text x="657" y="155" class="t">RH aprova</text>
+  <text x="657" y="176" class="s">ou ajusta</text>
+  <rect x="785" y="125" width="200" height="75" rx="8" class="data"/>
+  <text x="797" y="149" class="t">Modelos de cargo</text>
+  <text x="797" y="168" class="s">e rubricas aprovados</text>
+  <path d="M330,162 L393,162" class="ln" marker-end="url(#a)"/>
+  <path d="M625,162 L643,162" class="ln" marker-end="url(#a)"/>
+  <path d="M765,162 L783,162" class="ln" marker-end="url(#a)"/>
+
+  <rect x="395" y="240" width="170" height="75" rx="8" class="code"/>
+  <text x="407" y="264" class="t">Conector diário</text>
+  <text x="407" y="285" class="s">1x/dia + botão</text>
+  <text x="407" y="302" class="s">"sincronizar agora"</text>
+  <rect x="585" y="240" width="180" height="75" rx="8" class="code"/>
+  <text x="597" y="264" class="t">Leitor do bloco</text>
+  <text x="597" y="285" class="s">código (regex);</text>
+  <text x="597" y="302" class="s">sem IA, sem custo</text>
+  <rect x="785" y="240" width="200" height="75" rx="8" class="ai"/>
+  <text x="797" y="264" class="t">Extrator (Haiku 5.5)</text>
+  <text x="797" y="285" class="s">só o texto livre</text>
+  <text x="797" y="302" class="s">da dificuldade</text>
+  <path d="M330,277 L393,277" class="ln" marker-end="url(#a)"/>
+  <path d="M565,277 L583,277" class="ln" marker-end="url(#a)"/>
+  <path d="M765,277 L783,277" class="ln" marker-end="url(#a)"/>
+
+  <rect x="395" y="350" width="590" height="85" rx="8" class="data"/>
+  <text x="407" y="376" class="t">Base de evidências</text>
+  <text x="407" y="398" class="s">por liderado e por time · cada dado guarda a origem e o link do card · nunca o card inteiro</text>
+  <text x="407" y="418" class="s">currículo e autoavaliação entram como evidência fraca: sozinhos, nunca sobem nível</text>
+  <path d="M675,315 L675,348" class="ln" marker-end="url(#a)"/>
+  <path d="M885,315 L885,348" class="ln" marker-end="url(#a)"/>
+  <path d="M330,395 L393,395" class="ln" marker-end="url(#a)"/>
+  <path d="M330,515 L360,515 L360,420 L393,420" class="ln" marker-end="url(#a)"/>
+
+  <path d="M690,435 L690,468" class="ln" marker-end="url(#a)"/>
+  <rect x="395" y="470" width="185" height="70" rx="8" class="code"/>
+  <text x="407" y="494" class="t">Barreiras</text>
+  <text x="407" y="514" class="s">nota alta repetida na</text>
+  <text x="407" y="530" class="s">mesma tecnologia</text>
+  <rect x="597" y="470" width="185" height="70" rx="8" class="code"/>
+  <text x="609" y="494" class="t">Necessidades</text>
+  <text x="609" y="514" class="s">tecnologias de todos os</text>
+  <text x="609" y="530" class="s">quadros + prioridades RH</text>
+  <rect x="799" y="470" width="185" height="70" rx="8" class="ai"/>
+  <text x="811" y="494" class="t">Trilha e conteúdos</text>
+  <text x="811" y="514" class="s">Sonnet 5.5 + busca;</text>
+  <text x="811" y="530" class="s">até 3 etapas ativas</text>
+
+  <rect x="395" y="560" width="185" height="70" rx="8" class="ai"/>
+  <text x="407" y="584" class="t">Comprovação</text>
+  <text x="407" y="604" class="s">card com nota menor,</text>
+  <text x="407" y="620" class="s">ou IA confere a prova</text>
+  <rect x="597" y="560" width="185" height="70" rx="8" class="code"/>
+  <text x="609" y="584" class="t">Maturidade</text>
+  <text x="609" y="604" class="s">e prontidão: regras da</text>
+  <text x="609" y="620" class="s">rubrica, sem IA</text>
+  <rect x="799" y="560" width="185" height="70" rx="8" class="code"/>
+  <text x="811" y="584" class="t">Alertas</text>
+  <text x="811" y="604" class="s">barreira sem trilha ou</text>
+  <text x="811" y="620" class="s">etapa parada</text>
+
+  <path d="M985,162 L995,162 L995,550 L690,550 L690,558" class="dl" marker-end="url(#a)"/>
+  <text x="1003" y="330" class="sm" transform="rotate(90 1003 330)">rubricas</text>
+
+  <path d="M540,630 L540,658" class="ln" marker-end="url(#a)"/>
+  <path d="M842,630 L842,658" class="ln" marker-end="url(#a)"/>
+  <rect x="395" y="660" width="290" height="75" rx="8" class="ai"/>
+  <text x="407" y="684" class="t">Copiloto do líder (Sonnet 5.5)</text>
+  <text x="407" y="704" class="s">só evidências do próprio time;</text>
+  <text x="407" y="721" class="s">cada resposta com o link da origem</text>
+  <rect x="700" y="660" width="285" height="75" rx="8" class="ai"/>
+  <text x="712" y="684" class="t">Relatórios (Sonnet 5.5)</text>
+  <text x="712" y="704" class="s">estágio (Lei 11.788), líder revisa;</text>
+  <text x="712" y="721" class="s">resumo executivo mensal</text>
+
+  <rect x="395" y="760" width="290" height="75" rx="8" class="data"/>
+  <text x="407" y="784" class="t">Base de talentos</text>
+  <text x="407" y="804" class="s">só conquistas e contato;</text>
+  <text x="407" y="821" class="s">sem autorização, tudo é apagado</text>
+  <rect x="700" y="760" width="285" height="75" rx="8" class="code"/>
+  <text x="712" y="784" class="t">Card, figurinha e álbum</text>
+  <text x="712" y="804" class="s">só conquistas; nunca nota,</text>
+  <text x="712" y="821" class="s">dificuldade ou barreira aberta</text>
+  <path d="M330,635 L360,635 L360,797 L393,797" class="ln" marker-end="url(#a)"/>
+
+  <!-- FILTRO -->
+  <rect x="1012" y="112" width="34" height="740" rx="8" class="sec"/>
+  <text x="1034" y="140" class="s" font-weight="700" transform="rotate(90 1034 140)">Filtro de visibilidade por perfil (LGPD) · antes de qualquer tela, relatório ou chamada à IA</text>
+  <path d="M985,505 L1010,505" class="ln" marker-end="url(#a)"/>
+  <path d="M985,697 L1010,697" class="ln" marker-end="url(#a)"/>
+  <path d="M985,797 L1010,797" class="ln" marker-end="url(#a)"/>
+
+  <!-- SAÍDAS -->
+  <rect x="1060" y="115" width="310" height="115" rx="8" class="usr"/>
+  <text x="1074" y="140" class="t">Liderado</text>
+  <text x="1074" y="162" class="s">trilha em etapas, que pode ajustar;</text>
+  <text x="1074" y="181" class="s">progressão de carreira sem número;</text>
+  <text x="1074" y="200" class="s">próprio card; aviso de quem viu</text>
+  <text x="1074" y="218" class="sm">número de maturidade só se pedir</text>
+
+  <rect x="1060" y="245" width="310" height="150" rx="8" class="usr"/>
+  <text x="1074" y="270" class="t">Líder técnico (só o próprio time)</text>
+  <text x="1074" y="292" class="s">competências demonstradas, barreiras,</text>
+  <text x="1074" y="311" class="s">impedimentos por categoria;</text>
+  <text x="1074" y="330" class="s">maturidade e prontidão; alertas;</text>
+  <text x="1074" y="349" class="s">copiloto; relatório de estágio;</text>
+  <text x="1074" y="368" class="s">prévia do resumo executivo</text>
+
+  <rect x="1060" y="410" width="310" height="95" rx="8" class="usr"/>
+  <text x="1074" y="435" class="t">RH</text>
+  <text x="1074" y="457" class="s">aprovações; maturidade e prontidão;</text>
+  <text x="1074" y="476" class="s">pedidos de revisão (LGPD, art. 20)</text>
+
+  <rect x="1060" y="520" width="310" height="80" rx="8" class="usr"/>
+  <text x="1074" y="545" class="t">Diretoria</text>
+  <text x="1074" y="567" class="s">resumo executivo agregado, sem nomes</text>
+  <text x="1074" y="586" class="s">nem códigos</text>
+
+  <rect x="1060" y="615" width="310" height="80" rx="8" class="usr"/>
+  <text x="1074" y="640" class="t">Outros líderes</text>
+  <text x="1074" y="662" class="s">álbum: busca por competência comprovada</text>
+
+  <rect x="1060" y="710" width="310" height="95" rx="8" class="usr"/>
+  <text x="1074" y="735" class="t">Futuras vagas (mesma empresa)</text>
+  <text x="1074" y="757" class="s">base de talentos, só com autorização</text>
+  <text x="1074" y="776" class="s">revogável; nunca sai da empresa</text>
+
+  <path d="M1046,172 L1058,172" class="ln" marker-end="url(#a)"/>
+  <path d="M1046,320 L1058,320" class="ln" marker-end="url(#a)"/>
+  <path d="M1046,457 L1058,457" class="ln" marker-end="url(#a)"/>
+  <path d="M1046,560 L1058,560" class="ln" marker-end="url(#a)"/>
+  <path d="M1046,655 L1058,655" class="ln" marker-end="url(#a)"/>
+  <path d="M1046,757 L1058,757" class="ln" marker-end="url(#a)"/>
+
+  <!-- Ciclo -->
+  <rect x="30" y="700" width="300" height="135" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <text x="44" y="724" class="t">Ciclo de desenvolvimento</text>
+  <text x="44" y="746" class="s">a trilha leva o liderado a aplicar no</text>
+  <text x="44" y="765" class="s">card ou num mini projeto; a prova</text>
+  <text x="44" y="784" class="s">volta por ③ como evidência; a etapa</text>
+  <text x="44" y="803" class="s">só fecha quando comprovada, e a</text>
+  <text x="44" y="822" class="s">maturidade só sobe com evidência</text>
+
+  <!-- Rodapé -->
+  <text x="30" y="885" class="s"><tspan font-weight="700">Guardado:</tspan> só o que foi extraído do bloco, com link para o card. <tspan font-weight="700">Na saída:</tspan> dados individuais apagados; ficam agregados anônimos e, se autorizado, o card na base de talentos.</text>
+  <text x="30" y="907" class="s"><tspan font-weight="700">Busca de conteúdos:</tspan> a consulta leva só o tema (ex.: "testes em React"), nunca dados de uma pessoa. <tspan font-weight="700">Agregados:</tspan> só com 5 pessoas ou mais.</text>
+  <g transform="translate(30,950)">
+    <rect x="0" y="-13" width="16" height="16" class="src"/><text x="22" y="0" class="sm">fonte externa</text>
+    <rect x="125" y="-13" width="16" height="16" class="code"/><text x="147" y="0" class="sm">código (sem IA)</text>
+    <rect x="265" y="-13" width="16" height="16" class="ai"/><text x="287" y="0" class="sm">usa IA (Claude)</text>
+    <rect x="400" y="-13" width="16" height="16" class="data"/><text x="422" y="0" class="sm">dados</text>
+    <rect x="480" y="-13" width="16" height="16" class="sec"/><text x="502" y="0" class="sm">privacidade</text>
+    <rect x="590" y="-13" width="16" height="16" class="usr"/><text x="612" y="0" class="sm">pessoas</text>
+  </g>
+</svg>

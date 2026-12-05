@@ -1,36 +1,33 @@
-<img width="3743" height="1070" alt="Image" src="https://github.com/user-attachments/assets/2c7fb0e1-db8f-4b9c-89f6-04ce2a6c3deb" />
+# ORBITTA
 
-> **Transformando gestão em liderança estratégica.** Uma plataforma digital que alinha líderes e liderados, fornecendo clareza sobre o desempenho atual e um plano de voo para o próximo nível.
+Plataforma que transforma o trabalho real do quadro ágil (Jira) em desenvolvimento do liderado. O liderado escreve um bloco curto na descrição do card; o sistema extrai evidências, detecta barreiras e monta trilhas que só fecham quando comprovadas no trabalho. O líder técnico recebe um painel e um copiloto, sem carga extra.
 
----
+O projeto está em refatoração para o MVP da demonstração de 11/12/2026. O modelo antigo, de avaliação manual por notas, foi retirado do código.
 
-O Orbitta é uma ferramenta de gestão de talentos projetada para líderes que desejam acompanhar e impulsionar o desenvolvimento técnico e comportamental de suas equipes. Consolidamos avaliações de competências em indicadores visuais de maturidade e evolução, auxiliando a tomada de decisão e o planejamento de desenvolvimento individual e coletivo.
- 
-| FUNCIONALIDADES | DESCRIÇÃO
------------- | -------------
-`Painel de Maturidade da Equipe` | `Oferece ao líder uma visão macro e instantânea da distribuição de maturidade de toda a sua equipe.`
-`Comparador de Perfil (“VERSUS”)` | `Compara visualmente as competências atuais do liderado com o perfil ideal esperado para seu cargo.`
-`Gráfico de Gap de Conhecimento` | `Detalha as lacunas e pontos fortes específicos de cada colaborador, servindo de base para planos de ação.`
-`Avaliação por Competências` | `Dá ao líder técnico a possibilidade de avaliar as competências técnicas e comportamentais de cada liderado.`
-`Banco de Talentos` | `Promove a retenção de talentos e a visualização do liderado mai adequado para assumir aquela determinada função proposta`
+## Documentos
 
-### 💡 Fundamentação e Metodologia
-A Plataforma Orbitta integra diversas teorias de gestão para formar um sistema robusto. As três principais bases metodológicas são:
-* **Gestão de Competências:** A funcionalidade central da Orbitta, inspirada nos conceitos de Fleury e Fleury (2001) e Spencer e Spencer (1993), permite mapear conhecimentos, habilidades e atitudes (Conhecimento, Habilidade, Atitude) de cada colaborador. Isso se traduz em trilhas personalizadas de desenvolvimento e feedbacks estruturados.
-* **Liderança Situacional:** Baseada em Hersey e Blanchard (1998), a plataforma aplica este conceito por meio de dashboards de maturidade que refletem o nível de autonomia e competência do liderado, sugerindo estilos de liderança adequados em tempo real.
-* **Metodologias Ágeis:** A estrutura da plataforma é orientada por princípios ágeis (Schwaber e Sutherland, 2020; Beck et al., 2001), promovendo autonomia, ciclos curtos de feedback e colaboração contínua.
+| Documento | Para quê |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Regras do produto e do trabalho, lidas pelo Claude Code em toda sessão |
+| [docs/PRD.md](docs/PRD.md) | Requisitos, critérios de aceite, matriz de visibilidade e roteiro da demonstração |
+| [docs/plano-refatoracao.md](docs/plano-refatoracao.md) | Passo a passo do projeto atual até o MVP |
+| [docs/backlog.md](docs/backlog.md) | Tarefas por dia e por frente |
+| [docs/modelo-de-dados.md](docs/modelo-de-dados.md) | Modelo de dados alvo e plano de migração |
+| [docs/diagnostico.md](docs/diagnostico.md) | Roteiro para cache, lentidão e erros de conexão |
+| [docs/identidade-visual.md](docs/identidade-visual.md) | Tema espaço, cores, fontes, ícones e gráficos |
+| [docs/equipe/como-usar-o-kit.md](docs/equipe/como-usar-o-kit.md) | Instalação de skills e servidores MCP, uma vez por pessoa |
 
+## Como rodar
 
+Requisitos: Node 20 ou mais novo.
 
-### 🛠️ Tecnologias Utilizadas
+```
+npm install
+cp .env.example .env    # preencha com a URL e a chave publishable do Supabase
+npm run dev             # http://localhost:8020
+npm test
+```
 
-Este projeto foi construído com um conjunto de tecnologias modernas, focando em performance, escalabilidade e uma ótima experiência de desenvolvimento.
+## Tecnologias
 
-*   **Frontend:** React, Vite, TypeScript
-*   **Estilização:** Tailwind CSS, shadcn/ui
-*   **Gerenciamento de Estado e Dados:** TanStack Query, React Hook Form, Zod
-*   **Backend & Banco de Dados:** Supabase (Auth, Postgres, Edge Functions)
-*   **Roteamento:** React Router DOM
-*   **Visualização de Dados:** Recharts
-*   **Ícones:** Lucide React
-
+React, TypeScript e Vite; Tailwind CSS e shadcn/ui; TanStack Query; Supabase (Auth, Postgres, Edge Functions); API da Anthropic (Claude Haiku 5.5 e Sonnet 5.5) pelas Edge Functions; hospedagem do site na Vercel.

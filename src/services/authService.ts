@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabaseClient";
-import type { Session } from "@supabase/supabase-js";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 
 export interface LoginResult {
   success: boolean;
@@ -32,11 +32,13 @@ export async function getCurrentSession(): Promise<SessionResult> {
   return { session, error: error?.message };
 }
 
+// O callback precisa ser síncrono: o Supabase segura uma trava enquanto ele
+// roda, e esperar (await) outra chamada ao Supabase ali trava o login.
 export function subscribeToAuthChanges(
-  callback: (event: string, session: Session | null) => void | Promise<void>,
+  callback: (event: AuthChangeEvent, session: Session | null) => void,
 ) {
-  return supabase.auth.onAuthStateChange(async (event, session) => {
-    await callback(event, session);
+  return supabase.auth.onAuthStateChange((event, session) => {
+    callback(event, session);
   });
 }
 
