@@ -41,5 +41,6 @@ Valem em todo código, tela, consulta e prompt:
 - [docs/identidade-visual.md](docs/identidade-visual.md): tema espaço e seus limites, ícones, cores, combinações de contraste, fontes e regras de gráficos. Leia ao criar ou mudar telas, componentes, ícones, textos de interface, gráficos ou PDFs.
 - [docs/ferramentas.md](docs/ferramentas.md): qual skill ou servidor MCP usar em cada tarefa (implementar RF, depurar, banco, telas, revisão) e seus limites. Leia no início de cada tarefa.
 - [docs/solucao.md](docs/solucao.md): regras de negócio numeradas e arquitetura. Leia quando o PRD citar "regra N".
+- [docs/plano-implementacao.md](docs/plano-implementacao.md): arquitetura e pastas, fluxos (RH, primeiro acesso, cadastro, primeira avaliação, alimentação de dados), estados visuais dos gráficos, MER e ordem dos requisitos. Leia antes de criar uma funcionalidade ou pasta nova.
 - [docs/plano-refatoracao.md](docs/plano-refatoracao.md): passo a passo do projeto atual até o MVP, com o destino de cada tela. Leia antes de mexer em código antigo.
 - [docs/adr/](docs/adr/): decisões registradas e seus porquês. Leia antes de propor mudar uma delas.

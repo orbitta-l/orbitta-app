@@ -4,6 +4,7 @@
 - Prazo: partes principais até quarta, 9/12; demonstração em 11/12
 - Base: levantamento do banco em 5/12 e leitura do código do branch `dev`
 - Documentos do kit citados: CLAUDE.md, docs/PRD.md, docs/modelo-de-dados.md, docs/diagnostico.md, docs/backlog.md
+- **Como construir cada parte (arquitetura, fluxos, estados visuais, MER e ordem dos requisitos): [plano-implementacao.md](plano-implementacao.md).** Onde os dois divergirem, vale o plano de implementação, que é mais recente: a ingestão começa pelo RH (modelos de cargo no núcleo) e a primeira avaliação é autoavaliação mais avaliação comportamental.
 
 **Situação em 5/12, depois da limpeza do repositório (branch `refatoracao/limpeza`):**
 
