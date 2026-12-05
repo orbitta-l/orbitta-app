@@ -41,6 +41,14 @@ import {
   SaveEvaluationInput,
   saveEvaluationTransaction,
 } from "@/services/evaluationService";
+import {
+  carregarSessaoNova,
+  concluirPrimeiroAcesso,
+  rotaInicial,
+  ROTA_PRIMEIRO_ACESSO,
+  type Perfil,
+  type SessaoNova,
+} from "@/features/auth/sessao";
 
 interface MemberXYData {
   liderado_id: number;
@@ -51,7 +59,14 @@ interface MemberXYData {
 
 interface AuthContextType {
   session: Session | null;
+  /** Perfil do esquema antigo (tabela usuario). */
   profile: Usuario | null;
+  /** Esquema novo: pessoa, perfis e empresa. Null para quem só existe no antigo. */
+  pessoa: SessaoNova["pessoa"] | null;
+  perfis: Perfil[];
+  empresa: SessaoNova["empresa"] | null;
+  /** Tela de entrada da pessoa logada (ou null sem cadastro). */
+  destinoInicial: string | null;
   isAuthenticated: boolean;
   login: (
     email: string,
@@ -98,6 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionReady, setSessionReady] = useState(false);
   // De qual usuário é o perfil carregado; evita mostrar a tela antes do perfil chegar.
   const [profileOwner, setProfileOwner] = useState<string | null>(null);
+  const [sessaoNova, setSessaoNova] = useState<SessaoNova | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isRecoveryFlow =
@@ -220,6 +236,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const updateFirstLoginStatus = useCallback(
     async (authUid: string) => {
       try {
+        // Esquema novo: a marca de primeiro acesso fica em pessoas.
+        if (sessaoNova) {
+          await concluirPrimeiroAcesso();
+          setSessaoNova({ ...sessaoNova, pessoa: { ...sessaoNova.pessoa, primeiro_acesso: false } });
+          return { success: true, updatedProfile: null };
+        }
+
         const result = await updateFirstLoginStatusOnUsuarioTable(authUid);
         if (!result.success) {
           throw new Error(
@@ -237,7 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: e.message };
       }
     },
-    [profile],
+    [profile, sessaoNova],
   );
 
   // 1. Sessão.
@@ -262,6 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) {
       setProfile(null);
+      setSessaoNova(null);
       setProfileOwner(null);
       setLiderados([]);
       setAvaliacoes([]);
@@ -272,11 +296,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let ativo = true;
-    getMyProfileRow().then(({ data: profileData, error: profileError }) => {
+    // Perfil antigo (tabela usuario) e sessão nova (pessoas e perfis), em paralelo.
+    Promise.all([getMyProfileRow(), carregarSessaoNova()]).then(([
+      { data: profileData, error: profileError },
+      novaSessao,
+    ]) => {
       if (!ativo) return;
 
+      setSessaoNova(novaSessao);
       if (profileError || !profileData) {
-        console.error("Erro ao buscar perfil via RPC ou perfil não encontrado:", profileError);
+        if (!novaSessao) console.error("Perfil não encontrado em nenhum dos esquemas:", profileError);
         setProfile(null);
       } else {
         const dbProfile = profileData as any;
@@ -308,26 +337,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathnameRef = useRef(location.pathname);
   pathnameRef.current = location.pathname;
 
-  useEffect(() => {
-    if (!profile) return;
+  const destinoInicial = useMemo(() => rotaInicial(sessaoNova, profile), [sessaoNova, profile]);
 
-    const targetDashboard =
-      profile.role === "LIDER" ? "/dashboard-lider" : "/dashboard-liderado";
-    const targetFirstLogin = "/set-new-password";
+  useEffect(() => {
+    if (!destinoInicial) return;
     const currentPath = pathnameRef.current;
 
-    if (profile.role === "LIDERADO" && profile.first_login) {
-      if (currentPath !== targetFirstLogin && !isRecoveryFlow) {
-        navigate(targetFirstLogin, { replace: true });
+    if (destinoInicial === ROTA_PRIMEIRO_ACESSO) {
+      if (currentPath !== ROTA_PRIMEIRO_ACESSO && !isRecoveryFlow) {
+        navigate(ROTA_PRIMEIRO_ACESSO, { replace: true });
       }
     } else if (
       currentPath === "/login" ||
       currentPath === "/" ||
-      (currentPath === "/set-new-password" && !isRecoveryFlow)
+      (currentPath === ROTA_PRIMEIRO_ACESSO && !isRecoveryFlow)
     ) {
-      navigate(targetDashboard, { replace: true });
+      navigate(destinoInicial, { replace: true });
     }
-  }, [profile, isRecoveryFlow, navigate]);
+  }, [destinoInicial, isRecoveryFlow, navigate]);
 
   // 4. Dados das telas: uma busca quando o perfil chega, não a cada troca de
   // página. Depois de salvar algo, as telas chamam fetchTeamData de novo.
@@ -496,6 +523,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value: AuthContextType = {
     session,
     profile,
+    pessoa: sessaoNova?.pessoa ?? null,
+    perfis: sessaoNova?.perfis ?? [],
+    empresa: sessaoNova?.empresa ?? null,
+    destinoInicial,
     isAuthenticated: !!session,
     login,
     logout,

@@ -8,6 +8,7 @@ import { Loader2 } from "lucide-react";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { DashboardLayout } from "./components/DashboardLayout";
+import type { Perfil } from "./features/auth/sessao";
 
 // Cada página vira um arquivo separado, baixado só quando é aberta.
 const Landing = lazy(() => import("./pages/Landing"));
@@ -23,6 +24,17 @@ const EvaluationList = lazy(() => import("./pages/EvaluationList"));
 const Evaluation = lazy(() => import("./pages/Evaluation"));
 const DashboardLiderado = lazy(() => import("./pages/DashboardLiderado"));
 
+// Esquema novo (docs/plano-implementacao.md, fluxos do RH, do líder e do cadastro).
+const RhInicio = lazy(() => import("./features/rh/pages/RhInicio"));
+const RhDocumentos = lazy(() => import("./features/rh/pages/RhDocumentos"));
+const RhConferencia = lazy(() => import("./features/rh/pages/RhConferencia"));
+const RhCargos = lazy(() => import("./features/rh/pages/RhCargos"));
+const RhModeloEditor = lazy(() => import("./features/rh/pages/RhModeloEditor"));
+const RhLideres = lazy(() => import("./features/rh/pages/RhLideres"));
+const PainelLider = lazy(() => import("./features/painel/pages/PainelLider"));
+const TimeLider = lazy(() => import("./features/time/pages/TimeLider"));
+const InicioLiderado = lazy(() => import("./features/painel/pages/InicioLiderado"));
+
 const queryClient = new QueryClient();
 
 const CarregandoPagina = () => (
@@ -34,6 +46,13 @@ const CarregandoPagina = () => (
 // Páginas do líder: login obrigatório, papel LIDER e barra lateral.
 const PaginaLider = ({ children }: { children: ReactNode }) => (
   <ProtectedRoute allowedRole="LIDER">
+    <DashboardLayout>{children}</DashboardLayout>
+  </ProtectedRoute>
+);
+
+// Páginas do esquema novo: login obrigatório, perfil exigido e barra lateral.
+const PaginaDoPerfil = ({ perfil, children }: { perfil: Perfil; children: ReactNode }) => (
+  <ProtectedRoute perfil={perfil}>
     <DashboardLayout>{children}</DashboardLayout>
   </ProtectedRoute>
 );
@@ -71,6 +90,19 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
+
+              {/* RH (esquema novo) */}
+              <Route path="/rh" element={<PaginaDoPerfil perfil="rh"><RhInicio /></PaginaDoPerfil>} />
+              <Route path="/rh/documentos" element={<PaginaDoPerfil perfil="rh"><RhDocumentos /></PaginaDoPerfil>} />
+              <Route path="/rh/conferencia" element={<PaginaDoPerfil perfil="rh"><RhConferencia /></PaginaDoPerfil>} />
+              <Route path="/rh/cargos" element={<PaginaDoPerfil perfil="rh"><RhCargos /></PaginaDoPerfil>} />
+              <Route path="/rh/modelos/:modeloId" element={<PaginaDoPerfil perfil="rh"><RhModeloEditor /></PaginaDoPerfil>} />
+              <Route path="/rh/lideres" element={<PaginaDoPerfil perfil="rh"><RhLideres /></PaginaDoPerfil>} />
+
+              {/* Líder técnico e liderado (esquema novo) */}
+              <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><PainelLider /></PaginaDoPerfil>} />
+              <Route path="/lider/time" element={<PaginaDoPerfil perfil="lider"><TimeLider /></PaginaDoPerfil>} />
+              <Route path="/liderado" element={<PaginaDoPerfil perfil="liderado"><InicioLiderado /></PaginaDoPerfil>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

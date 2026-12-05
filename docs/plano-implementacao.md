@@ -12,6 +12,27 @@ Decisões da equipe em 5/12/2026:
 2. A informação do RH chega por documentos. Os modelos de cargo saem deles, cruzados com a CBO e a SFIA; a IA gera, o RH edita na plataforma em cards de competência, mudando o peso de cada uma, e aprova ([ADR 0005](adr/0005-ingestao-comeca-pelo-rh.md)).
 3. O RH convida os líderes e cuida de cargos e modelos; o líder cria o próprio time e cadastra os liderados.
 
+## Situação em 6/12/2026
+
+Implementados no código (fluxos das seções 3, 4 e 5): ingestão pelo RH, primeiro acesso do líder e cadastro de liderado. Migrações aplicadas no banco em 5/12. Para terminar de ativar (Edge Functions, segredos e conta do RH), siga [equipe/ativar-fluxos-rh-lider.md](equipe/ativar-fluxos-rh-lider.md).
+
+| Parte | Onde está |
+|---|---|
+| Esquema novo: organização, RH e carreira, referências CBO e SFIA 9 conferidas | `supabase/migrations/20261205222815` a `...222933` (aplicadas no banco em 5/12) |
+| Testes de acesso (42 casos: RH, líder, liderado, outra empresa, sem login) | `supabase/tests/acesso_fluxos_rh_lider.sql` |
+| Regras de domínio puras e testadas (fontes, modelo, proposta, senha, texto) | `supabase/functions/_shared/dominio/` |
+| Envoltório único das Edge Functions, módulo único de IA, contas | `supabase/functions/_shared/` |
+| Edge Functions | `ler-documentos-rh`, `gerar-modelo-cargo`, `convidar-lider`, `criar-liderado`, `remover-liderado`, `testar-jira` |
+| Site: RH, líder, liderado; sessão com perfis; menu por perfil | `src/features/`, `src/shared/`, `src/context/AuthContext.tsx` |
+
+Diferenças em relação ao texto deste plano:
+
+- O cliente tipado (`src/shared/lib/supabase.ts`) e os tipos gerados cobrem só o esquema novo; as telas antigas seguem com o cliente sem tipo até a virada.
+- O `AuthContext` ficou em `src/context/` e carrega os dois esquemas: quem existe no novo vai para `/rh`, `/lider` ou `/liderado`; quem só existe no antigo continua nas telas antigas.
+- O painel do líder no esquema novo fica sempre inativo até o fluxo de primeira avaliação (seção 6) existir; `src/features/painel/estado.ts` já decide o estado pela contagem de avaliações concluídas.
+- A paleta centralizada e o `ChartCard` (seção 8.2) ficam para o fluxo de primeira avaliação, quando o estado ativo passa a existir. Por ora, os dois gráficos mantidos usam a prop `empty`, e o gráfico de barras não anima no estado inativo.
+- O líder também é convidado com o usuário do Jira, para ligar os cards dele quando necessário.
+
 ## 1. Visão geral
 
 O ORBITTA transforma o trabalho real do quadro ágil em desenvolvimento do liderado. A ingestão de dados acontece em três camadas, nesta ordem:
@@ -33,7 +54,7 @@ O painel do líder existe desde o primeiro acesso, em **estado inativo** (cinza)
 | Backend | Supabase Edge Functions (Deno) | IA, Jira, criação de usuários, cálculos; usa o token de quem chamou |
 | Regras de domínio | TypeScript puro em `supabase/functions/_shared/dominio/` | Leitor do bloco, barreiras, maturidade, comprovação, rubrica; testado no Vitest |
 | Banco | Postgres com migrações versionadas, `pg_cron` | Esquema, RLS, `pode_ver()`, agenda da sincronização diária |
-| IA | Módulo único `_shared/ia.ts` (Haiku 5.5 e Sonnet 5.5) | Toda chamada passa por ele, grava `uso_ia`, remove emojis, tem tempo limite |
+| IA | Módulo único `_shared/ia.ts`, com adaptadores em `_shared/ia/`: Gemini gratuito no MVP, Claude pronto ([ADR 0006](adr/0006-ia-gratuita-no-mvp.md)) | Toda chamada passa por ele, grava `uso_ia`, remove emojis, tem tempo limite e recusa dados de pessoas no plano gratuito |
 
 ### 2.2 Pastas
 

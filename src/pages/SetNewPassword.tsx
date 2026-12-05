@@ -29,7 +29,9 @@ type PasswordFormData = z.infer<typeof passwordSchema>;
 export default function SetNewPassword() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { profile, updateFirstLoginStatus, loading: authLoading, session } = useAuth();
+  const { profile, pessoa, destinoInicial, updateFirstLoginStatus, loading: authLoading, session } = useAuth();
+  // Esquema novo (pessoas) ou antigo (usuario).
+  const primeiroAcesso = pessoa ? pessoa.primeiro_acesso : profile?.first_login;
 
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -81,15 +83,14 @@ export default function SetNewPassword() {
 
   // Evita redirecionar quem está em recuperação; só redireciona se já tiver senha definida
   useEffect(() => {
-    if (!authLoading && profile && profile.first_login === false && !isRecoveryMode) {
+    if (!authLoading && primeiroAcesso === false && destinoInicial && !isRecoveryMode) {
       toast({
         title: "Acesso não necessário",
-        description: "Sua senha já foi definida. Redirecionando para o dashboard.",
+        description: "Sua senha já foi definida. Redirecionando para o painel.",
       });
-      const dashboardPath = profile.role === "LIDER" ? "/dashboard-lider" : "/dashboard-liderado";
-      navigate(dashboardPath, { replace: true });
+      navigate(destinoInicial, { replace: true });
     }
-  }, [profile, authLoading, navigate, toast, isRecoveryMode]);
+  }, [primeiroAcesso, destinoInicial, authLoading, navigate, toast, isRecoveryMode]);
 
   const onSubmit = async (data: PasswordFormData) => {
     setIsLoading(true);
@@ -128,18 +129,20 @@ export default function SetNewPassword() {
     const authUid = session.user.id;
 
     try {
-      const { success, error: flagError } = await updateFirstLoginStatus(authUid);
-      if (!success) {
-        throw new Error(flagError || "Não foi possível finalizar seu primeiro acesso. A senha não foi alterada.");
-      }
-
+      // A senha muda antes da marca de primeiro acesso: se a troca falhar,
+      // a pessoa continua nesta tela em vez de ficar com a senha temporária.
       const { error: updateError } = await supabase.auth.updateUser({ password: data.newPassword });
       if (updateError) {
         throw updateError;
       }
 
+      const { success, error: flagError } = await updateFirstLoginStatus(authUid);
+      if (!success) {
+        throw new Error(flagError || "A senha foi trocada, mas não foi possível concluir o primeiro acesso. Entre de novo.");
+      }
+
+      // O AuthContext leva para a tela certa assim que o primeiro acesso é concluído.
       setIsSuccess(true);
-      setTimeout(() => navigate("/dashboard-liderado", { replace: true }), 3000);
     } catch (error: any) {
       toast({
         variant: "destructive",

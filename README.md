@@ -15,6 +15,8 @@ O projeto está em refatoração para o MVP da demonstração de 11/12/2026. O m
 | [docs/modelo-de-dados.md](docs/modelo-de-dados.md) | Modelo de dados alvo e plano de migração |
 | [docs/diagnostico.md](docs/diagnostico.md) | Roteiro para cache, lentidão e erros de conexão |
 | [docs/identidade-visual.md](docs/identidade-visual.md) | Tema espaço, cores, fontes, ícones e gráficos |
+| [docs/plano-implementacao.md](docs/plano-implementacao.md) | Arquitetura, fluxos, estados visuais, MER e ordem dos requisitos |
+| [docs/equipe/ativar-fluxos-rh-lider.md](docs/equipe/ativar-fluxos-rh-lider.md) | Como ativar no Supabase os fluxos do RH, do líder e do cadastro |
 | [docs/equipe/como-usar-o-kit.md](docs/equipe/como-usar-o-kit.md) | Instalação de skills e servidores MCP, uma vez por pessoa |
 
 ## Como rodar

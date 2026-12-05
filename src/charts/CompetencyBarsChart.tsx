@@ -265,6 +265,7 @@ export default function CompetencyBarsChart({ empty = false, data, defaultMode =
             barSize={40} 
             radius={[8, 8, 0, 0]} // Arredondamento no topo
             fillOpacity={0.7} // Opacidade padrão
+            isAnimationActive={!empty} // Estado inativo: sem animação (plano-implementacao.md, seção 8)
           >
             {chartData.data.map((entry, index) => (
               <Cell 
