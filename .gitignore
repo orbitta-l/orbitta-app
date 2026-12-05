@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Segredos e arquivos locais
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+supabase/.temp
+supabase/.branches

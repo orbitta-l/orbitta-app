@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 860" width="1290" height="860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <style>
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .sm{font-size:11.5px;fill:#475569}
+      .h{font-size:13px;font-weight:700;fill:#0f172a}
+      .same{fill:#f1f5f9;stroke:#94a3b8;stroke-width:1.2}
+      .ai{fill:#fef3c7;stroke:#d97706;stroke-width:1.4}
+      .data{fill:#dcfce7;stroke:#16a34a;stroke-width:1.4}
+      .sec{fill:#fee2e2;stroke:#dc2626;stroke-width:1.4}
+      .code{fill:#e0f2fe;stroke:#0284c7;stroke-width:1.4}
+      .cost{fill:#ffffff;stroke:#0f172a;stroke-width:1.2;stroke-dasharray:5 3}
+      .lab{fill:#ffffff;stroke:#334155;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1290" height="860" fill="#ffffff"/>
+
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f172a">ORBITTA · Arquitetura final: o mesmo MVP, com mais privacidade</text>
+  <text x="30" y="66" class="s">O fluxo de dados e os serviços não mudam. Mudam onde a IA roda, como os dados de cada empresa ficam separados e o controle de acesso.</text>
+
+  <text x="250" y="105" class="h">MVP (até 11/12/2026)</text>
+  <text x="760" y="105" class="h">Versão final</text>
+
+  <!-- Linha 1 -->
+  <rect x="30" y="120" width="200" height="70" rx="8" class="lab"/>
+  <text x="45" y="150" class="t">Fluxo de dados</text>
+  <text x="45" y="170" class="s">e serviços</text>
+  <rect x="250" y="120" width="490" height="70" rx="8" class="same"/>
+  <text x="265" y="150" class="s">Completo: evidências, trilhas, comprovação, maturidade,</text>
+  <text x="265" y="169" class="s">alertas, copiloto, relatórios, álbum e base de talentos</text>
+  <rect x="760" y="120" width="500" height="70" rx="8" class="same"/>
+  <text x="775" y="160" class="s">Igual ao MVP</text>
+
+  <!-- Linha 2 -->
+  <rect x="30" y="205" width="200" height="70" rx="8" class="lab"/>
+  <text x="45" y="235" class="t">Quadros</text>
+  <text x="45" y="255" class="s">conectores</text>
+  <rect x="250" y="205" width="490" height="70" rx="8" class="same"/>
+  <text x="265" y="235" class="s">Jira, só leitura</text>
+  <rect x="760" y="205" width="500" height="70" rx="8" class="code"/>
+  <text x="775" y="235" class="s">Jira, Azure DevOps e Trello, só leitura</text>
+  <text x="775" y="254" class="sm">o bloco é o mesmo; só muda o conector</text>
+
+  <!-- Linha 3: IA -->
+  <rect x="30" y="290" width="200" height="200" rx="8" class="lab"/>
+  <text x="45" y="380" class="t">Onde a IA roda</text>
+  <text x="45" y="400" class="s">a principal diferença</text>
+  <rect x="250" y="290" width="490" height="200" rx="8" class="ai"/>
+  <text x="265" y="318" class="t">API Claude padrão</text>
+  <text x="265" y="341" class="s">Haiku 5.5 e Sonnet 5.5 pela Messages API</text>
+  <text x="265" y="361" class="s">não guarda o conteúdo por padrão</text>
+  <text x="265" y="381" class="s">não treina com os dados sem permissão expressa</text>
+  <text x="265" y="405" class="s">o filtro de visibilidade só envia o necessário</text>
+  <text x="265" y="429" class="sm">exceção: conteúdo marcado pelos sistemas de segurança</text>
+  <text x="265" y="446" class="sm">da Anthropic pode ser guardado por até 2 anos</text>
+  <rect x="760" y="290" width="245" height="200" rx="8" class="ai"/>
+  <text x="775" y="318" class="t">Opção A</text>
+  <text x="775" y="338" class="t">Retenção zero (ZDR)</text>
+  <text x="775" y="361" class="s">contrato com a Anthropic:</text>
+  <text x="775" y="380" class="s">nada é guardado depois</text>
+  <text x="775" y="399" class="s">da resposta</text>
+  <text x="775" y="423" class="sm">sem Batch API; busca na web</text>
+  <text x="775" y="440" class="sm">no modo direto</text>
+  <text x="775" y="464" class="sm">pedido ao time comercial</text>
+  <rect x="1015" y="290" width="245" height="200" rx="8" class="ai"/>
+  <text x="1030" y="318" class="t">Opção B</text>
+  <text x="1030" y="338" class="t">IA na borda</text>
+  <text x="1030" y="361" class="s">modelo aberto rodando</text>
+  <text x="1030" y="380" class="s">na rede da empresa cliente:</text>
+  <text x="1030" y="399" class="s">dados pessoais não saem</text>
+  <text x="1030" y="423" class="sm">exige servidor com GPU;</text>
+  <text x="1030" y="440" class="sm">qualidade e custo a testar</text>
+  <text x="1030" y="464" class="sm">para clientes grandes</text>
+
+  <!-- Linha 4: Dados -->
+  <rect x="30" y="505" width="200" height="80" rx="8" class="lab"/>
+  <text x="45" y="540" class="t">Dados</text>
+  <text x="45" y="560" class="s">separação e chaves</text>
+  <rect x="250" y="505" width="490" height="80" rx="8" class="same"/>
+  <text x="265" y="535" class="s">PostgreSQL gerenciado (Supabase), uma empresa de demonstração</text>
+  <text x="265" y="555" class="s">só o que foi extraído do bloco + link do card</text>
+  <rect x="760" y="505" width="500" height="80" rx="8" class="data"/>
+  <text x="775" y="535" class="s">Várias empresas, cada uma isolada no banco (isolamento por linha)</text>
+  <text x="775" y="555" class="s">chave de criptografia por empresa</text>
+  <text x="775" y="573" class="sm">opção de instalar o ORBITTA na nuvem do próprio cliente</text>
+
+  <!-- Linha 5: Privacidade -->
+  <rect x="30" y="600" width="200" height="80" rx="8" class="lab"/>
+  <text x="45" y="635" class="t">Privacidade</text>
+  <text x="45" y="655" class="s">e controle</text>
+  <rect x="250" y="600" width="490" height="80" rx="8" class="sec"/>
+  <text x="265" y="628" class="s">Filtro de visibilidade por perfil e time, agregados com 5+,</text>
+  <text x="265" y="647" class="s">exclusão na saída, consentimento revogável, pedido de revisão</text>
+  <rect x="760" y="600" width="500" height="80" rx="8" class="sec"/>
+  <text x="775" y="628" class="s">Tudo do MVP + registro de auditoria (quem viu o quê e quando)</text>
+  <text x="775" y="647" class="s">+ revisão de segurança e privacidade por terceiros</text>
+
+  <!-- Custo -->
+  <rect x="30" y="705" width="1230" height="95" rx="10" class="cost"/>
+  <text x="45" y="730" class="t">Custo</text>
+  <text x="45" y="753" class="s">MVP: ≈ US$ 32/mês fixo + IA de US$ 0,27 a US$ 1,14 por liderado/mês.</text>
+  <text x="45" y="774" class="s">Opção A: depende de negociação com a Anthropic. Opção B: servidor com GPU por cliente. As duas ficam a orçar com o primeiro cliente que exigir.</text>
+
+  <g transform="translate(30,835)">
+    <rect x="0" y="-13" width="16" height="16" class="same"/><text x="22" y="0" class="sm">MVP ou igual ao MVP</text>
+    <rect x="175" y="-13" width="16" height="16" class="code"/><text x="197" y="0" class="sm">extensão</text>
+    <rect x="285" y="-13" width="16" height="16" class="ai"/><text x="307" y="0" class="sm">IA</text>
+    <rect x="350" y="-13" width="16" height="16" class="data"/><text x="372" y="0" class="sm">dados</text>
+    <rect x="435" y="-13" width="16" height="16" class="sec"/><text x="457" y="0" class="sm">privacidade</text>
+  </g>
+</svg>

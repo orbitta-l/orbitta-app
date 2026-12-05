@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1290 1030" width="1290" height="1030" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <style>
+      .t{font-size:15px;font-weight:600;fill:#0f172a}
+      .s{font-size:12.5px;fill:#334155}
+      .sm{font-size:11.5px;fill:#475569}
+      .h{font-size:11.5px;font-weight:700;fill:#475569;letter-spacing:.5px}
+      .ln{stroke:#334155;stroke-width:1.6;fill:none}
+      .src{fill:#eef2f7;stroke:#64748b;stroke-width:1.4}
+      .code{fill:#e0f2fe;stroke:#0284c7;stroke-width:1.4}
+      .ai{fill:#fef3c7;stroke:#d97706;stroke-width:1.4}
+      .data{fill:#dcfce7;stroke:#16a34a;stroke-width:1.4}
+      .sec{fill:#fee2e2;stroke:#dc2626;stroke-width:1.4}
+      .usr{fill:#ede9fe;stroke:#7c3aed;stroke-width:1.4}
+      .cost{fill:#ffffff;stroke:#0f172a;stroke-width:1.2;stroke-dasharray:5 3}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1290" height="1030" fill="#ffffff"/>
+
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#0f172a">ORBITTA · Arquitetura do MVP completo (até 11/12/2026)</text>
+  <text x="30" y="66" class="s">Todo o fluxo de dados funcionando, em forma simples, com dados de demonstração · equipe de 2 pessoas com agentes do Claude Code</text>
+
+  <!-- A. Fontes -->
+  <text x="30" y="95" class="h">FONTES</text>
+  <rect x="30" y="105" width="590" height="80" rx="8" class="src"/>
+  <text x="45" y="130" class="t">Jira Cloud (quadro de demonstração)</text>
+  <text x="45" y="151" class="s">acesso só de leitura · 5 ou mais liderados fictícios, para os agregados funcionarem</text>
+  <text x="45" y="169" class="s">bloco ORBITTA escrito pelo liderado na descrição de cada card</text>
+  <rect x="640" y="105" width="290" height="80" rx="8" class="usr"/>
+  <text x="655" y="130" class="t">Liderado e líder técnico</text>
+  <text x="655" y="151" class="s">currículo, autoavaliação, interesses, provas;</text>
+  <text x="655" y="169" class="s">avaliação semestral; perguntas ao copiloto</text>
+  <rect x="950" y="105" width="310" height="80" rx="8" class="usr"/>
+  <text x="965" y="130" class="t">RH</text>
+  <text x="965" y="151" class="s">missão, valores, cargos, prioridades,</text>
+  <text x="965" y="169" class="s">fornecedores de cursos preferidos</text>
+  <path d="M120,185 L120,223" class="ln" marker-end="url(#a)"/>
+  <path d="M785,185 L785,223" class="ln" marker-end="url(#a)"/>
+  <path d="M1105,185 L1105,223" class="ln" marker-end="url(#a)"/>
+
+  <!-- B. Entrada -->
+  <rect x="30" y="225" width="185" height="70" rx="8" class="code"/>
+  <text x="42" y="250" class="t">Agendador</text>
+  <text x="42" y="271" class="s">1x/dia + "sincronizar agora"</text>
+  <rect x="232" y="225" width="185" height="70" rx="8" class="code"/>
+  <text x="244" y="250" class="t">Leitor do bloco</text>
+  <text x="244" y="271" class="s">código (regex), sem IA</text>
+  <rect x="434" y="225" width="186" height="70" rx="8" class="ai"/>
+  <text x="446" y="250" class="t">Extrator</text>
+  <text x="446" y="271" class="s">Haiku 5.5, texto livre</text>
+  <path d="M215,260 L230,260" class="ln" marker-end="url(#a)"/>
+  <path d="M417,260 L432,260" class="ln" marker-end="url(#a)"/>
+  <rect x="640" y="225" width="290" height="70" rx="8" class="code"/>
+  <text x="655" y="250" class="t">Aplicação web</text>
+  <text x="655" y="271" class="s">telas por perfil, login (Supabase Auth)</text>
+  <rect x="950" y="225" width="310" height="70" rx="8" class="data"/>
+  <text x="965" y="250" class="t">Arquivos do RH e currículos</text>
+  <text x="965" y="271" class="s">Supabase Storage, acesso por perfil</text>
+  <path d="M930,260 L948,260" class="ln" marker-end="url(#a)"/>
+
+  <path d="M325,295 L325,333" class="ln" marker-end="url(#a)"/>
+  <path d="M527,295 L527,333" class="ln" marker-end="url(#a)"/>
+  <path d="M785,295 L785,315 L560,315 L560,333" class="ln" marker-end="url(#a)"/>
+
+  <!-- C. Dados -->
+  <rect x="30" y="335" width="600" height="70" rx="8" class="data"/>
+  <text x="45" y="360" class="t">PostgreSQL (Supabase) · base de evidências</text>
+  <text x="45" y="381" class="s">só o que foi extraído + link do card; modelos, rubricas, trilhas, consentimentos</text>
+  <rect x="650" y="335" width="280" height="70" rx="8" class="data"/>
+  <text x="665" y="360" class="t">Catálogo de conteúdos</text>
+  <text x="665" y="381" class="s">fornecedores do RH + lista curada</text>
+  <rect x="950" y="335" width="310" height="70" rx="8" class="code"/>
+  <text x="965" y="360" class="t">Registros de uso</text>
+  <text x="965" y="381" class="s">erros e custo de IA, sem conteúdo pessoal</text>
+
+  <path d="M330,405 L330,443" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+  <path d="M790,405 L790,443" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- D. Serviços -->
+  <rect x="30" y="445" width="985" height="185" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
+  <text x="45" y="468" class="t">Serviços do domínio (módulos de um único backend, hospedado no Render)</text>
+  <rect x="45" y="480" width="230" height="65" rx="8" class="ai"/>
+  <text x="57" y="503" class="t">Modelos e rubricas</text>
+  <text x="57" y="523" class="s">IA gera; RH aprova</text>
+  <rect x="290" y="480" width="230" height="65" rx="8" class="code"/>
+  <text x="302" y="503" class="t">Barreiras e necessidades</text>
+  <text x="302" y="523" class="s">pessoa, time e quadros da empresa</text>
+  <rect x="535" y="480" width="230" height="65" rx="8" class="ai"/>
+  <text x="547" y="503" class="t">Trilhas e conteúdos</text>
+  <text x="547" y="523" class="s">até 3 etapas ativas, fora da sprint</text>
+  <rect x="780" y="480" width="220" height="65" rx="8" class="ai"/>
+  <text x="792" y="503" class="t">Comprovação</text>
+  <text x="792" y="523" class="s">card real, mini projeto ou certif.</text>
+  <rect x="45" y="555" width="230" height="65" rx="8" class="code"/>
+  <text x="57" y="578" class="t">Maturidade e prontidão</text>
+  <text x="57" y="598" class="s">regras da rubrica, sem IA</text>
+  <rect x="290" y="555" width="230" height="65" rx="8" class="code"/>
+  <text x="302" y="578" class="t">Alertas</text>
+  <text x="302" y="598" class="s">desenvolvimento parado</text>
+  <rect x="535" y="555" width="230" height="65" rx="8" class="ai"/>
+  <text x="547" y="578" class="t">Copiloto e relatórios</text>
+  <text x="547" y="598" class="s">estágio e resumo executivo</text>
+  <rect x="780" y="555" width="220" height="65" rx="8" class="code"/>
+  <text x="792" y="578" class="t">Álbum e base de talentos</text>
+  <text x="792" y="598" class="s">só conquistas, com consentimento</text>
+
+  <!-- API Claude -->
+  <rect x="1035" y="445" width="225" height="185" rx="10" class="ai" stroke-dasharray="6 3"/>
+  <text x="1048" y="470" class="t">API Claude (Anthropic)</text>
+  <text x="1048" y="492" class="s">Haiku 5.5: extração</text>
+  <text x="1048" y="510" class="s">Sonnet 5.5: rubricas, trilhas,</text>
+  <text x="1048" y="527" class="s">copiloto, relatórios</text>
+  <text x="1048" y="549" class="s">busca na web: só o tema</text>
+  <text x="1048" y="567" class="s">cache de prompt</text>
+  <text x="1048" y="590" class="sm">chave de API paga na Console,</text>
+  <text x="1048" y="607" class="sm">com limite de gasto</text>
+  <path d="M1015,537 L1033,537" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <path d="M520,630 L520,663" class="ln" marker-end="url(#a)"/>
+
+  <!-- E. Privacidade -->
+  <rect x="30" y="665" width="1230" height="72" rx="10" class="sec"/>
+  <text x="45" y="690" class="t">Filtro de visibilidade e LGPD, em código, entre os dados e qualquer tela, relatório ou chamada à IA</text>
+  <text x="45" y="713" class="s">visibilidade por perfil e por time · agregados só com 5 pessoas ou mais · minimização · exclusão na saída · consentimento revogável · pedido de revisão (art. 20)</text>
+  <path d="M140,737 L140,773" class="ln" marker-end="url(#a)"/>
+  <path d="M390,737 L390,773" class="ln" marker-end="url(#a)"/>
+  <path d="M640,737 L640,773" class="ln" marker-end="url(#a)"/>
+  <path d="M890,737 L890,773" class="ln" marker-end="url(#a)"/>
+  <path d="M1140,737 L1140,773" class="ln" marker-end="url(#a)"/>
+
+  <!-- F. Usuários -->
+  <rect x="30" y="775" width="225" height="75" rx="8" class="usr"/>
+  <text x="42" y="800" class="t">Liderado</text>
+  <text x="42" y="820" class="s">trilha, progressão sem número,</text>
+  <text x="42" y="837" class="s">próprio card de habilidades</text>
+  <rect x="278" y="775" width="225" height="75" rx="8" class="usr"/>
+  <text x="290" y="800" class="t">Líder técnico</text>
+  <text x="290" y="820" class="s">painel, copiloto, alertas,</text>
+  <text x="290" y="837" class="s">relatório de estágio</text>
+  <rect x="526" y="775" width="225" height="75" rx="8" class="usr"/>
+  <text x="538" y="800" class="t">RH</text>
+  <text x="538" y="820" class="s">aprova modelos e rubricas,</text>
+  <text x="538" y="837" class="s">atende pedidos de revisão</text>
+  <rect x="774" y="775" width="225" height="75" rx="8" class="usr"/>
+  <text x="786" y="800" class="t">Diretoria</text>
+  <text x="786" y="820" class="s">resumo executivo agregado,</text>
+  <text x="786" y="837" class="s">sem nomes nem códigos</text>
+  <rect x="1022" y="775" width="238" height="75" rx="8" class="usr"/>
+  <text x="1034" y="800" class="t">Outros líderes</text>
+  <text x="1034" y="820" class="s">álbum de talentos: busca</text>
+  <text x="1034" y="837" class="s">por competência comprovada</text>
+
+  <!-- Custo -->
+  <rect x="30" y="875" width="1230" height="100" rx="10" class="cost"/>
+  <text x="45" y="900" class="t">Custo estimado (premissas em solucao.md; preços oficiais de 5 dez. 2026)</text>
+  <text x="45" y="923" class="s">Até a batalha: planos gratuitos do Render e do Supabase + crédito mínimo de US$ 5 na API (o plano Pro do Claude não inclui crédito de API)</text>
+  <text x="45" y="945" class="s">Em uso: ≈ US$ 32/mês fixo (Render US$ 7 + Supabase Pro US$ 25) + IA de US$ 0,27 (base) a US$ 1,14 (estresse) por liderado/mês</text>
+  <text x="45" y="964" class="sm">Piloto com 20 estagiários: ≈ US$ 37 a 55 por mês</text>
+
+  <g transform="translate(30,1005)">
+    <rect x="0" y="-13" width="16" height="16" class="src"/><text x="22" y="0" class="sm">fonte externa</text>
+    <rect x="125" y="-13" width="16" height="16" class="code"/><text x="147" y="0" class="sm">código (sem IA)</text>
+    <rect x="265" y="-13" width="16" height="16" class="ai"/><text x="287" y="0" class="sm">usa IA (Claude)</text>
+    <rect x="400" y="-13" width="16" height="16" class="data"/><text x="422" y="0" class="sm">dados</text>
+    <rect x="480" y="-13" width="16" height="16" class="sec"/><text x="502" y="0" class="sm">segurança e privacidade</text>
+    <rect x="665" y="-13" width="16" height="16" class="usr"/><text x="687" y="0" class="sm">pessoas</text>
+  </g>
+</svg>

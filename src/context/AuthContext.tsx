@@ -6,8 +6,9 @@ import {
   ReactNode,
   useMemo,
   useCallback,
+  useRef,
 } from "react";
-import { Session, User } from "@supabase/supabase-js";
+import { Session } from "@supabase/supabase-js";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Usuario,
@@ -24,7 +25,6 @@ import {
   MOCK_CATEGORIAS,
 } from "@/data/mockData";
 import {
-  getCurrentSession,
   loginWithEmail,
   logoutUser,
   subscribeToAuthChanges,
@@ -94,7 +94,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [memberXYData, setMemberXYData] = useState<MemberXYData[]>([]);
   const [lideradoDashboardData, setLideradoDashboardData] =
     useState<LideradoDashboard | null>(null);
-  const [loading, setLoading] = useState(true);
+  // A sessão já foi lida do navegador (evento INITIAL_SESSION do Supabase).
+  const [sessionReady, setSessionReady] = useState(false);
+  // De qual usuário é o perfil carregado; evita mostrar a tela antes do perfil chegar.
+  const [profileOwner, setProfileOwner] = useState<string | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isRecoveryFlow =
@@ -224,13 +227,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           );
         }
 
-        // Atualiza o estado de perfil de forma previsível e utilizável
+        // Os dados do liderado são buscados pelo efeito que observa o perfil.
         const updatedProfile: Usuario | null = profile ? { ...profile, first_login: false } : null;
         setProfile(updatedProfile);
-
-        if (updatedProfile && updatedProfile.role === "LIDERADO") {
-          await fetchLideradoDashboardData(Number(updatedProfile.id_usuario));
-        }
 
         return { success: true, updatedProfile };
       } catch (e: any) {
@@ -238,134 +237,113 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: e.message };
       }
     },
-    [fetchLideradoDashboardData],
+    [profile],
   );
 
+  // 1. Sessão.
+  // O callback do onAuthStateChange não pode esperar (await) outras chamadas
+  // ao Supabase: a biblioteca segura uma trava enquanto ele roda, e uma
+  // chamada esperada ali deixa o login e a renovação da sessão parados.
+  // Por isso ele só guarda a sessão; o perfil é buscado no efeito seguinte.
+  // O primeiro evento (INITIAL_SESSION) traz a sessão salva no navegador.
   useEffect(() => {
-    const fetchProfileAndData = async (_user: User) => {
-      const { data: profileData, error: profileError } =
-        await getMyProfileRow();
-
-      if (profileError || !profileData) {
-        console.error(
-          "Erro ao buscar perfil via RPC ou perfil não encontrado:",
-          profileError,
-        );
-        setProfile(null);
-        return;
-      }
-
-      const dbProfile = profileData as any;
-      const appProfile: Usuario = {
-        ...dbProfile,
-        id_usuario: String(dbProfile.id),
-        lider_id: dbProfile.lider_id ? String(dbProfile.lider_id) : null,
-        first_login: dbProfile.first_login,
-      };
-
-      // Adiciona a lógica para associar o cargo de Tech Lead ao LÍDER
-      if (appProfile.role === "LIDER") {
-        appProfile.id_cargo = "cargo_tech_lead";
-      }
-
-      setProfile(appProfile);
-
-      const targetDashboard =
-        appProfile.role === "LIDER"
-          ? "/dashboard-lider"
-          : "/dashboard-liderado";
-      const targetFirstLogin = "/set-new-password";
-      const currentPath = location.pathname;
-
-      if (appProfile.role === "LIDERADO" && appProfile.first_login) {
-        if (currentPath !== targetFirstLogin && !isRecoveryFlow) {
-          navigate(targetFirstLogin, { replace: true });
-        }
-      } else if (
-        currentPath === "/login" ||
-        currentPath === "/" ||
-        (currentPath === "/set-new-password" && !isRecoveryFlow)
-      ) {
-        navigate(targetDashboard, { replace: true });
-      }
-    };
-
-    const getInitialSession = async () => {
-      setLoading(true);
-      const { session } = await getCurrentSession();
-      setSession(session || null);
-
-      if (session) {
-        await fetchProfileAndData(session.user);
-      } else {
-        setProfile(null);
-        // não redireciona se estiver no fluxo de recuperação
-        if (!isRecoveryFlow) {
-          if (
-            location.pathname.startsWith("/dashboard") ||
-            location.pathname.startsWith("/team") ||
-            location.pathname.startsWith("/evaluation") ||
-            location.pathname.startsWith("/settings")
-          ) {
-            navigate("/", { replace: true });
-          }
-        }
-      }
-      setLoading(false);
-    };
-
-    getInitialSession();
-
-    const { data: authListener } = subscribeToAuthChanges(
-      async (_event, session) => {
-        setSession(session);
-        if (session) {
-          await fetchProfileAndData(session.user);
-        } else {
-          setProfile(null);
-          setLiderados([]);
-          setAvaliacoes([]);
-          setPontuacoes([]);
-          setMemberXYData([]);
-          setLideradoDashboardData(null);
-          if (!isRecoveryFlow) {
-            if (
-              location.pathname !== "/" &&
-              location.pathname !== "/login"
-            ) {
-              navigate("/", { replace: true });
-            }
-          }
-        }
-      },
-    );
-
+    const { data: authListener } = subscribeToAuthChanges((_event, novaSessao) => {
+      setSession(novaSessao);
+      setSessionReady(true);
+    });
     return () => {
       authListener.subscription.unsubscribe();
     };
-  }, [navigate, isRecoveryFlow]);
+  }, []);
+
+  const userId = session?.user.id ?? null;
+
+  // 2. Perfil: uma busca por usuário logado, não a cada renovação de token.
+  useEffect(() => {
+    if (!userId) {
+      setProfile(null);
+      setProfileOwner(null);
+      setLiderados([]);
+      setAvaliacoes([]);
+      setPontuacoes([]);
+      setMemberXYData([]);
+      setLideradoDashboardData(null);
+      return;
+    }
+
+    let ativo = true;
+    getMyProfileRow().then(({ data: profileData, error: profileError }) => {
+      if (!ativo) return;
+
+      if (profileError || !profileData) {
+        console.error("Erro ao buscar perfil via RPC ou perfil não encontrado:", profileError);
+        setProfile(null);
+      } else {
+        const dbProfile = profileData as any;
+        const appProfile: Usuario = {
+          ...dbProfile,
+          id_usuario: String(dbProfile.id),
+          lider_id: dbProfile.lider_id ? String(dbProfile.lider_id) : null,
+          first_login: dbProfile.first_login,
+        };
+        // Associa o cargo de Tech Lead ao LÍDER
+        if (appProfile.role === "LIDER") {
+          appProfile.id_cargo = "cargo_tech_lead";
+        }
+        setProfile(appProfile);
+      }
+      setProfileOwner(userId);
+    });
+
+    return () => {
+      ativo = false;
+    };
+  }, [userId]);
+
+  // Carregando até a sessão ser lida e, se houver login, até o perfil chegar.
+  const loading = !sessionReady || (userId !== null && profileOwner !== userId);
+
+  // 3. Redireciona quando o perfil chega (login ou site aberto já logado).
+  // Rotas protegidas sem login são tratadas pelo ProtectedRoute.
+  const pathnameRef = useRef(location.pathname);
+  pathnameRef.current = location.pathname;
 
   useEffect(() => {
-    if (!profile || !profile.id_usuario) return;
+    if (!profile) return;
 
-    const isLeader = profile.role === "LIDER";
-    const isLiderado = profile.role === "LIDERADO";
-    const onLeaderRoutes =
-      location.pathname.startsWith("/dashboard-lider") ||
-      location.pathname.startsWith("/team") ||
-      location.pathname.startsWith("/evaluation");
-    const onLideradoRoutes =
-      location.pathname.startsWith("/dashboard-liderado");
+    const targetDashboard =
+      profile.role === "LIDER" ? "/dashboard-lider" : "/dashboard-liderado";
+    const targetFirstLogin = "/set-new-password";
+    const currentPath = pathnameRef.current;
 
-    if (isLeader && onLeaderRoutes) {
-      fetchTeamData(Number(profile.id_usuario));
-      setLideradoDashboardData(null);
+    if (profile.role === "LIDERADO" && profile.first_login) {
+      if (currentPath !== targetFirstLogin && !isRecoveryFlow) {
+        navigate(targetFirstLogin, { replace: true });
+      }
+    } else if (
+      currentPath === "/login" ||
+      currentPath === "/" ||
+      (currentPath === "/set-new-password" && !isRecoveryFlow)
+    ) {
+      navigate(targetDashboard, { replace: true });
     }
+  }, [profile, isRecoveryFlow, navigate]);
 
-    if (isLiderado && !profile.first_login && onLideradoRoutes) {
-      fetchLideradoDashboardData(Number(profile.id_usuario));
+  // 4. Dados das telas: uma busca quando o perfil chega, não a cada troca de
+  // página. Depois de salvar algo, as telas chamam fetchTeamData de novo.
+  const perfilId = profile?.id_usuario;
+  const perfilRole = profile?.role;
+  const perfilPrimeiroAcesso = profile?.first_login;
+
+  useEffect(() => {
+    if (!perfilId) return;
+
+    if (perfilRole === "LIDER") {
+      fetchTeamData(Number(perfilId));
+    } else if (perfilRole === "LIDERADO" && !perfilPrimeiroAcesso) {
+      fetchLideradoDashboardData(Number(perfilId));
     }
-  }, [profile, location.pathname, fetchTeamData, fetchLideradoDashboardData]);
+  }, [perfilId, perfilRole, perfilPrimeiroAcesso, fetchTeamData, fetchLideradoDashboardData]);
 
   const saveEvaluation = async (input: SaveEvaluationInput) => {
     if (!session) {
