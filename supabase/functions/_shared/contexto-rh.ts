@@ -57,6 +57,33 @@ export async function carregarMaterialRh(doUsuario: SupabaseClient): Promise<Mat
   };
 }
 
+/** Id da fonte que representa a missão e os valores cadastrados na empresa. */
+export const ID_MISSAO_VALORES = "empresa";
+
+/**
+ * Acrescenta a missão e os valores cadastrados (confirmados ou digitados pelo
+ * RH na conferência) como uma fonte citável. Assim uma empresa que só tem
+ * missão e valores, mesmo sem nenhum documento enviado, já sustenta as
+ * competências comportamentais do modelo.
+ */
+export function comMissaoEValores(
+  material: MaterialRh,
+  empresa: { missao: string | null; valores: string | null } | null,
+): MaterialRh {
+  const texto = [
+    empresa?.missao ? `Missão: ${empresa.missao}` : "",
+    empresa?.valores ? `Valores: ${empresa.valores}` : "",
+  ].filter(Boolean).join("\n");
+  if (!texto) return material;
+
+  const documento = { id: ID_MISSAO_VALORES, titulo: "Missão e valores da empresa", texto };
+  return {
+    ...material,
+    documentos: [documento, ...material.documentos],
+    contexto: { ...material.contexto, documentos: new Map([[documento.id, texto], ...material.contexto.documentos]) },
+  };
+}
+
 /** Documentos no formato que a IA lê, com o id para citar como fonte. */
 export function documentosParaPrompt(documentos: DocumentoLido[]): string {
   return documentos

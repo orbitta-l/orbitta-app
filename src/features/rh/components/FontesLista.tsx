@@ -18,7 +18,8 @@ export function FontesLista({ fontes, compacta = false }: { fontes: Fonte[]; com
       {fontes.map((fonte, indice) => {
         const Icone = ICONE[fonte.tipo] ?? FileText;
         let rotulo: string;
-        if (fonte.tipo === "documento") rotulo = tituloPorId.get(fonte.referencia) ?? "Documento do RH";
+        if (fonte.tipo === "documento" && fonte.referencia === "empresa") rotulo = "Missão e valores da empresa";
+        else if (fonte.tipo === "documento") rotulo = tituloPorId.get(fonte.referencia) ?? "Documento do RH";
         else if (fonte.tipo === "cbo") rotulo = `CBO ${fonte.referencia}`;
         else if (fonte.tipo === "sfia") rotulo = `SFIA ${fonte.referencia}`;
         else rotulo = "Definida pelo RH";

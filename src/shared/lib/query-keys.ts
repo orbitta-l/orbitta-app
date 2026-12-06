@@ -7,6 +7,7 @@ export const chaves = {
   referencias: (tipo: string) => ["referencias", tipo] as const,
   cargos: ["cargos"] as const,
   competencias: ["competencias"] as const,
+  hierarquia: ["hierarquia"] as const,
   modelos: ["modelos"] as const,
   modelo: (id: string) => ["modelos", id] as const,
   lideres: ["rh", "lideres"] as const,

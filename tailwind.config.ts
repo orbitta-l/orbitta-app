@@ -13,7 +13,20 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["Poppins", "ui-sans-serif", "system-ui", "sans-serif"],
+        titulo: ["Michroma", "Poppins", "sans-serif"],
+        subtitulo: ["Belleza", "Poppins", "sans-serif"],
+      },
       colors: {
+        // Cores da marca (docs/identidade-visual.md).
+        marca: {
+          preto: "#000303",
+          noite: "#090F24",
+          azul: "#012873",
+          cobre: "#E09F7D",
+          nevoa: "#CFD0CE",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -101,12 +114,34 @@ export default {
           "0%, 100%": { transform: "scale(1)" },
           "50%": { transform: "scale(1.1)" },
         },
+        // Aprovação do modelo de cargo (ModeloViraCard). Só transform e opacity,
+        // cada etapa com até 300 ms (docs/identidade-visual.md, Leveza).
+        convergir: {
+          "0%": { opacity: "1", transform: "translate(var(--dx), var(--dy)) scale(1)" },
+          "100%": { opacity: "0", transform: "translate(0, 0) scale(0.5)" },
+        },
+        "virar-card": {
+          "0%": { opacity: "0", transform: "perspective(900px) rotateY(90deg) scale(0.9)" },
+          "100%": { opacity: "1", transform: "perspective(900px) rotateY(0deg) scale(1)" },
+        },
+        acender: {
+          "0%": { opacity: "0", transform: "scale(0)" },
+          "100%": { opacity: "1", transform: "scale(1)" },
+        },
+        surgir: {
+          "0%": { opacity: "0", transform: "translateY(8px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "spin-once": "spin-once 0.5s ease-in-out",
         "pulse-sm": "pulse-sm 0.4s ease-in-out",
+        convergir: "convergir 300ms ease-in both",
+        "virar-card": "virar-card 300ms ease-out both",
+        acender: "acender 250ms ease-out both",
+        surgir: "surgir 300ms ease-out both",
       },
     },
   },

@@ -155,10 +155,50 @@ export async function listarReferencias(tipo: "cbo" | "sfia") {
   );
 }
 
+const SELECAO_COMPETENCIA = "id, nome, tipo, descricao, especializacoes(id, nome, categorias(id, nome, tipo))";
+
 export async function listarCompetencias() {
   return garantir(
-    await db.from("competencias").select("id, nome, tipo, descricao").order("nome"),
+    await db.from("competencias").select(SELECAO_COMPETENCIA).order("nome"),
     "Não foi possível carregar o catálogo de competências",
+  ) as unknown as CardCompetencia["competencias"][];
+}
+
+/** Categorias e especializações da empresa, mais o catálogo base para sugestões. */
+export async function listarHierarquia() {
+  const [daEmpresa, base] = await Promise.all([
+    db.from("categorias").select("id, nome, tipo, especializacoes(id, nome)").order("nome"),
+    db.from("catalogo_base").select("tipo, categoria, especializacao, competencia, descricao").order("categoria"),
+  ]);
+  return {
+    daEmpresa: garantir(daEmpresa, "Não foi possível carregar as categorias"),
+    base: garantir(base, "Não foi possível carregar o catálogo base"),
+  };
+}
+
+export interface Classificacao {
+  tipo: "tecnica" | "comportamental";
+  categoria: string;
+  especializacao: string;
+}
+
+/** Garante categoria e especialização na empresa (reaproveita as que existem) e devolve o id. */
+async function garantirEspecializacao(c: Classificacao) {
+  return garantir(
+    await db.rpc("garantir_especializacao", {
+      p_tipo: c.tipo,
+      p_categoria: c.categoria.trim(),
+      p_especializacao: c.especializacao.trim(),
+    }),
+    "Não foi possível salvar a categoria e a especialização",
+  );
+}
+
+export async function classificarCompetencia(competenciaId: string, classificacao: Classificacao) {
+  const especializacaoId = await garantirEspecializacao(classificacao);
+  garantir(
+    await db.from("competencias").update({ especializacao_id: especializacaoId }).eq("id", competenciaId),
+    "Não foi possível classificar a competência",
   );
 }
 
@@ -168,7 +208,7 @@ export async function listarCargos() {
   return garantir(
     await db
       .from("cargos")
-      .select("id, nome, nivel_ordem, descricao, cbo_id, origem, referencias_publicas(codigo, titulo), areas(nome), modelos_cargo(id, versao, status)")
+      .select("id, nome, nivel_ordem, descricao, cbo_id, origem, referencias_publicas(codigo, titulo), areas(nome), modelos_cargo(id, versao, status, aprovado_em, modelo_competencias(count))")
       .order("nivel_ordem")
       .order("nome"),
     "Não foi possível listar os cargos",
@@ -208,7 +248,7 @@ export async function buscarModelo(modeloId: string) {
       .select(
         "id, versao, status, resumo, gerado_por_ia, aprovado_em, cargo_id, " +
           "cargos(nome, nivel_ordem, referencias_publicas(codigo, titulo)), " +
-          "modelo_competencias(id, peso, justificativa_peso, ordem, fontes, competencias(id, nome, tipo, descricao), rubricas(id, nivel, acao_observavel))",
+          `modelo_competencias(id, peso, justificativa_peso, ordem, fontes, competencias(${SELECAO_COMPETENCIA}), rubricas(id, nivel, acao_observavel))`,
       )
       .eq("id", modeloId)
       .single(),
@@ -222,7 +262,18 @@ export interface CardCompetencia {
   justificativa_peso: string | null;
   ordem: number;
   fontes: Fonte[];
-  competencias: { id: string; nome: string; tipo: "tecnica" | "comportamental"; descricao: string | null };
+  competencias: {
+    id: string;
+    nome: string;
+    tipo: "tecnica" | "comportamental";
+    descricao: string | null;
+    /** Hierarquia: categoria > especialização > competência (null = sem classificação). */
+    especializacoes: {
+      id: string;
+      nome: string;
+      categorias: { id: string; nome: string; tipo: "tecnica" | "comportamental" } | null;
+    } | null;
+  };
   rubricas: { id: string; nivel: (typeof NIVEIS)[number]; acao_observavel: string }[];
 }
 
@@ -255,7 +306,7 @@ export async function removerCard(cardId: string) {
 
 export type CompetenciaParaAdicionar =
   | { id: string }
-  | { nome: string; tipo: "tecnica" | "comportamental"; descricao: string };
+  | (Classificacao & { nome: string; descricao: string });
 
 /** Card criado pelo RH no editor: fonte "definida pelo RH" e rubrica a preencher. */
 export async function adicionarCard(dados: {
@@ -268,10 +319,18 @@ export async function adicionarCard(dados: {
   if ("id" in dados.competencia) {
     competenciaId = dados.competencia.id;
   } else {
+    const { nome, descricao, ...classificacao } = dados.competencia;
+    const especializacaoId = await garantirEspecializacao(classificacao);
     const nova = garantir(
       await db
         .from("competencias")
-        .insert({ empresa_id: dados.empresaId, ...dados.competencia })
+        .insert({
+          empresa_id: dados.empresaId,
+          nome,
+          descricao,
+          tipo: classificacao.tipo,
+          especializacao_id: especializacaoId,
+        })
         .select("id")
         .single(),
       "Já existe uma competência com esse nome no catálogo",

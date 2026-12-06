@@ -11,6 +11,9 @@ export type Peso = 1 | 2 | 3;
 export interface CompetenciaGerada {
   nome: string;
   tipo: "tecnica" | "comportamental";
+  /** Hierarquia: categoria > especialização > competência. */
+  categoria: string;
+  especializacao: string;
   descricao: string;
   peso: Peso;
   justificativa_peso: string;
@@ -59,6 +62,12 @@ export function validarModeloGerado(bruto: unknown, contexto: ContextoFontes): R
       avisos.push(`competência repetida descartada: ${nome}`);
       continue;
     }
+    const categoria = (item.categoria ?? "").trim();
+    const especializacao = (item.especializacao ?? "").trim();
+    if (!categoria || !especializacao) {
+      erros.push(`${nome}: falta a categoria ou a especialização`);
+      continue;
+    }
     if (item.tipo !== "tecnica" && item.tipo !== "comportamental") {
       erros.push(`${nome}: tipo inválido`);
       continue;
@@ -84,6 +93,8 @@ export function validarModeloGerado(bruto: unknown, contexto: ContextoFontes): R
     aceitas.push({
       nome,
       tipo: item.tipo,
+      categoria,
+      especializacao,
       descricao: (item.descricao ?? "").trim(),
       peso: item.peso,
       justificativa_peso: (item.justificativa_peso ?? "").trim(),
@@ -113,6 +124,8 @@ export const ESQUEMA_MODELO = {
         properties: {
           nome: { type: "string" },
           tipo: { type: "string", enum: ["tecnica", "comportamental"] },
+          categoria: { type: "string" },
+          especializacao: { type: "string" },
           descricao: { type: "string" },
           peso: { type: "integer", enum: [1, 2, 3] },
           justificativa_peso: { type: "string" },
@@ -129,7 +142,7 @@ export const ESQUEMA_MODELO = {
             additionalProperties: false,
           },
         },
-        required: ["nome", "tipo", "descricao", "peso", "justificativa_peso", "fontes", "rubrica"],
+        required: ["nome", "tipo", "categoria", "especializacao", "descricao", "peso", "justificativa_peso", "fontes", "rubrica"],
         additionalProperties: false,
       },
     },

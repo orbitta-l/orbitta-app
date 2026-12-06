@@ -61,7 +61,21 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"competencias": {
+                },"catalogo_base": {
+                  Row: {
+                    "categoria": string,"categoria_descricao": string | null,"competencia": string,"descricao": string | null,"especializacao": string,"id": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria": string,"categoria_descricao"?: string | null,"competencia": string,"descricao"?: string | null,"especializacao": string,"id"?: string,"tipo": string
+                  }
+                  Update: {
+                    "categoria"?: string,"categoria_descricao"?: string | null,"competencia"?: string,"descricao"?: string | null,"especializacao"?: string,"id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"categorias": {
                   Row: {
                     "criado_em": string,"descricao": string | null,"empresa_id": string,"id": string,"nome": string,"tipo": string
                   }
@@ -74,10 +88,36 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
+      foreignKeyName: "categorias_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"competencias": {
+                  Row: {
+                    "criado_em": string,"descricao": string | null,"empresa_id": string,"especializacao_id": string | null,"id": string,"nome": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"descricao"?: string | null,"empresa_id": string,"especializacao_id"?: string | null,"id"?: string,"nome": string,"tipo": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"descricao"?: string | null,"empresa_id"?: string,"especializacao_id"?: string | null,"id"?: string,"nome"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
       foreignKeyName: "competencias_empresa_id_fkey"
       columns: ["empresa_id"]
 isOneToOne: false
       referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "competencias_especializacao_id_fkey"
+      columns: ["especializacao_id"]
+isOneToOne: false
+      referencedRelation: "especializacoes"
       referencedColumns: ["id"]
     }
                   ]
@@ -120,6 +160,32 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"especializacoes": {
+                  Row: {
+                    "categoria_id": string,"criado_em": string,"descricao": string | null,"empresa_id": string,"id": string,"nome": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "categoria_id": string,"criado_em"?: string,"descricao"?: string | null,"empresa_id": string,"id"?: string,"nome": string
+                  }
+                  Update: {
+                    "categoria_id"?: string,"criado_em"?: string,"descricao"?: string | null,"empresa_id"?: string,"id"?: string,"nome"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "especializacoes_categoria_id_fkey"
+      columns: ["categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "especializacoes_empresa_id_fkey"
+      columns: ["empresa_id"]
+isOneToOne: false
+      referencedRelation: "empresas"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"membros_time": {
                   Row: {
@@ -378,6 +444,9 @@ isOneToOne: false
                            },
 "empresa_atual":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"garantir_especializacao":
+{ Args: { "p_categoria": string,"p_especializacao": string,"p_tipo": string }; Returns: string
                            },
 "lidero_time":
 { Args: { "p_time": string }; Returns: boolean

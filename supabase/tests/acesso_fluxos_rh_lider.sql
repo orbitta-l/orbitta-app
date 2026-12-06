@@ -111,6 +111,24 @@ select pg_temp.esperar((select status from public.modelos_cargo where id = '4000
   'aprovar a versão 2 arquiva a versão 1');
 select pg_temp.esperar((select count(*) from public.modelos_cargo where status = 'aprovado') = 1, 'uma só versão valendo por cargo');
 
+-- Hierarquia categoria > especialização > competência
+select set_config('t.esp', public.garantir_especializacao('tecnica', 'Desenvolvimento Web', 'Backend')::text, true);
+select pg_temp.esperar(
+  public.garantir_especializacao('tecnica', 'desenvolvimento web', 'BACKEND') = current_setting('t.esp')::uuid,
+  'garantir_especializacao reaproveita categoria e especialização sem diferenciar maiúsculas');
+select pg_temp.esperar((select descricao from public.categorias where nome = 'Desenvolvimento Web') is not null,
+  'categoria nova herda a descrição do catálogo base');
+update public.competencias set especializacao_id = current_setting('t.esp')::uuid where id = '30000000-0000-0000-0000-000000000001';
+select pg_temp.esperar((select count(*) from public.competencias where especializacao_id is not null) = 1, 'RH classifica a competência');
+select pg_temp.esperar((select count(*) from public.catalogo_base) > 30, 'catálogo base está disponível');
+select pg_temp.esperar(
+  exists (select 1 from public.catalogo_base
+          where categoria = 'Desenvolvimento Web' and especializacao = 'Backend' and competencia = 'Autenticação'),
+  'catálogo base segue o padrão Desenvolvimento Web > Backend > Autenticação');
+select pg_temp.esperar(
+  not exists (select 1 from public.catalogo_base where array_length(regexp_split_to_array(competencia, '\s+'), 1) > 4),
+  'competências do catálogo base têm nome curto (até 4 palavras)');
+
 select pg_temp.esperar((select count(*) from public.pessoas) = 4, 'RH vê as pessoas da própria empresa');
 select pg_temp.deve_falhar($$ select public.configurar_empresa('X', 'rh@empresa-a.test') $$, 'RH não chama configurar_empresa');
 select pg_temp.deve_falhar($$ select count(*) from public.uso_ia $$, 'registro de uso da IA não é visível');
@@ -120,6 +138,7 @@ reset role;
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000b1');
 select pg_temp.esperar((select count(*) from public.cargos) = 0, 'outra empresa não vê os cargos');
 select pg_temp.esperar((select count(*) from public.documentos_rh) = 0, 'outra empresa não vê os documentos');
+select pg_temp.esperar((select count(*) from public.categorias) = 0, 'outra empresa não vê as categorias');
 select pg_temp.esperar((select count(*) from public.pessoas) = 1, 'outra empresa só vê a si mesma');
 select pg_temp.deve_falhar($$ select public.aprovar_modelo('40000000-0000-0000-0000-000000000001') $$, 'outra empresa não aprova modelo');
 reset role;
@@ -135,6 +154,8 @@ select pg_temp.esperar((select count(*) from public.modelos_cargo where status =
 select pg_temp.esperar((select count(*) from public.documentos_rh) = 0, 'líder não vê documentos do RH');
 select pg_temp.deve_falhar($$ insert into public.cargos (empresa_id, nome, nivel_ordem)
   values (current_setting('t.empresa_a')::uuid, 'Cargo do líder', 1) $$, 'líder não cria cargo');
+select pg_temp.esperar((select count(*) from public.categorias) = 1, 'líder lê a hierarquia de competências');
+select pg_temp.deve_falhar($$ select public.garantir_especializacao('tecnica', 'Nova', 'Nova') $$, 'líder não cria categoria');
 
 insert into public.times (id, empresa_id, lider_id, nome, projeto_externo)
 values ('60000000-0000-0000-0000-000000000001', current_setting('t.empresa_a')::uuid, '10000000-0000-0000-0000-0000000000a2', 'Time Órbita', 'ORB');

@@ -24,6 +24,8 @@ function competencia(nome: string, extra: Record<string, unknown> = {}) {
   return {
     nome,
     tipo: "tecnica",
+    categoria: "Engenharia de Software",
+    especializacao: "Práticas de Desenvolvimento",
     descricao: "descrição",
     peso: 2,
     justificativa_peso: "citada na descrição do cargo",
@@ -92,6 +94,11 @@ describe("validarModeloGerado", () => {
       contexto,
     );
     expect(resultado.ok).toBe(false);
+  });
+
+  it("rejeita competência sem categoria ou especialização (hierarquia obrigatória)", () => {
+    expect(validarModeloGerado({ resumo: "", competencias: [competencia("A", { categoria: "" })] }, contexto).ok).toBe(false);
+    expect(validarModeloGerado({ resumo: "", competencias: [competencia("B", { especializacao: " " })] }, contexto).ok).toBe(false);
   });
 
   it("rejeita peso fora de 1 a 3 e rubrica incompleta", () => {

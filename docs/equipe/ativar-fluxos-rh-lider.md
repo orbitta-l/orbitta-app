@@ -51,7 +51,7 @@ A função só roda pelo SQL Editor (ninguém do site consegue chamá-la).
 
 ## Roteiro para conferir
 
-1. **RH:** entra, cai em `/rh`, envia um PDF com descrição de cargos, lê os documentos na conferência, confirma missão, valores e cargos, escolhe a CBO de cada cargo, gera o modelo com IA (ou monta à mão), muda o peso de um card, preenche a rubrica e aprova. Depois convida um líder e anota a senha temporária.
+1. **RH:** entra, cai em `/rh`, envia o PDF de missão e valores (`docs/equipe/documentos-ficticios/01-...`), lê os documentos na conferência, confirma missão e valores, clica em "Usar trilha padrão de tecnologia" (os cargos já vêm com CBO), ajusta e confirma. Em Cargos e modelos, gera o modelo com IA (ou monta à mão), muda o peso de um card, preenche a rubrica e aprova. Depois convida um líder e anota a senha temporária. Para testar uma empresa mais documentada, envie também os PDFs da pasta `opcionais`.
 2. **Líder:** entra com a senha temporária, troca a senha, cria o time, vê o painel completo em cinza e sem animação, e cadastra um liderado num cargo com modelo aprovado.
 3. **Liderado:** entra com a senha temporária, troca a senha e vê a tela de início (a autoavaliação chega no próximo fluxo).
 

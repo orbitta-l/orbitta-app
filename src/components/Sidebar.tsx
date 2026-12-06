@@ -51,11 +51,19 @@ const getInitials = (name: string) => {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 };
 
-export const Sidebar = () => {
+interface SidebarProps {
+  /** "fixa": barra lateral do computador; "gaveta": dentro do menu do celular. */
+  modo?: "fixa" | "gaveta";
+  /** Chamado ao escolher um item (fecha o menu do celular). */
+  aoNavegar?: () => void;
+}
+
+export const Sidebar = ({ modo = "fixa", aoNavegar }: SidebarProps) => {
   const navigate = useNavigate();
   const { logout, profile, pessoa, perfis } = useAuth();
 
   const handleLogout = () => {
+    aoNavegar?.();
     logout();
     toast({
       title: "Saindo...",
@@ -74,7 +82,14 @@ export const Sidebar = () => {
   const mostrarConfiguracoes = !pessoa;
 
   return (
-    <aside className="fixed left-0 top-0 h-screen bg-sidebar border-r border-sidebar-border flex flex-col transition-all duration-300 z-20 w-56">
+    <aside
+      className={cn(
+        "bg-sidebar flex flex-col",
+        modo === "fixa"
+          ? "fixed left-0 top-0 z-20 hidden h-screen w-56 border-r border-sidebar-border md:flex"
+          : "h-full w-full",
+      )}
+    >
       {/* Logo Section (Top) */}
       <div className="relative flex items-center justify-center h-16 border-b border-sidebar-border px-4">
         <img src={logo} alt="ORBITTA Logo" className="h-8 transition-transform duration-300 hover:scale-105" />
@@ -115,6 +130,7 @@ export const Sidebar = () => {
             <NavLink
               key={item.to}
               to={item.to}
+              onClick={aoNavegar}
               // Telas de entrada só ficam marcadas na própria rota, não nas filhas.
               end={["/dashboard-lider", "/rh", "/lider", "/liderado"].includes(item.to)}
               className={({ isActive }) =>
@@ -143,6 +159,7 @@ export const Sidebar = () => {
         {mostrarConfiguracoes && (
         <NavLink
           to="/settings"
+          onClick={aoNavegar}
           className={({ isActive }) =>
             cn(
               "flex items-center gap-3 px-3 py-2 w-full rounded-lg transition-all duration-300", // Aumentado duration para 300ms

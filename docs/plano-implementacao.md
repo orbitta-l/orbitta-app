@@ -32,6 +32,7 @@ Diferenças em relação ao texto deste plano:
 - O painel do líder no esquema novo fica sempre inativo até o fluxo de primeira avaliação (seção 6) existir; `src/features/painel/estado.ts` já decide o estado pela contagem de avaliações concluídas.
 - A paleta centralizada e o `ChartCard` (seção 8.2) ficam para o fluxo de primeira avaliação, quando o estado ativo passa a existir. Por ora, os dois gráficos mantidos usam a prop `empty`, e o gráfico de barras não anima no estado inativo.
 - O líder também é convidado com o usuário do Jira, para ligar os cards dele quando necessário.
+- Os modelos de cargo organizam as competências em categoria > especialização > competência (migração `20261206003152_hierarquia_competencias`, aplicada em 6/12). A IA classifica cada competência que gera; o editor agrupa os cards nessa hierarquia, e o RH classifica ou muda a classificação de cada competência. Padrão, pelo exemplo da equipe: Desenvolvimento Web (categoria, a área ampla) > Backend (especialização, a frente de trabalho) > Autenticação (competência, habilidade concreta com nome de até 4 palavras); catálogo base ajustado em `20261206181910` e `20261206181932`.
 
 ## 1. Visão geral
 
@@ -117,6 +118,8 @@ supabase/
 ## 3. Fluxo de ingestão pelo RH (primeiro na ordem)
 
 A informação do RH chega por **documentos**, não por formulários. O RH só digita para confirmar ou corrigir o que a plataforma leu.
+
+**A plataforma funciona com o mínimo.** Muitas empresas só têm o documento de missão e valores. Nesse caso, a conferência propõe missão e valores, o RH parte de uma trilha padrão de cargos de tecnologia (ou digita os cargos da empresa), e o modelo de cada cargo sai da ocupação CBO, das habilidades SFIA, dos valores da empresa e da posição do cargo na trilha. Descrições de cargo e plano de carreira, quando existem, têm prioridade e são citadas como fonte. A missão e os valores cadastrados também valem como fonte, mesmo sem documento enviado.
 
 1. **Primeiro acesso do RH.** A equipe cria a empresa e a conta do RH no seed (sem tela de autocadastro). O RH entra e vê um assistente com o progresso salvo.
 2. **Envio de documentos:** PDFs ou textos (missão e valores, descrições de cargo, plano de carreira, código de conduta) vão para o bucket `documentos-rh` (acesso só do RH). `ler-documentos-rh` extrai o texto e guarda em `documentos_rh.texto` (documento da empresa, sem dado pessoal).
@@ -221,7 +224,9 @@ Base: `docs/modelo-de-dados.md`. Ajustes desta proposta:
 | `empresas` | + `missao`, `valores` |
 | `documentos_rh` | + `texto` (extraído), `status_extracao` |
 | `cargos` | + `cbo_codigo`, `area_id` |
-| `competencias` | Catálogo da empresa (nome, tipo, tecnologia); as 36 atuais entram no seed |
+| `competencias` | Catálogo da empresa (nome, tipo, tecnologia) + `especializacao_id` |
+| `categorias`, `especializacoes` (novas) | Hierarquia de cada empresa: categoria (técnica ou comportamental) > especialização > competência. Criadas pela IA ao gerar o modelo ou pelo RH no editor, sempre por `garantir_especializacao()`, que reaproveita nomes iguais sem diferenciar maiúsculas |
+| `catalogo_base` (nova) | Catálogo global de partida (40 competências: as 26 técnicas e as comportamentais do banco antigo, agrupadas, mais práticas de engenharia); só leitura, usado como sugestão pela IA e pelo RH |
 | `modelo_competencias` (nova) | `modelo_cargo_id`, `competencia_id`, `peso` (1 a 3, `check`), `ordem`, `fontes jsonb` (documento e trecho, código CBO ou SFIA, ou "definida pelo RH"); único por modelo e competência. É o card do editor |
 | `rubricas` | + `fonte` |
 | `modelos_cargo` | já tem `versao`, `status`, `aprovado_por`; só uma versão `aprovado` ativa por cargo (índice único parcial) |
@@ -321,7 +326,7 @@ Cada passo termina com testes verdes e o fluxo anterior funcionando.
 - **Domínio:** `npm test` cobre `dominio/` (leitor do bloco, maturidade, prontidão ponderada pelo peso, barreiras, comprovação, validação de fontes do modelo).
 - **Banco:** `npx supabase db reset` e `npx supabase test db` (pgTAP) no banco local: matriz de visibilidade, agregados com 5 ou mais, card sem nota.
 - **Roteiro de ponta a ponta** com o seed, no site local:
-  1. RH entra e envia os documentos; a plataforma propõe missão, valores e o cargo "Desenvolvedor júnior" (CBO 2124-05), com os trechos de origem; o RH confirma.
+  1. RH entra e envia só o documento de missão e valores; a plataforma propõe missão e valores com os trechos de origem; o RH usa a trilha padrão de tecnologia (cargos já com CBO), ajusta e confirma. Repetir com os documentos opcionais para o caso mais documentado.
   2. RH gera o modelo, vê os cards com fontes, muda o peso de uma competência de 2 para 3 e aprova. Depois edita de novo: abre a versão 2 em rascunho, e a versão 1 continua valendo até a aprovação.
   3. Líder entra pelo convite, cria o time, vê o painel todo em cinza e sem animação.
   4. Líder cadastra um liderado; ele aparece como "Aguardando primeira avaliação".
