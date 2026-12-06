@@ -3,6 +3,7 @@
 
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { ErroHttp } from "../erros.ts";
+import { exigirTempo, MENSAGEM_TEMPO_ESGOTADO } from "../prazo.ts";
 import type { Fornecedor, PedidoFornecedor, RespostaFornecedor, Tarefa } from "./tipos.ts";
 
 const MODELO: Record<Tarefa, string> = {
@@ -34,6 +35,11 @@ export function criarAnthropic(chave: string): Fornecedor {
         output_config: { format: { type: "json_schema" as const, schema: pedido.esquema } },
       };
 
+      // Espera só o que a execução ainda permite (prazo.ts); sem novas
+      // tentativas automáticas quando o tempo não dá para elas.
+      const restante = exigirTempo(20_000);
+      const opcoes = { timeout: Math.min(120_000, restante), maxRetries: restante > 90_000 ? 1 : 0 };
+
       let resposta: Anthropic.Message;
       try {
         resposta = pedido.tarefa === "julgamento"
@@ -42,9 +48,12 @@ export function criarAnthropic(chave: string): Fornecedor {
             ...parametros,
             betas: ["server-side-fallback-2026-07-01"],
             fallbacks: "default",
-          } as never)) as unknown as Anthropic.Message
-          : (await cliente.messages.create(parametros as never)) as Anthropic.Message;
+          } as never, opcoes)) as unknown as Anthropic.Message
+          : (await cliente.messages.create(parametros as never, opcoes)) as Anthropic.Message;
       } catch (erro) {
+        if (erro instanceof Anthropic.APIConnectionTimeoutError) {
+          throw new ErroHttp(504, MENSAGEM_TEMPO_ESGOTADO);
+        }
         if (erro instanceof Anthropic.RateLimitError) {
           throw new ErroHttp(429, "A IA está ocupada agora. Tente de novo em alguns minutos.");
         }

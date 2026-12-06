@@ -9,12 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { useCriarTime, useTestarJira } from "../hooks";
 
 export function CriarTimeCard() {
   const { pessoa, empresa } = useAuth();
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const criar = useCriarTime();
   const testar = useTestarJira();
   const [nome, setNome] = useState("");
@@ -33,7 +34,7 @@ export function CriarTimeCard() {
             });
           }
         },
-        onError: (erro) => toast({ variant: "destructive", title: "Não foi possível criar o time", description: mensagemDeErro(erro) }),
+        onError: (erro) => avisar("Não foi possível criar o time", erro),
       },
     );
   };

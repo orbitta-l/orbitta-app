@@ -7,6 +7,7 @@
 // módulo de IA recusa pedidos com dados pessoais quando ele está ativo.
 
 import { ErroHttp } from "../erros.ts";
+import { exigirTempo } from "../prazo.ts";
 import type { Fornecedor, PedidoFornecedor, RespostaFornecedor, Tarefa } from "./tipos.ts";
 
 const URL_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -17,6 +18,9 @@ const MODELO_PADRAO: Record<Tarefa, string> = {
   julgamento: "gemini-3.8-flash",
 };
 const NIVEL_RACIOCINIO: Record<Tarefa, string> = { extracao: "LOW", julgamento: "MEDIUM" };
+const NIVEL_PEDIDO: Record<NonNullable<PedidoFornecedor["raciocinio"]>, string> = { baixo: "LOW", medio: "MEDIUM" };
+/** Menos que isso de tempo restante não vale começar uma chamada à IA. */
+const MINIMO_PARA_CHAMAR_MS = 20_000;
 
 const MOTIVOS_RECUSA = new Set([
   "SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "LANGUAGE", "OTHER",
@@ -47,18 +51,23 @@ function corpo(pedido: PedidoFornecedor, simples: boolean) {
       responseMimeType: "application/json",
       ...(simples ? {} : {
         responseJsonSchema: pedido.esquema,
-        thinkingConfig: { thinkingLevel: NIVEL_RACIOCINIO[pedido.tarefa] },
+        thinkingConfig: {
+          thinkingLevel: pedido.raciocinio ? NIVEL_PEDIDO[pedido.raciocinio] : NIVEL_RACIOCINIO[pedido.tarefa],
+        },
       }),
     },
   };
 }
 
 async function chamar(modelo: string, chave: string, dados: unknown): Promise<Response> {
+  // Espera só o que a execução ainda permite (prazo.ts), para responder com
+  // mensagem clara em vez de ser cortada pelo Supabase.
+  const restante = exigirTempo(MINIMO_PARA_CHAMAR_MS);
   return await fetch(`${URL_BASE}/${encodeURIComponent(modelo)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
     body: JSON.stringify(dados),
-    signal: AbortSignal.timeout(120_000),
+    signal: AbortSignal.timeout(Math.min(120_000, restante)),
   });
 }
 
@@ -79,7 +88,8 @@ export function criarGemini(chave: string): Fornecedor {
       for (let tentativa = 0; tentativa < 3; tentativa++) {
         try {
           resposta = await chamar(modelo, chave, corpo(pedido, simples));
-        } catch {
+        } catch (erro) {
+          if (erro instanceof ErroHttp) throw erro; // sem tempo para outra tentativa
           resposta = null; // tempo esgotado ou rede
         }
         if (resposta?.ok) break;

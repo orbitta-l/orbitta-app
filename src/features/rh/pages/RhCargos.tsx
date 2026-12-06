@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { ApagarModeloDialog } from "../components/ApagarModeloDialog";
 import { JornadaRh } from "../components/JornadaRh";
 import { SeletorCbo } from "../components/SeletorCbo";
@@ -42,6 +42,7 @@ const cboDoCargo = (cargo: Cargo) => cargo.referencias_publicas as { codigo: str
 function useAcoesCargo() {
   const { empresa } = useAuth();
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const navigate = useNavigate();
   const gerar = useGerarModelo();
   const emBranco = useCriarModeloEmBranco();
@@ -50,7 +51,7 @@ function useAcoesCargo() {
   const [gerandoPara, setGerandoPara] = useState<string | null>(null);
 
   const falhou = (titulo: string) => (erro: unknown) =>
-    toast({ variant: "destructive", title: titulo, description: mensagemDeErro(erro) });
+    avisar(titulo, erro);
   const abrir = (id: string) => navigate(`/rh/modelos/${id}`);
 
   return {

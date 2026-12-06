@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";
 import type { Database } from "./database.types";
+import { ehErroDeSessao, ErroSessaoExpirada } from "./erros";
 
 export const db = supabase as unknown as SupabaseClient<Database>;
 
@@ -15,6 +16,7 @@ type ResultadoSupabase<T> = { data: T | null; error: { message: string; code?: s
 function lancarSeErro(resultado: ResultadoSupabase<unknown>, mensagem: string): void {
   if (resultado.error) {
     console.error(`${mensagem}: ${resultado.error.message}`);
+    if (ehErroDeSessao(resultado.error)) throw new ErroSessaoExpirada();
     throw new Error(resultado.error.code === "42501" ? "Você não tem acesso a esta ação." : mensagem);
   }
 }

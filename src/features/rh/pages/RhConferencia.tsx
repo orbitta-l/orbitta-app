@@ -16,7 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Carregando } from "@/shared/ui/Pagina";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { FontesLista } from "../components/FontesLista";
 import { JornadaRh } from "../components/JornadaRh";
 import { NoTrilha } from "../components/NoTrilha";
@@ -92,6 +92,7 @@ function CampoTexto({ id, rotulo, valor, aoMudar, fontes, proposto }: {
 export default function RhConferencia() {
   const { empresa: empresaSessao } = useAuth();
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const navigate = useNavigate();
   const empresa = useEmpresa();
   const cargosExistentes = useCargos();
@@ -148,7 +149,7 @@ export default function RhConferencia() {
             })),
         );
       },
-      onError: (erro) => toast({ variant: "destructive", title: "Não foi possível ler os documentos", description: mensagemDeErro(erro) }),
+      onError: (erro) => avisar("Não foi possível ler os documentos", erro),
     });
 
   // Para empresas sem descrição de cargos: uma trilha comum de tecnologia, editável.
@@ -204,7 +205,7 @@ export default function RhConferencia() {
           toast({ title: "Conferência salva", description: "Agora monte os modelos de cada cargo." });
           navigate("/rh/cargos");
         },
-        onError: (erro) => toast({ variant: "destructive", title: "Não foi possível salvar", description: mensagemDeErro(erro) }),
+        onError: (erro) => avisar("Não foi possível salvar", erro),
       },
     );
   };

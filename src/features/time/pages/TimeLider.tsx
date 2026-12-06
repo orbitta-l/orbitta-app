@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { CabecalhoPagina, Consulta } from "@/shared/ui/Pagina";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { SenhaTemporariaDialog, type ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
 import { CriarTimeCard } from "../components/CriarTimeCard";
 import { NovoLideradoDialog } from "../components/NovoLideradoDialog";
@@ -22,7 +22,7 @@ import type { Liderado } from "../api";
 const ROTULO_VINCULO = { estagiario: "Estagiário", efetivo: "Efetivo" } as const;
 
 function LinhaLiderado({ liderado, timeId }: { liderado: Liderado; timeId: string }) {
-  const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const remover = useRemoverLiderado(timeId);
 
   return (
@@ -55,7 +55,7 @@ function LinhaLiderado({ liderado, timeId }: { liderado: Liderado; timeId: strin
             <AlertDialogAction
               onClick={() =>
                 remover.mutate(liderado.id, {
-                  onError: (erro) => toast({ variant: "destructive", title: "Não foi possível remover", description: mensagemDeErro(erro) }),
+                  onError: (erro) => avisar("Não foi possível remover", erro),
                 })
               }
             >

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Consulta } from "@/shared/ui/Pagina";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { SenhaTemporariaDialog, type ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
 import { JornadaRh } from "../components/JornadaRh";
 import { useConvidarLider, useLideres } from "../hooks";
@@ -17,7 +17,7 @@ const iniciais = (nome: string) =>
   nome.split(" ").filter(Boolean).slice(0, 2).map((parte) => parte[0]).join("").toUpperCase();
 
 export default function RhLideres() {
-  const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const lideres = useLideres();
   const convidar = useConvidarLider();
   const [nome, setNome] = useState("");
@@ -36,7 +36,7 @@ export default function RhLideres() {
           setEmail("");
           setUsuarioJira("");
         },
-        onError: (erro) => toast({ variant: "destructive", title: "Não foi possível convidar", description: mensagemDeErro(erro) }),
+        onError: (erro) => avisar("Não foi possível convidar", erro),
       },
     );
   };

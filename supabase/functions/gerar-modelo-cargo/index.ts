@@ -240,6 +240,9 @@ servir("gerar-modelo-cargo", { perfis: ["rh"] }, async ({ corpo, pessoa, doUsuar
     sistema: SISTEMA,
     mensagem,
     esquema: ESQUEMA_MODELO,
+    // A rubrica é longa; raciocínio baixo responde dentro do limite de 150 s
+    // do Supabase. As fontes continuam conferidas em validarModeloGerado.
+    raciocinio: "baixo",
   });
 
   const validacao = validarModeloGerado(bruto, material.contexto);

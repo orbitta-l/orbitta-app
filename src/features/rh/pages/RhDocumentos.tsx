@@ -14,7 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
 import { ZonaDeEnvio } from "@/shared/ui/ZonaDeEnvio";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { JornadaRh } from "../components/JornadaRh";
 import { useDocumentos, useEnviarDocumentos, useRemoverDocumento } from "../hooks";
 
@@ -38,6 +38,7 @@ const TIPOS = [
 export default function RhDocumentos() {
   const { empresa } = useAuth();
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const documentos = useDocumentos();
   const enviar = useEnviarDocumentos(empresa?.id ?? "");
   const remover = useRemoverDocumento();
@@ -47,7 +48,7 @@ export default function RhDocumentos() {
     enviar.mutate(arquivos, {
       onSuccess: () =>
         toast({ title: "Documentos enviados", description: "Na conferência, a plataforma lê os documentos e propõe o que encontrou." }),
-      onError: (erro) => toast({ variant: "destructive", title: "Alguns arquivos não foram enviados", description: mensagemDeErro(erro) }),
+      onError: (erro) => avisar("Alguns arquivos não foram enviados", erro),
     });
 
   return (
@@ -140,7 +141,7 @@ export default function RhDocumentos() {
                               <AlertDialogAction
                                 onClick={() =>
                                   remover.mutate(doc, {
-                                    onError: (erro) => toast({ variant: "destructive", title: "Erro ao remover", description: mensagemDeErro(erro) }),
+                                    onError: (erro) => avisar("Erro ao remover", erro),
                                   })
                                 }
                               >

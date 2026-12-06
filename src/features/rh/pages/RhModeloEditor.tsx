@@ -15,7 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { Consulta } from "@/shared/ui/Pagina";
 import { BarraDeAcoes } from "@/shared/ui/BarraDeAcoes";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { cn } from "@/lib/utils";
 import { AdicionarCompetenciaDialog } from "../components/AdicionarCompetenciaDialog";
 import { ApagarModeloDialog } from "../components/ApagarModeloDialog";
@@ -39,7 +39,7 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: number }) {
 
 function Editor({ modelo }: { modelo: ModeloDetalhado }) {
   const { empresa } = useAuth();
-  const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const navigate = useNavigate();
   const acoes = useEditorModelo(modelo.id);
   const novaVersao = useAbrirNovaVersao();
@@ -62,7 +62,7 @@ function Editor({ modelo }: { modelo: ModeloDetalhado }) {
   const totalCategorias = new Set(cards.map((c) => c.competencias.especializacoes?.categorias?.nome).filter(Boolean)).size;
 
   const falhou = (titulo: string) => (erro: unknown) =>
-    toast({ variant: "destructive", title: titulo, description: mensagemDeErro(erro) });
+    avisar(titulo, erro);
   const cbo = modelo.cargos.referencias_publicas;
 
   const abrirNovaVersao = () =>

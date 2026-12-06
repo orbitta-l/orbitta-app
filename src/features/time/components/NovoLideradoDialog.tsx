@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import type { ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
 import { useCargosAprovados, useCriarLiderado } from "../hooks";
 
@@ -17,6 +17,7 @@ const VAZIO = { nome: "", email: "", vinculo: "", cargo_id: "", usuario_jira: ""
 
 export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCriar: (conta: ContaCriada) => void }) {
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const cargos = useCargosAprovados();
   const criar = useCriarLiderado(timeId);
   const [aberto, setAberto] = useState(false);
@@ -46,7 +47,7 @@ export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCria
           setForm(VAZIO);
           setAberto(false);
         },
-        onError: (erro) => toast({ variant: "destructive", title: "Não foi possível cadastrar", description: mensagemDeErro(erro) }),
+        onError: (erro) => avisar("Não foi possível cadastrar", erro),
       },
     );
   };

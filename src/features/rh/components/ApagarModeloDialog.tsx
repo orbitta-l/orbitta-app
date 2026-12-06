@@ -9,7 +9,7 @@ import {
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { mensagemDeErro } from "@/shared/lib/erros";
+import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { useApagarModelo } from "../hooks";
 
 export function ApagarModeloDialog({
@@ -27,6 +27,7 @@ export function ApagarModeloDialog({
   className?: string;
 }) {
   const { toast } = useToast();
+  const avisar = useAvisoDeErro();
   const apagar = useApagarModelo();
 
   const confirmar = () =>
@@ -35,7 +36,7 @@ export function ApagarModeloDialog({
         toast({ title: "Modelo apagado", description: `${cargoNome} voltou para "A fazer", pronto para um modelo novo.` });
         aoApagar?.();
       },
-      onError: (erro) => toast({ variant: "destructive", title: "Não foi possível apagar", description: mensagemDeErro(erro) }),
+      onError: (erro) => avisar("Não foi possível apagar", erro),
     });
 
   return (

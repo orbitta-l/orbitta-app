@@ -33,6 +33,8 @@ interface PedidoJson {
    */
   contemDadosPessoais: boolean;
   maxTokens?: number;
+  /** Quanto o modelo raciocina; "baixo" responde mais rápido (padrão: o da tarefa). */
+  raciocinio?: "baixo" | "medio";
 }
 
 function fornecedorAtivo(): Fornecedor {
@@ -63,6 +65,7 @@ export async function gerarJson(pedido: PedidoJson): Promise<unknown> {
     mensagem: pedido.mensagem,
     esquema: pedido.esquema,
     maxTokens: pedido.maxTokens ?? 16000,
+    raciocinio: pedido.raciocinio,
   });
 
   const { error } = await pedido.admin.from("uso_ia").insert({

@@ -9,6 +9,8 @@ export interface PedidoFornecedor {
   mensagem: string;
   esquema: Record<string, unknown>;
   maxTokens: number;
+  /** Quanto o modelo raciocina antes de responder; "baixo" responde mais rápido. */
+  raciocinio?: "baixo" | "medio";
 }
 
 export interface RespostaFornecedor {
