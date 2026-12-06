@@ -190,6 +190,50 @@ update public.pessoas set nome = 'x' where id = '10000000-0000-0000-0000-0000000
 select pg_temp.esperar((select nome from public.pessoas) = 'Liderado A', 'liderado não edita o próprio cadastro pela API');
 reset role;
 
+-- ===== Apagar o modelo de um cargo =====
+-- O liderado A está no cargo Desenvolvedor júnior.
+update public.pessoas set cargo_id = '20000000-0000-0000-0000-000000000001' where id = '10000000-0000-0000-0000-0000000000a3';
+
+select pg_temp.entrar('00000000-0000-0000-0000-0000000000a1');
+insert into public.cargos (id, empresa_id, nome, nivel_ordem)
+values ('20000000-0000-0000-0000-000000000002', current_setting('t.empresa_a')::uuid, 'Estagiário', 1);
+insert into public.modelos_cargo (id, empresa_id, cargo_id, versao, status)
+values ('40000000-0000-0000-0000-000000000002', current_setting('t.empresa_a')::uuid, '20000000-0000-0000-0000-000000000002', 1, 'rascunho');
+insert into public.modelo_competencias (id, empresa_id, modelo_cargo_id, competencia_id, peso, fontes)
+values ('50000000-0000-0000-0000-000000000002', current_setting('t.empresa_a')::uuid, '40000000-0000-0000-0000-000000000002',
+        '30000000-0000-0000-0000-000000000001', 2, '[{"tipo":"rh","referencia":"rh"}]');
+insert into public.rubricas (empresa_id, modelo_competencia_id, nivel, acao_observavel)
+select current_setting('t.empresa_a')::uuid, '50000000-0000-0000-0000-000000000002', n, 'ação ' || n
+from unnest(array['M1', 'M2', 'M3', 'M4']) n;
+select public.aprovar_modelo('40000000-0000-0000-0000-000000000002');
+select public.nova_versao_modelo('40000000-0000-0000-0000-000000000002');
+select pg_temp.deve_falhar($$ select public.apagar_modelo_do_cargo('20000000-0000-0000-0000-000000000001') $$,
+  'não apaga o modelo de um cargo que tem liderados');
+reset role;
+
+select pg_temp.entrar('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.deve_falhar($$ select public.apagar_modelo_do_cargo('20000000-0000-0000-0000-000000000002') $$,
+  'RH de outra empresa não apaga modelo');
+reset role;
+
+select pg_temp.entrar('00000000-0000-0000-0000-0000000000a2');
+select pg_temp.deve_falhar($$ select public.apagar_modelo_do_cargo('20000000-0000-0000-0000-000000000002') $$,
+  'líder não apaga modelo');
+reset role;
+
+select pg_temp.entrar('00000000-0000-0000-0000-0000000000a1');
+select pg_temp.esperar(public.apagar_modelo_do_cargo('20000000-0000-0000-0000-000000000002') = 2,
+  'RH apaga o modelo do cargo, com a versão aprovada e o rascunho');
+select pg_temp.esperar(not exists (select 1 from public.modelos_cargo where cargo_id = '20000000-0000-0000-0000-000000000002'),
+  'nenhuma versão do modelo sobra');
+select pg_temp.esperar(not exists (select 1 from public.modelo_competencias where id = '50000000-0000-0000-0000-000000000002'),
+  'os cards e as rubricas saem junto');
+select pg_temp.esperar(exists (select 1 from public.cargos where id = '20000000-0000-0000-0000-000000000002'),
+  'o cargo continua, pronto para um modelo novo');
+select pg_temp.esperar(exists (select 1 from public.competencias where id = '30000000-0000-0000-0000-000000000001'),
+  'a competência continua no catálogo da empresa');
+reset role;
+
 -- ===== Sem login =====
 set local role anon;
 select pg_temp.deve_falhar($$ select count(*) from public.pessoas $$, 'sem login não lê pessoas');

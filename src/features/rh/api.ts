@@ -368,6 +368,13 @@ export async function aprovarModelo(modeloId: string) {
   if (resultado.error) throw new Error(resultado.error.message);
 }
 
+/** Apaga todas as versões do modelo do cargo; o cargo continua, sem modelo. */
+export async function apagarModeloDoCargo(cargoId: string) {
+  const resultado = await db.rpc("apagar_modelo_do_cargo", { p_cargo: cargoId });
+  // A mensagem do banco explica por que não dá (ex.: há pessoas no cargo).
+  if (resultado.error) throw new Error(resultado.error.message);
+}
+
 export async function descartarRascunho(modeloId: string) {
   garantir(await db.from("modelos_cargo").delete().eq("id", modeloId), "Não foi possível descartar o rascunho");
 }

@@ -18,6 +18,7 @@ import { BarraDeAcoes } from "@/shared/ui/BarraDeAcoes";
 import { mensagemDeErro } from "@/shared/lib/erros";
 import { cn } from "@/lib/utils";
 import { AdicionarCompetenciaDialog } from "../components/AdicionarCompetenciaDialog";
+import { ApagarModeloDialog } from "../components/ApagarModeloDialog";
 import { ClassificarCompetenciaDialog } from "../components/ClassificarCompetenciaDialog";
 import { agruparPorHierarquia } from "../hierarquia";
 import { CompetenciaCard } from "../components/CompetenciaCard";
@@ -123,12 +124,19 @@ function Editor({ modelo }: { modelo: ModeloDetalhado }) {
               ? `Esta é a versão que vale para o cargo${modelo.aprovado_em ? `, aprovada em ${new Date(modelo.aprovado_em).toLocaleDateString("pt-BR")}` : ""}. Para mudar, edite uma nova versão; esta continua valendo até você aprovar a outra.`
               : "Versão antiga, só para consulta."}
           </p>
-          {modelo.status === "aprovado" && (
-            <Button className="gap-2" disabled={novaVersao.isPending} onClick={abrirNovaVersao}>
-              <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-              Editar nova versão
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <ApagarModeloDialog
+              cargoId={modelo.cargo_id}
+              cargoNome={modelo.cargos.nome}
+              aoApagar={() => navigate("/rh/cargos")}
+            />
+            {modelo.status === "aprovado" && (
+              <Button className="gap-2" disabled={novaVersao.isPending} onClick={abrirNovaVersao}>
+                <Pencil className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                Editar nova versão
+              </Button>
+            )}
+          </div>
         </Card>
       )}
 

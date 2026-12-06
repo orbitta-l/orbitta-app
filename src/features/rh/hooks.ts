@@ -49,6 +49,7 @@ export const useCriarModeloEmBranco = () =>
     [chaves.cargos],
   );
 export const useAbrirNovaVersao = () => useMutacao(api.abrirNovaVersao, [chaves.cargos]);
+export const useApagarModelo = () => useMutacao(api.apagarModeloDoCargo, [chaves.cargos, chaves.modelos]);
 
 /** Mutações do editor de um modelo: todas recarregam o modelo aberto. */
 export function useEditorModelo(modeloId: string) {

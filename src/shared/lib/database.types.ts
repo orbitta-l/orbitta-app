@@ -433,7 +433,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "aprovar_modelo":
+            "apagar_modelo_do_cargo":
+{ Args: { "p_cargo": string }; Returns: number
+                           },
+"aprovar_modelo":
 { Args: { "p_modelo": string }; Returns: undefined
                            },
 "concluir_primeiro_acesso":

@@ -15,6 +15,7 @@ import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
 import { mensagemDeErro } from "@/shared/lib/erros";
+import { ApagarModeloDialog } from "../components/ApagarModeloDialog";
 import { JornadaRh } from "../components/JornadaRh";
 import { SeletorCbo } from "../components/SeletorCbo";
 import { useAbrirNovaVersao, useCargos, useCriarModeloEmBranco, useDefinirCbo, useGerarModelo } from "../hooks";
@@ -254,7 +255,7 @@ function CardAprovado({ cargo, acoes }: { cargo: Cargo; acoes: Acoes }) {
         )}
       </div>
 
-      <footer className="flex flex-wrap gap-2 border-t px-6 py-4">
+      <footer className="flex flex-wrap items-center gap-2 border-t px-6 py-4">
         <Button asChild variant="outline" size="sm" className="gap-2">
           <Link to={`/rh/modelos/${aprovado.id}`}>
             <Eye className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -274,6 +275,12 @@ function CardAprovado({ cargo, acoes }: { cargo: Cargo; acoes: Acoes }) {
             Editar
           </Button>
         )}
+        <ApagarModeloDialog
+          cargoId={cargo.id}
+          cargoNome={cargo.nome}
+          totalVersoes={cargo.modelos_cargo.length}
+          className="ml-auto"
+        />
       </footer>
     </article>
   );
