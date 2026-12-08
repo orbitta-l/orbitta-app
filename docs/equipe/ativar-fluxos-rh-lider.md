@@ -34,7 +34,6 @@ npx supabase secrets set JIRA_BASE_URL=https://SUA-EMPRESA.atlassian.net JIRA_EM
 
 - No plano gratuito, o Google usa o conteúdo enviado para melhorar os produtos dele. Na demonstração, use só documentos fictícios ou sem nomes, salários e informações internas (a tela não mostra esse aviso).
 - Para trocar de modelo sem novo deploy: segredos `GEMINI_MODELO_JULGAMENTO` (padrão `gemini-3.8-flash`) e `GEMINI_MODELO_EXTRACAO` (padrão `gemini-3.5-flash-lite`).
-- Para usar o Claude no lugar (pago): `IA_FORNECEDOR=anthropic` e `ANTHROPIC_API_KEY`.
 - Sem chave de IA, o RH continua conseguindo preencher a conferência e montar os modelos à mão; só a leitura dos documentos e a geração do modelo pela IA ficam indisponíveis, com aviso na tela.
 - Sem os segredos do Jira, o líder cria o time do mesmo jeito; o teste de conexão avisa que falta configurar.
 

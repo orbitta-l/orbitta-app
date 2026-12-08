@@ -32,4 +32,4 @@ npm test
 
 ## Tecnologias
 
-React, TypeScript e Vite; Tailwind CSS e shadcn/ui; TanStack Query; Supabase (Auth, Postgres, Edge Functions); API da Anthropic (Claude Haiku 5.5 e Sonnet 5.5) pelas Edge Functions; hospedagem do site na Vercel.
+React, TypeScript e Vite; Tailwind CSS e shadcn/ui; TanStack Query; Supabase (Auth, Postgres, Edge Functions); API do Gemini (plano gratuito; ADR 0007) pelas Edge Functions; hospedagem do site na Vercel.

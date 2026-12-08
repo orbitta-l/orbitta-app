@@ -1,0 +1,273 @@
+Summary,Issue Type,Assignee,Description
+Configurar container do banco para testes locais,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: subir o PostgreSQL num container para os testes locais
+prioridade: média
+tecnologias: Docker, PostgreSQL
+dificuldade: 4 - não entendi como mapear o volume dos dados
+impedimento externo: nenhum
+--- fim ---"
+Criar Dockerfile do serviço de notificações,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: escrever o Dockerfile do serviço de notificações
+prioridade: alta
+tecnologias: Docker, Node.js
+dificuldade: 5 - a imagem não subia e os containers não se enxergavam na rede
+impedimento externo: nenhum
+--- fim ---"
+Subir ambiente de homologação com docker compose,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: montar o docker compose do ambiente de homologação
+prioridade: alta
+tecnologias: Docker
+dificuldade: 4 - o compose não encontrava as variáveis de ambiente
+impedimento externo: acesso ou permissão
+--- fim ---"
+Ajustar layout da página de login,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: alinhar campos e botão da página de login no celular
+prioridade: baixa
+tecnologias: React
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Corrigir mensagens de validação do cadastro,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: trocar as mensagens de erro do formulário de cadastro
+prioridade: média
+tecnologias: React, TypeScript
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Atualizar README com passos de instalação,Task,SEU_EMAIL+ana@gmail.com,"--- ORBITTA ---
+descrição: documentar como instalar e rodar o projeto
+prioridade: baixa
+tecnologias: Git
+dificuldade: 1
+impedimento externo: nenhum
+--- fim ---"
+Testes unitários do carrinho de compras,Task,SEU_EMAIL+bruno@gmail.com,"--- ORBITTA ---
+descrição: cobrir com testes as regras do carrinho de compras
+prioridade: alta
+tecnologias: Jest, TypeScript
+dificuldade: 4 - não sabia mockar o serviço de pagamento
+impedimento externo: nenhum
+--- fim ---"
+Testes do serviço de cupons,Task,SEU_EMAIL+bruno@gmail.com,"--- ORBITTA ---
+descrição: testar a validação e a expiração dos cupons
+prioridade: média
+tecnologias: Jest
+dificuldade: 5 - os testes quebravam por causa das datas
+impedimento externo: nenhum
+--- fim ---"
+Tela de histórico de pedidos,Task,SEU_EMAIL+bruno@gmail.com,"--- ORBITTA ---
+descrição: listar os pedidos anteriores do cliente
+prioridade: média
+tecnologias: React
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Endpoint de listagem de pedidos,Task,SEU_EMAIL+bruno@gmail.com,"--- ORBITTA ---
+descrição: criar o endpoint que lista os pedidos com filtros
+prioridade: alta
+tecnologias: Node.js, PostgreSQL
+dificuldade: 3
+impedimento externo: dependência de outro time
+--- fim ---"
+Paginação da lista de produtos,Task,SEU_EMAIL+bruno@gmail.com,"--- ORBITTA ---
+descrição: paginar a lista de produtos da vitrine
+prioridade: baixa
+tecnologias: React, TypeScript
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Testes de integração da API de clientes,Task,SEU_EMAIL+diego@gmail.com,"--- ORBITTA ---
+descrição: testar a API de clientes com o banco
+prioridade: alta
+tecnologias: Jest, Node.js
+dificuldade: 4 - não sabia isolar o banco entre um teste e outro
+impedimento externo: nenhum
+--- fim ---"
+Cobertura de testes do módulo de frete,Task,SEU_EMAIL+diego@gmail.com,"--- ORBITTA ---
+descrição: aumentar a cobertura de testes do cálculo de frete
+prioridade: média
+tecnologias: Jest
+dificuldade: 4 - os testes assíncronos passavam sem testar nada
+impedimento externo: nenhum
+--- fim ---"
+Endpoint de cálculo de frete,Task,SEU_EMAIL+diego@gmail.com,"--- ORBITTA ---
+descrição: calcular o frete pela tabela da transportadora
+prioridade: alta
+tecnologias: Node.js
+dificuldade: 3
+impedimento externo: cliente ou fornecedor
+--- fim ---"
+Migração da tabela de endereços,Task,SEU_EMAIL+diego@gmail.com,"--- ORBITTA ---
+descrição: separar complemento e referência na tabela de endereços
+prioridade: média
+tecnologias: PostgreSQL
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+Corrigir fuso horário do relatório de vendas,Task,SEU_EMAIL+diego@gmail.com,"--- ORBITTA ---
+descrição: mostrar as vendas no horário de Brasília
+prioridade: baixa
+tecnologias: Node.js
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Estrutura de testes do projeto com Jest,Task,SEU_EMAIL+carla@gmail.com,"--- ORBITTA ---
+descrição: configurar o Jest e os scripts de teste do projeto
+prioridade: alta
+tecnologias: Jest, TypeScript
+dificuldade: 1
+impedimento externo: nenhum
+--- fim ---"
+Testes do fluxo de checkout,Task,SEU_EMAIL+carla@gmail.com,"--- ORBITTA ---
+descrição: testar o checkout do carrinho até a confirmação
+prioridade: alta
+tecnologias: Jest, React
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Padronizar mocks dos testes,Task,SEU_EMAIL+carla@gmail.com,"--- ORBITTA ---
+descrição: criar mocks reutilizáveis para pagamento e frete
+prioridade: média
+tecnologias: Jest
+dificuldade: 1
+impedimento externo: nenhum
+--- fim ---"
+Componente de resumo do pedido,Task,SEU_EMAIL+carla@gmail.com,"--- ORBITTA ---
+descrição: mostrar itens, frete e total antes de pagar
+prioridade: média
+tecnologias: React, TypeScript
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Rodar os testes a cada merge,Task,SEU_EMAIL+carla@gmail.com,"--- ORBITTA ---
+descrição: rodar os testes automaticamente antes de cada merge
+prioridade: média
+tecnologias: Jest, Git
+dificuldade: 2
+impedimento externo: ambiente ou ferramenta fora do ar
+--- fim ---"
+Protótipo da tela de boas-vindas,Task,SEU_EMAIL+elisa@gmail.com,"--- ORBITTA ---
+descrição: desenhar as telas de boas-vindas do primeiro acesso
+prioridade: média
+tecnologias: Figma
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+Implementar tela de boas-vindas,Task,SEU_EMAIL+elisa@gmail.com,"--- ORBITTA ---
+descrição: construir as telas de boas-vindas a partir do protótipo
+prioridade: média
+tecnologias: React, TypeScript
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+Acessibilidade do menu principal,Task,SEU_EMAIL+elisa@gmail.com,"--- ORBITTA ---
+descrição: navegação por teclado e leitura de tela no menu
+prioridade: alta
+tecnologias: React
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+Ajustar cores do tema escuro,Task,SEU_EMAIL+elisa@gmail.com,"--- ORBITTA ---
+descrição: corrigir o contraste dos textos no tema escuro
+prioridade: baixa
+tecnologias: React, Figma
+dificuldade: 2
+impedimento externo: acesso ou permissão
+--- fim ---"
+Revisar textos da página inicial,Task,SEU_EMAIL+elisa@gmail.com,"--- ORBITTA ---
+descrição: revisar os textos da página inicial
+prioridade: baixa
+tecnologias: React
+dificuldade: 1"
+API de autenticação com tokens,Task,SEU_EMAIL+felipe@gmail.com,"--- ORBITTA ---
+descrição: login com token de acesso e renovação
+prioridade: alta
+tecnologias: Node.js, TypeScript
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+Índices para as consultas de pedidos,Task,SEU_EMAIL+felipe@gmail.com,"--- ORBITTA ---
+descrição: criar índices para as buscas de pedidos por cliente e data
+prioridade: média
+tecnologias: PostgreSQL
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Fila de envio de e-mails,Task,SEU_EMAIL+felipe@gmail.com,"--- ORBITTA ---
+descrição: enviar os e-mails de pedido por uma fila
+prioridade: média
+tecnologias: Node.js
+dificuldade: 3
+impedimento externo: rede ou infraestrutura
+--- fim ---"
+Revisar consultas lentas do relatório,Task,SEU_EMAIL+felipe@gmail.com,"--- ORBITTA ---
+descrição: reescrever as consultas que deixam o relatório lento
+prioridade: alta
+tecnologias: PostgreSQL
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Ajustar logs do servidor,Task,SEU_EMAIL+felipe@gmail.com,Diminuir o volume de logs em produção e tirar os logs repetidos.
+Consultas do painel de vendas,Task,SEU_EMAIL+gabriel@gmail.com,"--- ORBITTA ---
+descrição: escrever as consultas dos números do painel de vendas
+prioridade: alta
+tecnologias: PostgreSQL
+dificuldade: 3
+impedimento externo: nenhum
+--- fim ---"
+View de clientes ativos,Task,SEU_EMAIL+gabriel@gmail.com,"--- ORBITTA ---
+descrição: criar uma view com os clientes que compraram nos últimos meses
+prioridade: média
+tecnologias: PostgreSQL
+dificuldade: 4 - não conhecia funções de janela
+impedimento externo: nenhum
+--- fim ---"
+Script de carga de dados de teste,Task,SEU_EMAIL+gabriel@gmail.com,"--- ORBITTA ---
+descrição: gerar clientes e pedidos fictícios para testes
+prioridade: baixa
+tecnologias: Node.js, PostgreSQL
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Corrigir ordenação da lista de clientes,Task,SEU_EMAIL+gabriel@gmail.com,"--- ORBITTA ---
+descrição: ordenar a lista de clientes por nome sem diferenciar acentos
+prioridade: baixa
+tecnologias: React
+dificuldade: 2
+impedimento externo: ambiente ou ferramenta fora do ar
+--- fim ---"
+Exportar relatório de vendas em CSV,Task,SEU_EMAIL+gabriel@gmail.com,"--- ORBITTA ---
+descrição: botão para baixar o relatório de vendas
+prioridade: média
+tecnologias: Node.js
+dificuldade: média
+impedimento externo: nenhum
+--- fim ---"
+Arquitetura do serviço de notificações,Task,SEU_EMAIL+iris@gmail.com,"--- ORBITTA ---
+descrição: definir como o serviço de notificações conversa com os outros
+prioridade: alta
+tecnologias: Node.js, Docker
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Imagem base Docker para os serviços,Task,SEU_EMAIL+iris@gmail.com,"--- ORBITTA ---
+descrição: criar uma imagem base comum para todos os serviços
+prioridade: média
+tecnologias: Docker
+dificuldade: 1
+impedimento externo: nenhum
+--- fim ---"
+Estratégia de cache da API,Task,SEU_EMAIL+iris@gmail.com,"--- ORBITTA ---
+descrição: decidir o que guardar em cache e por quanto tempo
+prioridade: média
+tecnologias: Node.js, PostgreSQL
+dificuldade: 2
+impedimento externo: nenhum
+--- fim ---"
+Padronizar fluxo de branches,Task,SEU_EMAIL+iris@gmail.com,"--- ORBITTA ---
+descrição: definir nomes de branches e regras de merge do time
+prioridade: baixa
+tecnologias: Git
+dificuldade: 1
+impedimento externo: nenhum
+--- fim ---"

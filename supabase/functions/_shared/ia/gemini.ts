@@ -1,10 +1,8 @@
 // Fornecedor Gemini (Google), plano gratuito, pela REST generateContent v1beta.
 // Referência: https://ai.google.dev/api/generate-content (consultada em 5/12/2026).
 //
-// Atenção (termos do Gemini API): no plano gratuito, o Google usa o conteúdo
-// enviado e as respostas para melhorar os produtos, e pessoas podem ler o
-// conteúdo. Por isso este fornecedor declara usaDadosParaTreino = true e o
-// módulo de IA recusa pedidos com dados pessoais quando ele está ativo.
+// No plano gratuito, o Google usa o conteúdo enviado para melhorar os
+// produtos. Por isso o MVP usa só dados fictícios (ADR 0007).
 
 import { ErroHttp } from "../erros.ts";
 import { exigirTempo } from "../prazo.ts";
@@ -76,7 +74,6 @@ const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, m
 export function criarGemini(chave: string): Fornecedor {
   return {
     nome: "gemini",
-    usaDadosParaTreino: true,
 
     async gerar(pedido: PedidoFornecedor): Promise<RespostaFornecedor> {
       const modelo = modeloDa(pedido.tarefa);

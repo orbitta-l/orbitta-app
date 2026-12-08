@@ -83,7 +83,7 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
   - Aceite: sincronização registrada em `sincronizacoes` com cards lidos e erros; uma falha num card não interrompe os outros.
 - **RF04 Leitor do bloco.** Código (expressões regulares) que extrai as linhas do bloco (seção 4).
   - Aceite: testes com ao menos 10 exemplos, incluindo bloco válido, sem bloco, linha faltando, acentos e maiúsculas trocados, `outro: texto` e duas ajudas.
-- **RF05 Extrator de texto livre (IA, Haiku).** Só para dificuldade 4 ou 5 com texto: devolve o tema da dificuldade e a tecnologia relacionada, em JSON.
+- **RF05 Extrator de texto livre (IA, extração).** Só para dificuldade 4 ou 5 com texto: devolve o tema da dificuldade e a tecnologia relacionada, em JSON.
   - Aceite: o texto bruto não é guardado, só o resultado; uma falha da IA deixa o registro sem tema, sem quebrar a sincronização.
 - **RF06 Base de evidências.** Cada evidência guarda pessoa, competência, tipo, força, origem e link.
   - Aceite: na tela, toda evidência abre a origem (card, etapa, currículo, autoavaliação).
@@ -93,14 +93,14 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 - **RF07 Autoavaliação em situações.** Perguntas concretas tiradas do modelo de cargo aprovado, ao entrar e a cada semestre.
   - Aceite: as respostas viram evidência fraca; a autoavaliação sozinha nunca sobe nível (regra 10.3).
 - **RF08 Interesses.** O liderado escolhe temas que quer desenvolver.
-- **RF09 Currículo (IA, Sonnet).** PDF enviado vira lista de competências, como evidência fraca.
+- **RF09 Currículo (IA).** PDF enviado vira lista de competências, como evidência fraca.
   - Aceite: o arquivo fica no Supabase Storage com acesso só do dono, do líder e do RH.
-- **RF10 Avaliação comportamental semestral (IA, Sonnet).** A IA sugere um rascunho a partir da autoavaliação e dos registros de ajuda; o líder ajusta e confirma.
+- **RF10 Avaliação comportamental semestral (IA).** A IA sugere um rascunho a partir da autoavaliação e dos registros de ajuda; o líder ajusta e confirma.
   - Aceite: o líder conclui em uma tela; a lista "avaliações semestrais pendentes" diminui.
 
 ### Carreira
 
-- **RF11 Modelos de cargo e rubricas (IA, Sonnet).** A partir dos documentos do RH e de CBO/SFIA, a IA gera um modelo de cargo e uma rubrica observável por competência e nível (regra 14).
+- **RF11 Modelos de cargo e rubricas (IA).** A partir dos documentos do RH e de CBO/SFIA, a IA gera um modelo de cargo e uma rubrica observável por competência e nível (regra 14).
   - Aceite: o resultado chega como rascunho; só um modelo aprovado pelo RH entra nos cálculos.
 - **RF12 Maturidade e prontidão.** Cálculo em código, sem IA, conforme a regra 10.
   - Aceite (testes): dificuldade alta nunca reduz nível; competência sem oportunidade = "não observada"; pouca evidência = "em formação"; cada número mostra as evidências que o compõem.
@@ -117,7 +117,7 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 ### Trilha
 
-- **RF18 Geração da trilha (IA, Sonnet + busca).** Une barreiras, interesses e necessidades em até 3 etapas ativas, sendo no máximo 1 de interesse sem necessidade, com prioridade menor (regras 17 a 20). Conteúdos vêm primeiro dos fornecedores preferidos do RH; depois, da busca na web com só o tema.
+- **RF18 Geração da trilha (IA + busca).** Une barreiras, interesses e necessidades em até 3 etapas ativas, sendo no máximo 1 de interesse sem necessidade, com prioridade menor (regras 17 a 20). Conteúdos vêm primeiro dos fornecedores preferidos do RH; depois, da busca na web com só o tema.
   - Aceite: a trilha entra sem aprovação do líder; nunca vira card do quadro.
 - **RF19 Etapa.** Passos entender (um conteúdo, no trecho certo), praticar, aplicar, comprovar. O liderado pode ajustar ou pedir alteração.
 - **RF20 Comprovação.** Card novo com a mesma tecnologia e dificuldade menor fecha a etapa; sem a tecnologia no projeto, mini projeto ou certificado, conferido pela IA contra o objetivo da etapa (regra 21).
@@ -129,15 +129,15 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 - **RF22 Painel do time.** Competências demonstradas (quantas pessoas dominam cada uma), origem de cada gap, barreiras, impedimentos por categoria, evolução das etapas, alertas, maturidade e prontidão, avaliações semestrais pendentes.
   - Aceite: sem abas de gênero ou faixa etária; sem "média de desempenho".
 - **RF23 Comparação.** Compara liderados por competência, sem ordenar do melhor para o pior; só o líder vê.
-- **RF24 Copiloto (IA, Sonnet).** Responde perguntas do líder usando só evidências do próprio time; cada afirmação tem link da origem.
+- **RF24 Copiloto (IA).** Responde perguntas do líder usando só evidências do próprio time; cada afirmação tem link da origem.
   - Aceite: pergunta sobre pessoa de outro time recebe "sem acesso"; a conversa não é guardada; o uso vai para `uso_ia`.
-- **RF25 Relatório de estágio (IA, Sonnet).** Rascunho semestral de atividades do estagiário; o líder revisa; o estagiário vê (Lei 11.788, art. 9º, VII).
+- **RF25 Relatório de estágio (IA).** Rascunho semestral de atividades do estagiário; o líder revisa; o estagiário vê (Lei 11.788, art. 9º, VII).
 
 ### RH e diretoria
 
 - **RF26 Configuração do RH.** Envio de documentos; aprovação de modelos e rubricas; prioridades; fornecedores preferidos.
 - **RF27 Pedidos de revisão.** O liderado pede revisão de um número; o RH responde (LGPD, art. 20).
-- **RF28 Resumo executivo (IA, Sonnet).** Mensal, por time, com etapas comprovadas, barreiras do time superadas, contagem por maturidade, impedimentos por categoria com tempo travado e rotatividade antes e depois (regra 30).
+- **RF28 Resumo executivo (IA).** Mensal, por time, com etapas comprovadas, barreiras do time superadas, contagem por maturidade, impedimentos por categoria com tempo travado e rotatividade antes e depois (regra 30).
   - Aceite: grupos com menos de 5 pessoas somam à área; nunca aparece nome nem código; o líder vê a prévia 2 dias antes e pode enviar quando quiser.
 
 ### Talentos e saída

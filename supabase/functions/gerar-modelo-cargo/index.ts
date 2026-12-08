@@ -235,8 +235,6 @@ servir("gerar-modelo-cargo", { perfis: ["rh"] }, async ({ corpo, pessoa, doUsuar
     empresaId: pessoa.empresa_id,
     funcionalidade: "gerar-modelo-cargo",
     tarefa: "julgamento",
-    // Só documentos da empresa e referências públicas, sem dados de pessoas.
-    contemDadosPessoais: false,
     sistema: SISTEMA,
     mensagem,
     esquema: ESQUEMA_MODELO,

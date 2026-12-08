@@ -25,7 +25,7 @@
 | Perfis | Um papel por pessoa (`LIDER`, `LIDERADO`, `ADMIN`) | Vários perfis por pessoa (liderado, líder, RH, diretoria) |
 | Maturidade | Média das notas manuais, quadrante técnico x comportamental | Calculada só com evidências, pela rubrica; dificuldade nunca reduz |
 | Dados no site | `AuthContext` de 551 linhas guarda login, dados e navegação; catálogo de competências copiado no código (`mockData.ts`); TanStack Query instalado e sem uso | Dados por domínio, cacheados, tipados a partir do banco |
-| IA e Jira | Não existem | Módulo único de IA (Haiku e Sonnet) e conector diário do Jira |
+| IA e Jira | Não existem | Módulo único de IA (Gemini gratuito) e conector diário do Jira |
 | Visual | Paleta parecida com a do kit, fontes padrão, abas Gênero e Faixa etária, gráfico de quadrante | Tema espaço, Michroma, Belleza e Poppins, ícones Lucide de traço 1,5, sem gênero e idade |
 | Testes | Vitest configurado, mas não inicia ("Timeout starting forks runner") | Testes primeiro em cada RF |
 | Desempenho | Um único arquivo JavaScript de 1,3 MB; o painel do líder é baixado de novo a cada troca de página | Troca de página em até 1 s, primeira carga em até 3 s |
@@ -34,7 +34,7 @@
 
 Propostas para a equipe confirmar no sábado. As que mudarem o kit viram um registro em `docs/adr/`.
 
-1. **O backend são as Edge Functions do Supabase, não o Render.** O projeto já usa Edge Functions. Elas guardam as chaves (Anthropic, Jira, `service_role`) fora do site, e o `pg_cron` do próprio Supabase roda a leitura diária do quadro. Não há serviço novo para criar, pagar ou manter até a batalha. Atualizar a arquitetura em `solucao.md`.
+1. **O backend são as Edge Functions do Supabase, não o Render.** O projeto já usa Edge Functions. Elas guardam as chaves (Gemini, Jira, `service_role`) fora do site, e o `pg_cron` do próprio Supabase roda a leitura diária do quadro. Não há serviço novo para criar, pagar ou manter até a batalha. Atualizar a arquitetura em `solucao.md`.
 2. **A função de visibilidade fica no banco.** Uma função SQL única, `pode_ver(...)`, aplica a matriz do PRD (seção 3) e é usada por todas as políticas RLS e views. As Edge Functions leem dados de pessoas com o token de quem pediu, nunca com a `service_role`. Assim a tela e a IA recebem exatamente o que a pessoa pode ver. Os testes de permitido e negado ficam em pgTAP (`supabase test db`).
 3. **O esquema novo convive com o antigo até quarta.** Os nomes não colidem (`usuario` e `pessoas`, `competencia` e `competencias`), então o site atual continua no ar enquanto as telas mudam. As tabelas antigas saem numa migração no fim de quarta.
 4. **Os dados são recriados por seed.** Os dados atuais são de teste. Guardamos um dump do banco antigo fora do git e recriamos tudo com o seed da seção 7 do PRD. O catálogo atual (36 competências, cargos e pesos) é aproveitado no seed.
@@ -168,7 +168,7 @@ Depois das migrações:
    - tema escuro;
    - nenhum emoji: busca no código.
 5. Módulo único de IA em `supabase/functions/_shared/ia.ts`:
-   - modelos Haiku e Sonnet;
+   - modelos do Gemini (extração e julgamento);
    - registro em `uso_ia`;
    - filtro que remove emojis;
    - tempo limite e nova tentativa.
@@ -185,14 +185,14 @@ Depois das migrações:
 |---|---|---|---|
 | RF04 Leitor do bloco | `_shared/dominio/bloco.ts`, com 10 exemplos ou mais no Vitest | A | seg |
 | RF03 Conector do Jira | Edge Function `jira-sync`, rodada pelo `pg_cron` 1 vez por dia e pelo botão "sincronizar agora" | A | seg |
-| RF05 Extrator | Chamado pelo `jira-sync` através de `ia.ts` (Haiku) | A | seg |
+| RF05 Extrator | Chamado pelo `jira-sync` através de `ia.ts` (extração) | A | seg |
 | RF06 Evidências | Gravadas pelo `jira-sync`; tela com link para a origem | A | seg |
 | RF15 Impedimentos | Consulta agregada por categoria e tempo travado | B | seg |
 | RF22 Painel do líder | Página nova no lugar da Home | B | seg |
 | RF14 Barreiras | `_shared/dominio/barreiras.ts`, rodado no fim de cada sincronização | A | ter |
 | RF12 Maturidade e prontidão | `_shared/dominio/maturidade.ts`, gravado em `maturidade_calculos` | A | ter |
-| RF18 e RF19 Trilha e etapa | Edge Function `trilha` (Sonnet e busca na web só com o tema); telas do liderado | B | ter |
-| RF20 Comprovação | `_shared/dominio/comprovacao.ts`; mini projeto e certificado conferidos pelo Sonnet | A | qua |
+| RF18 e RF19 Trilha e etapa | Edge Function `trilha` (IA e busca na web só com o tema); telas do liderado | B | ter |
+| RF20 Comprovação | `_shared/dominio/comprovacao.ts`; mini projeto e certificado conferidos pela IA | A | qua |
 | RF13 Progressão | Página nova no lugar do `DashboardLiderado`, sem número | A | qua |
 | RF24 Copiloto | Edge Function `copiloto`, com o token do líder e cache de prompt | B | qua |
 | RF25 Relatório de estágio | Edge Function `relatorio`; tela de revisão do líder | B | qua |
@@ -240,5 +240,5 @@ Seguir a seção "Quinta" do [backlog](backlog.md):
   1. relatório de estágio vira um rascunho fixo, sem IA;
   2. comprovação por mini projeto ou certificado sai (fica só a comprovação por card);
   3. a busca na web sai (a trilha usa só o catálogo do RH).
-- **Dependências externas:** quadro do Jira, token de leitura e crédito da Anthropic precisam existir até domingo. Sem eles, segunda para.
+- **Dependências externas:** quadro do Jira, token de leitura e a chave do Gemini precisam existir até domingo. Sem eles, segunda para.
 - **Conflito entre frentes:** só a Frente A cria migrações. Os tipos são gerados de novo a cada migração aplicada.

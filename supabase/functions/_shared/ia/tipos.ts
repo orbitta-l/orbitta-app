@@ -25,7 +25,5 @@ export interface RespostaFornecedor {
 
 export interface Fornecedor {
   nome: string;
-  /** Verdadeiro se o fornecedor pode usar o conteúdo enviado para treinar ou melhorar produtos. */
-  usaDadosParaTreino: boolean;
   gerar(pedido: PedidoFornecedor): Promise<RespostaFornecedor>;
 }

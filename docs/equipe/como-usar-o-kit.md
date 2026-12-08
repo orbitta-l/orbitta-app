@@ -47,7 +47,7 @@ Se algum nome falhar, abra `/plugin`, aba Discover, e instale pelo menu.
 
 ## 3. Antes de começar
 
-- **Segredos:** chaves do Supabase, do Jira e da Anthropic ficam no `.env` (fora do git). Não cole chaves no chat.
+- **Segredos:** chaves do Supabase, do Jira e do Gemini ficam no `.env` (fora do git). Não cole chaves no chat.
 - **Acesso ao banco para o diagnóstico:** use a Supabase CLI ligada ao projeto ou uma conexão só de leitura.
 - **Branches:** todo trabalho parte de `dev` e volta para `dev`, um branch por tarefa (por exemplo, `frente-a/rf04-leitor`). O `main` fica para a versão estável da demonstração.
 - **Duas frentes ao mesmo tempo:** cada pessoa no seu branch; para rodar duas sessões na mesma máquina, use `git worktree add -b frente-b ../orbitta-b dev`.

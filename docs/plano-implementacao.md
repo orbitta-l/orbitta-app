@@ -123,12 +123,12 @@ A informação do RH chega por **documentos**, não por formulários. O RH só d
 
 1. **Primeiro acesso do RH.** A equipe cria a empresa e a conta do RH no seed (sem tela de autocadastro). O RH entra e vê um assistente com o progresso salvo.
 2. **Envio de documentos:** PDFs ou textos (missão e valores, descrições de cargo, plano de carreira, código de conduta) vão para o bucket `documentos-rh` (acesso só do RH). `ler-documentos-rh` extrai o texto e guarda em `documentos_rh.texto` (documento da empresa, sem dado pessoal).
-3. **Leitura dos documentos (IA, Sonnet):** a mesma função propõe, com o trecho de origem de cada item:
+3. **Leitura dos documentos (IA):** a mesma função propõe, com o trecho de origem de cada item:
    - missão e valores da empresa;
    - os cargos reais encontrados (nome, ordem do nível, área) e a ocupação CBO mais próxima de cada um, escolhida da lista de `referencias_publicas`. Exemplo: "Desenvolvedor júnior" com CBO 2124-05 (Analista de desenvolvimento de sistemas). Estagiário usa a CBO da área de destino, no nível SFIA mais baixo.
 
    O RH confirma, corrige ou acrescenta numa tela de conferência, com cada item em card ao lado do trecho do documento.
-4. **Gerar o modelo (IA, Sonnet):** `gerar-modelo-cargo` recebe o cargo confirmado, os textos do RH, a descrição CBO e as habilidades SFIA da tabela `referencias_publicas`, e devolve JSON validado por zod:
+4. **Gerar o modelo (IA):** `gerar-modelo-cargo` recebe o cargo confirmado, os textos do RH, a descrição CBO e as habilidades SFIA da tabela `referencias_publicas`, e devolve JSON validado por zod:
    - competências técnicas e comportamentais, cada uma com `fontes` (id do documento e trecho, código CBO ou código SFIA) e um **peso sugerido** de 1 a 3, justificado pela fonte (por exemplo, citada como essencial na descrição do cargo);
    - rubrica por competência e nível (M1 a M4), em ações observáveis.
 
@@ -171,7 +171,7 @@ A primeira avaliação tem duas partes, que podem acontecer em qualquer ordem. E
 
 **Parte 2, avaliação comportamental (líder):**
 1. Na tela reaproveitada de `Evaluation.tsx`, o líder vê só as competências comportamentais do modelo. Para cada uma, escolhe o nível da rubrica que já observou, ou "ainda não observei".
-2. `sugerir-comportamental` (Sonnet) propõe um rascunho a partir da autoavaliação; o líder ajusta e confirma.
+2. `sugerir-comportamental` (IA) propõe um rascunho a partir da autoavaliação; o líder ajusta e confirma.
 3. O resultado vira evidência do tipo `avaliacao_comportamental`.
 
 **Ao concluir as duas partes:**
@@ -183,7 +183,7 @@ A primeira avaliação tem duas partes, que podem acontecer em qualquer ordem. E
 
 | Gatilho | O que acontece | Quem grava |
 |---|---|---|
-| Todo dia (`pg_cron`) e botão "sincronizar agora" | `jira-sync` lê os cards alterados, o leitor do bloco extrai as linhas, o Haiku extrai o tema da dificuldade 4 ou 5, gravam-se `registros_bloco` e evidências | Edge Function |
+| Todo dia (`pg_cron`) e botão "sincronizar agora" | `jira-sync` lê os cards alterados, o leitor do bloco extrai as linhas, a IA (tarefa de extração) extrai o tema da dificuldade 4 ou 5, gravam-se `registros_bloco` e evidências | Edge Function |
 | Fim de cada sincronização | Recalcula barreiras (individual e do time), maturidade e prontidão das pessoas afetadas, e alertas | `dominio/` chamado pela Edge Function |
 | Barreira nova ou interesse novo | `trilha` monta ou atualiza até 3 etapas ativas | Edge Function |
 | Card com a mesma tecnologia e dificuldade menor, ou prova enviada | Comprovação fecha a etapa, gera evidência forte, supera a barreira | Edge Function |

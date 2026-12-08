@@ -7,6 +7,8 @@
 
 Tudo o que está aqui é **decisão de desenho**, não resultado validado. As hipóteses que precisam de piloto estão listadas no fim.
 
+> **Mudança na IA (2026-12-08):** o MVP não usa a Anthropic. Todas as funções com IA usam o plano gratuito do Gemini, e todos os dados são fictícios ([ADR 0007](adr/0007-so-gemini-e-dados-ficticios.md)). Onde este documento cita Claude Haiku ou Sonnet, leia "Gemini, tarefa de extração" e "Gemini, tarefa de julgamento". As seções de privacidade e de custo descrevem o produto com dados reais, depois do MVP.
+
 ## Visão geral
 
 O ORBITTA é uma plataforma de análise do trabalho real com o desenvolvimento do liderado no centro. Ela permite que o líder técnico desenvolva seus liderados, principalmente estagiários e profissionais em início de carreira, sem acumular mais tarefas. Esse desenvolvimento é planejado a partir das tarefas do dia a dia e comprovado no próprio trabalho, dentro da forma de entrega que o time já usa (Scrum, Kanban).

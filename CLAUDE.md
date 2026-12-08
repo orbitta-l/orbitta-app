@@ -17,7 +17,7 @@ Valem em todo código, tela, consulta e prompt:
 - **Agregados.** O que a diretoria vê é agregado por grupos de 5 pessoas ou mais; grupos menores somam à área.
 - **Conquistas.** O card de habilidades e a figurinha mostram só conquistas.
 - **Minimização.** Do quadro, guarde só o que foi extraído do bloco e o link do card. Do copiloto, guarde só o registro de uso.
-- **Módulo único de IA.** Toda chamada à IA passa por `supabase/functions/_shared/ia.ts`, com a tarefa `extracao` (texto livre) ou `julgamento` (o resto). No MVP o fornecedor é o plano gratuito do Gemini, que usa os dados para treino: pedido com dados de pessoas declara `contemDadosPessoais` e só roda com fornecedor pago (Claude, pronto no mesmo módulo) ([ADR 0006](docs/adr/0006-ia-gratuita-no-mvp.md)). Cada chamada grava um registro em `uso_ia` (modelo, tokens, custo), sem conteúdo pessoal. A busca de conteúdos envia só o tema.
+- **Módulo único de IA.** Toda chamada à IA passa por `supabase/functions/_shared/ia.ts`, com a tarefa `extracao` (texto livre) ou `julgamento` (o resto). O único fornecedor é o plano gratuito do Gemini; a Anthropic não é usada em nada. Todos os dados do MVP são fictícios, inclusive nas integrações, por isso não há trava de dados pessoais; nenhum dado real de pessoa entra no sistema enquanto isso valer ([ADR 0007](docs/adr/0007-so-gemini-e-dados-ficticios.md)). Cada chamada grava um registro em `uso_ia` (modelo, tokens, custo), sem conteúdo. A busca de conteúdos envia só o tema.
 - **Sem emojis.** Interface, notificações, relatórios, respostas da IA, commits e documentos usam só texto e ícones de linha em SVG.
 - **Tema espaço.** Os liderados orbitam o líder técnico, e cada liderado é uma estrela em formação que só ganha brilho com conquistas. Toda tela segue essa metáfora, dentro das regras acima.
 - **Identidade visual.** Cores, fontes (Michroma, Belleza, Poppins), ícones de linha minimalistas (Lucide, traço fino), metáfora e gráficos seguem [docs/identidade-visual.md](docs/identidade-visual.md).
@@ -29,7 +29,7 @@ Valem em todo código, tela, consulta e prompt:
 - **Skills:** antes de cada tarefa, escolha a skill e a ferramenta pela tabela de [docs/ferramentas.md](docs/ferramentas.md). As skills dão o método; os documentos deste repositório decidem cores, fontes, ícones, tema e regras do produto.
 - As regras acima nascem como testes: escreva o teste, veja-o **vermelho**, depois faça passar.
 - Toda mudança de banco vira migração versionada em `supabase/migrations/`.
-- `ANTHROPIC_API_KEY` e a chave `service_role` do Supabase ficam só no backend, em variáveis de ambiente.
+- `GEMINI_API_KEY` e a chave `service_role` do Supabase ficam só no backend, em variáveis de ambiente.
 - Quando um requisito não estiver decidido no PRD (seção "Decisões pendentes"), pergunte à equipe e siga com o restante.
 
 ## Documentos

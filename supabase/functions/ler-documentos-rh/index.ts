@@ -72,8 +72,6 @@ servir("ler-documentos-rh", { perfis: ["rh"] }, async ({ pessoa, doUsuario, admi
       empresaId: pessoa.empresa_id,
       funcionalidade: "ler-documentos-rh",
       tarefa: "julgamento",
-      // Só documentos da empresa e referências públicas, sem dados de pessoas.
-      contemDadosPessoais: false,
       sistema: SISTEMA,
       mensagem: `Ocupações CBO disponíveis:\n${referenciasParaPrompt(cbo)}\n\nDocumentos:\n${documentosParaPrompt(material.documentos)}`,
       esquema: ESQUEMA_PROPOSTA,
