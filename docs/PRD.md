@@ -16,7 +16,7 @@ Líderes técnicos sobrecarregados não conseguem ligar as tarefas do dia a dia 
 | Perfil | Quem é | O que faz no MVP |
 |---|---|---|
 | Liderado | Estagiário ou profissional em início de carreira | Registra os próprios cards em Meus cards; responde autoavaliação; declara interesses; envia currículo; segue e ajusta a trilha; envia provas; vê o próprio card |
-| Líder técnico | Lidera um time | Painel do time, copiloto, alertas, avaliação comportamental semestral, revisão do relatório de estágio, prévia do resumo executivo, álbum |
+| Líder técnico | Lidera um time | Início com o copiloto, time, avaliações trimestrais, desempenho do time, alertas e notificações, revisão do relatório de estágio, prévia do resumo executivo, álbum |
 | RH | Gestão de pessoas | Envia documentos; aprova modelos e rubricas; define prioridades e fornecedores; atende pedidos de revisão |
 | Diretoria | Superiores do líder | Lê o resumo executivo agregado |
 
@@ -84,13 +84,13 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 ### Entradas das pessoas
 
-- **RF07 Autoavaliação em situações.** Perguntas concretas tiradas do modelo de cargo aprovado, ao entrar e a cada semestre.
+- **RF07 Autoavaliação em situações.** Perguntas concretas tiradas do modelo de cargo aprovado, ao entrar e a cada trimestre ([ADR 0015](adr/0015-ciclo-trimestral-e-area-do-lider.md)).
   - Aceite: as respostas viram evidência fraca; a autoavaliação sozinha nunca sobe nível (regra 10.3).
 - **RF08 Interesses.** O liderado escolhe temas que quer desenvolver.
 - **RF09 Currículo (IA).** PDF enviado vira lista de competências, como evidência fraca.
   - Aceite: o arquivo fica no Supabase Storage com acesso só do dono, do líder e do RH.
-- **RF10 Avaliação comportamental semestral (IA).** A IA sugere um rascunho a partir da autoavaliação e dos registros de ajuda; o líder ajusta e confirma.
-  - Aceite: o líder conclui em uma tela; a lista "avaliações semestrais pendentes" diminui.
+- **RF10 Avaliação comportamental trimestral (IA).** A IA sugere um rascunho a partir da autoavaliação e dos registros de ajuda; o líder ajusta e confirma.
+  - Aceite: o líder conclui em uma tela; a lista "avaliações pendentes" diminui; o ciclo fecha, a maturidade é recalculada, o próximo ciclo fica agendado para 3 meses depois e o liderado é notificado ([ADR 0015](adr/0015-ciclo-trimestral-e-area-do-lider.md)).
 
 ### Carreira
 
@@ -120,9 +120,9 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 ### Líder técnico
 
-- **RF22 Painel do time.** Competências demonstradas (quantas pessoas dominam cada uma), origem de cada gap, desafios, barreiras por categoria, evolução das etapas, alertas, maturidade e prontidão, avaliações semestrais pendentes.
+- **RF22 Painel do time.** Competências demonstradas (quantas pessoas dominam cada uma), origem de cada gap, desafios, barreiras por categoria, evolução das etapas, alertas, maturidade e prontidão, avaliações pendentes. Na área do líder, a tela Desempenho reúne os gráficos; os destaques do time ("mais fortes" e "onde o time mais precisa crescer") são competências, nunca pessoas ([ADR 0015](adr/0015-ciclo-trimestral-e-area-do-lider.md)).
   - Aceite: sem abas de gênero ou faixa etária; sem "média de desempenho".
-- **RF23 Comparação.** Compara liderados por competência, sem ordenar do melhor para o pior; só o líder vê.
+- **RF23 Comparação.** Compara de 2 a 4 liderados do próprio time por competência (radar e tabela), em ordem alfabética, sem ordenar do melhor para o pior; só o líder vê.
 - **RF24 Copiloto (IA).** Responde perguntas do líder usando só evidências do próprio time; cada afirmação tem link da origem.
   - Aceite: pergunta sobre pessoa de outro time recebe "sem acesso"; a conversa não é guardada; o uso vai para `uso_ia`.
 - **RF25 Relatório de estágio (IA).** Rascunho semestral de atividades do estagiário; o líder revisa; o estagiário vê (Lei 11.788, art. 9º, VII).

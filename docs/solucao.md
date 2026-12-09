@@ -21,7 +21,7 @@ Público: todos os liderados, com destaque para estagiários e início de carrei
 |---|---|---|
 | 1 | O desenvolvimento nasce do trabalho real: cada registro parte de um card que o time já usa e leva ao link dele; o liderado responde em menos de um minuto, sem formulário genérico | Rodada 1 |
 | 2 | A trilha só termina quando é comprovada no trabalho, não quando o curso acaba | Rodada 1 |
-| 3 | Sem carga nova para o líder: técnica automática, comportamental em cerca de 5 minutos por semestre, relatório de estágio pré-preenchido | Rodada 1 |
+| 3 | Sem carga nova para o líder: técnica automática, comportamental em cerca de 5 minutos por trimestre, relatório de estágio pré-preenchido | Rodada 1 |
 | 4 | Funciona com qualquer ferramenta de quadro: só leitura de chave, título, responsável e status, sem campo novo nem mudança no jeito de usar o quadro | Rodada 2 |
 | 5 | Avaliação justa e segura: dificuldades nunca contam contra, toda nota mostra a origem, diretoria só vê agregados | Rodada 2 |
 | 6 | Álbum de talentos: mobilidade interna por competência comprovada | Rodada Final |
@@ -44,7 +44,7 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 ### Avaliação
 6. Dificuldades **nunca** reduzem maturidade nem prontidão; só evidências sobem o nível.
 7. Técnica: sem avaliação manual; vem de tecnologias e dificuldades nos cards, etapas comprovadas, currículo e autoavaliação.
-8. Comportamental: avaliação semestral do líder, apoiada pela IA com a autoavaliação em situações e os registros de ajuda.
+8. Comportamental: avaliação trimestral do líder ([ADR 0015](adr/0015-ciclo-trimestral-e-area-do-lider.md)), apoiada pela IA com a autoavaliação em situações e os registros de ajuda.
 9. Para estagiários, o mesmo ciclo pré-preenche o relatório de atividades exigido a cada seis meses ([Lei 11.788/2008, art. 9º, VII](https://www.planalto.gov.br/ccivil_03/_ato2007-2010/2008/lei/l11788.htm)), que o líder revisa e o estagiário vê.
 10. Cálculo justo da maturidade:
     1. rubrica observável por competência, aprovada pelo RH;
@@ -60,7 +60,7 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 ### Carreira
 14. Modelos de cargo e rubricas são gerados pela IA a partir da missão, dos valores, dos documentos da empresa e de referências públicas ([CBO](https://cbo.mte.gov.br), [SFIA](https://sfia-online.org)), e só valem depois que o RH aprova.
 15. O liderado vê a progressão de carreira (próximo nível, competências demonstradas, etapas que faltam) sem número.
-16. Autoavaliação guiada, em formato de situações, ao entrar e a cada semestre.
+16. Autoavaliação guiada, em formato de situações, ao entrar e a cada trimestre.
 
 ### Trilha
 17. A trilha une o que o liderado quer desenvolver (autoavaliação e perfil) ao que beneficia a empresa (quadros de todos os projetos e prioridades declaradas pelo RH), sem ficar presa ao projeto nem ao cargo.
@@ -72,7 +72,7 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
     - num mini projeto ou certificação, à escolha do liderado, quando não usa.
 22. A trilha entra em vigor sem aprovação do líder; o liderado pode ajustá-la ou pedir alteração.
 23. Os conteúdos são públicos e sugeridos pela IA, priorizando fornecedores marcados pelo RH (instituições de ensino parceiras, cursos que a empresa já paga).
-24. Engajamento: linha do tempo de conquistas e trilha compartilhada entre quem tem o mesmo desafio do time. Não há ranking entre colegas.
+24. Engajamento: linha do tempo de conquistas e trilha compartilhada entre quem tem o mesmo desafio do time. Não há ranking entre colegas: os destaques do time são sempre competências, e pessoas aparecem em ordem alfabética.
 
 ### Visibilidade e compartilhamento
 25. O card de habilidades mostra só conquistas e nunca mostra maturidade, prontidão, dificuldades ou desafios não superados.
@@ -95,7 +95,7 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 | Perfil | Funcionalidades |
 |---|---|
 | Liderado | Bloco ORBITTA; autoavaliação em situações; interesses; trilha em etapas, que ele pode ajustar; linha do tempo; trilha compartilhada; próprio card de habilidades; avisos de quem viu a figurinha; opção de sair da busca |
-| Líder técnico | Copiloto; painel do time; desafios individuais e do time; barreiras; maturidade e prontidão; alertas; avaliação comportamental semestral; relatório de estágio; prévia do resumo executivo; álbum de talentos |
+| Líder técnico | Início com o copiloto; time e comparação; desempenho do time; desafios individuais e do time; barreiras; maturidade e prontidão; alertas e notificações; avaliação comportamental trimestral; relatório de estágio; prévia do resumo executivo; álbum de talentos |
 | RH | Documentos da empresa; aprovação de modelos de cargo e rubricas; prioridades; fornecedores preferidos; maturidade e prontidão; pedidos de revisão |
 | Diretoria | Resumo executivo agregado |
 

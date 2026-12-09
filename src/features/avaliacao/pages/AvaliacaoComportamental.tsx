@@ -5,13 +5,17 @@
 
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, CircleDashed, EyeOff } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleDashed, EyeOff, Sparkles } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CabecalhoPagina, Consulta } from "@/shared/ui/Pagina";
 import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { useComportamental, useConcluirComportamental } from "../hooks";
-import type { DadosComportamental, Nivel } from "../api";
+import { type DadosComportamental, type Nivel, sugerirComportamental } from "../api";
 
 const NIVEIS: Nivel[] = ["M1", "M2", "M3", "M4"];
 const NAO_OBSERVEI = "nao_observei" as const;
@@ -58,6 +62,31 @@ function Dossie({ dados }: { dados: DadosComportamental }) {
         </p>
         <p className="mt-2 text-xs text-muted-foreground">A autoavaliação é só técnica: o comportamento é avaliado só por você.</p>
       </div>
+
+      {dados.tecnica && (dados.tecnica.atual || dados.tecnica.anterior) && (
+        <div className="rounded-3xl border bg-card p-5">
+          <h2 className="text-sm font-semibold">Autoavaliação técnica, só para leitura</h2>
+          <p className="mt-1 text-xs text-muted-foreground">A parte técnica vem dos cards e das etapas; você avalia só o comportamento.</p>
+          {[dados.tecnica.atual, dados.tecnica.anterior].map((a, i) =>
+            a ? (
+              <div key={a.ciclo} className="mt-4">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  {i === 0 ? "Este ciclo" : "Ciclo anterior"} · {a.ciclo === "inicial" ? "inicial" : a.ciclo}
+                  {a.status !== "concluida" ? " · pendente" : ""}
+                </p>
+                <ul className="mt-2 space-y-1 text-sm">
+                  {a.respostas.map((r) => (
+                    <li key={r.competencia} className="flex justify-between gap-3">
+                      <span>{r.competencia}</span>
+                      <span className="text-muted-foreground">{r.nivel ?? "não declarou"}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null,
+          )}
+        </div>
+      )}
     </aside>
   );
 }
@@ -150,12 +179,33 @@ function Formulario({ dados }: { dados: DadosComportamental }) {
     Object.fromEntries((dados.avaliacao?.notas ?? []).map((n) => [n.competencia_id, n.nivel ?? NAO_OBSERVEI])),
   );
 
+  const [comentario, setComentario] = useState("");
+  const [motivos, setMotivos] = useState<Record<string, string>>({});
+  const { toast } = useToast();
+  const sugerir = useMutation({
+    mutationFn: () => sugerirComportamental(dados.liderado.id),
+    onSuccess: (r) => {
+      setEscolhas(Object.fromEntries(r.notas.map((n) => [n.competencia_id, n.nivel ?? NAO_OBSERVEI])));
+      setMotivos(Object.fromEntries(r.notas.filter((n) => n.motivo).map((n) => [n.competencia_id, n.motivo])));
+      toast({
+        title: "Rascunho sugerido",
+        description: r.ajudas
+          ? `A partir de ${r.ajudas} ${r.ajudas === 1 ? "registro" : "registros"} de ajuda. Revise cada competência antes de concluir.`
+          : "Sem registros de ajuda neste ciclo: tudo ficou como ainda não observado. Ajuste pelo que você viu.",
+      });
+    },
+    onError: (erro) => avisar("Não foi possível sugerir o rascunho", erro),
+  });
+
   const feitas = useMemo(() => dados.competencias.filter((c) => escolhas[c.id]).length, [dados.competencias, escolhas]);
   const total = dados.competencias.length;
 
   const enviar = () =>
     concluir.mutate(
-      dados.competencias.map((c) => ({ competencia_id: c.id, nivel: escolhas[c.id] === NAO_OBSERVEI ? null : (escolhas[c.id] as Nivel) })),
+      {
+        notas: dados.competencias.map((c) => ({ competencia_id: c.id, nivel: escolhas[c.id] === NAO_OBSERVEI ? null : (escolhas[c.id] as Nivel) })),
+        comentario,
+      },
       {
         onSuccess: () => navegar(`/lider/time/${dados.liderado.id}`),
         onError: (erro) => avisar("Não foi possível concluir a avaliação", erro),
@@ -164,23 +214,35 @@ function Formulario({ dados }: { dados: DadosComportamental }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-28 pt-6 sm:px-6">
-      <Link to="/lider/time" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to="/lider/avaliacoes" className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-        Time
+        Avaliações
       </Link>
-      <CabecalhoPagina titulo="Avaliação comportamental" descricao="Primeira avaliação. Só as competências comportamentais do modelo do cargo; a parte técnica vem dos cards." />
+      <CabecalhoPagina
+        titulo="Avaliação comportamental"
+        descricao={`Ciclo ${!dados.ciclo || dados.ciclo === "inicial" ? "inicial" : dados.ciclo}. Só as competências comportamentais do modelo do cargo; a parte técnica vem dos cards.`}
+        acoes={
+          <Button variant="destaque" className="gap-2" disabled={sugerir.isPending} onClick={() => sugerir.mutate()}>
+            <Sparkles className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+            {sugerir.isPending ? "Sugerindo..." : "Sugerir rascunho com IA"}
+          </Button>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <Dossie dados={dados} />
         <div className="space-y-4">
           {dados.competencias.map((c) => (
-            <Escada
-              key={c.id}
-              competencia={c}
-              escolha={escolhas[c.id]}
-              aoEscolher={(e) => setEscolhas((atual) => ({ ...atual, [c.id]: e }))}
-            />
+            <div key={c.id}>
+              <Escada competencia={c} escolha={escolhas[c.id]} aoEscolher={(e) => setEscolhas((atual) => ({ ...atual, [c.id]: e }))} />
+              {motivos[c.id] && <p className="mt-1 px-2 text-xs text-muted-foreground">Rascunho da IA: {motivos[c.id]}</p>}
+            </div>
           ))}
+          <div className="space-y-1.5 rounded-3xl border bg-card p-5">
+            <Label htmlFor="comentario-lider">Comentário para {dados.liderado.nome.split(" ")[0]} <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+            <Textarea id="comentario-lider" rows={3} value={comentario} onChange={(e) => setComentario(e.target.value.slice(0, 500))} placeholder="O que foi bom neste trimestre e o que vale praticar no próximo." />
+            <p className="text-xs text-muted-foreground">Vai junto do aviso de conclusão que {dados.liderado.nome.split(" ")[0]} recebe.</p>
+          </div>
         </div>
       </div>
 

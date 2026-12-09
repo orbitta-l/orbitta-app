@@ -32,13 +32,17 @@ const RhConferencia = lazy(() => import("./features/rh/pages/RhConferencia"));
 const RhCargos = lazy(() => import("./features/rh/pages/RhCargos"));
 const RhModeloEditor = lazy(() => import("./features/rh/pages/RhModeloEditor"));
 const RhLideres = lazy(() => import("./features/rh/pages/RhLideres"));
-const PainelLider = lazy(() => import("./features/painel/pages/PainelLider"));
+const Desempenho = lazy(() => import("./features/desempenho/pages/Desempenho"));
 const TimeLider = lazy(() => import("./features/time/pages/TimeLider"));
 const InicioLiderado = lazy(() => import("./features/painel/pages/InicioLiderado"));
 const FichaLiderado = lazy(() => import("./features/painel/pages/FichaLiderado"));
 const Autoavaliacao = lazy(() => import("./features/avaliacao/pages/Autoavaliacao"));
 const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
 const MeusCards = lazy(() => import("./features/cards/pages/MeusCards"));
+const InicioLider = lazy(() => import("./features/copiloto/pages/InicioLider"));
+const AvaliacoesLider = lazy(() => import("./features/avaliacoes/pages/AvaliacoesLider"));
+const Album = lazy(() => import("./features/album/pages/Album"));
+const ConfiguracoesLider = lazy(() => import("./features/time/pages/ConfiguracoesLider"));
 const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
 
@@ -110,7 +114,11 @@ const App = () => (
               <Route path="/rh/lideres" element={<PaginaRh><RhLideres /></PaginaRh>} />
 
               {/* Líder técnico e liderado (esquema novo) */}
-              <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><PainelLider /></PaginaDoPerfil>} />
+              <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><InicioLider /></PaginaDoPerfil>} />
+              <Route path="/lider/desempenho" element={<PaginaDoPerfil perfil="lider"><Desempenho /></PaginaDoPerfil>} />
+              <Route path="/lider/avaliacoes" element={<PaginaDoPerfil perfil="lider"><AvaliacoesLider /></PaginaDoPerfil>} />
+              <Route path="/lider/album" element={<PaginaDoPerfil perfil="lider"><Album /></PaginaDoPerfil>} />
+              <Route path="/lider/configuracoes" element={<PaginaDoPerfil perfil="lider"><ConfiguracoesLider /></PaginaDoPerfil>} />
               <Route path="/lider/time" element={<PaginaDoPerfil perfil="lider"><TimeLider /></PaginaDoPerfil>} />
               <Route path="/lider/time/:pessoaId" element={<PaginaDoPerfil perfil="lider"><FichaLiderado /></PaginaDoPerfil>} />
               <Route path="/lider/avaliacoes/:pessoaId" element={<PaginaDoPerfil perfil="lider"><AvaliacaoComportamental /></PaginaDoPerfil>} />
