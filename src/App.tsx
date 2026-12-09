@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, ReactNode } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { CarregandoTela } from "./shared/ui/CarregandoOrbita";
 import { DashboardLayout } from "./components/DashboardLayout";
 import type { Perfil } from "./features/auth/sessao";
+import { queryClient } from "./shared/lib/queryClient";
 
 // Cada página vira um arquivo separado, baixado só quando é aberta.
 const Landing = lazy(() => import("./pages/Landing"));
@@ -40,7 +41,7 @@ const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
 const MeusCards = lazy(() => import("./features/cards/pages/MeusCards"));
 const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
-const queryClient = new QueryClient();
+
 
 const CarregandoPagina = () => <CarregandoTela />;
 
