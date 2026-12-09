@@ -19,8 +19,18 @@ export async function loginWithEmail(
   return { success: !error, error: error?.message };
 }
 
+/**
+ * Sai da conta. Se o servidor não responder (rede, sessão já vencida), apaga
+ * ao menos a sessão guardada no navegador: a pessoa nunca fica presa logada.
+ */
 export async function logoutUser(): Promise<void> {
-  await supabase.auth.signOut();
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (!error) return;
+  } catch {
+    // Cai na saída local abaixo.
+  }
+  await supabase.auth.signOut({ scope: "local" });
 }
 
 export async function getCurrentSession(): Promise<SessionResult> {
