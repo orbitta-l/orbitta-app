@@ -63,3 +63,12 @@ export function useComparacao(pessoas: { id: string; nome: string }[]) {
 export function useTarefasDaPessoa(pessoaId: string) {
   return useQuery({ queryKey: [...chaves.quadroDoTime("pessoa"), pessoaId], queryFn: () => api.carregarTarefasDaPessoa(pessoaId) });
 }
+
+export function useAtualizarTime() {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: ({ timeId, nome, projeto }: { timeId: string; nome: string; projeto: string }) =>
+      api.atualizarTime(timeId, { nome: nome.trim(), projeto_externo: projeto.trim().toUpperCase() || null }),
+    onSettled: () => cliente.invalidateQueries({ queryKey: chaves.meuTime }),
+  });
+}

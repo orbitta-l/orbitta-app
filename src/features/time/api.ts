@@ -209,3 +209,8 @@ export async function carregarTarefasDaPessoa(pessoaId: string) {
     return { id: c.id, chave: c.chave_externa, url: c.url, titulo: c.titulo ?? c.chave_externa, status: c.status, registrado: !!r, tecnologias: r?.tecnologias ?? [] };
   });
 }
+
+/** Nome do time e chave do projeto no Jira (o líder edita o próprio time, pelo RLS). */
+export async function atualizarTime(timeId: string, dados: { nome: string; projeto_externo: string | null }) {
+  garantir(await db.from("times").update(dados).eq("id", timeId).select("id"), "Não foi possível salvar o time");
+}

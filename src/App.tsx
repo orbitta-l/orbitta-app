@@ -41,6 +41,8 @@ const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
 const MeusCards = lazy(() => import("./features/cards/pages/MeusCards"));
 const InicioLider = lazy(() => import("./features/copiloto/pages/InicioLider"));
 const AvaliacoesLider = lazy(() => import("./features/avaliacoes/pages/AvaliacoesLider"));
+const Album = lazy(() => import("./features/album/pages/Album"));
+const ConfiguracoesLider = lazy(() => import("./features/time/pages/ConfiguracoesLider"));
 const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
 
@@ -115,6 +117,8 @@ const App = () => (
               <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><InicioLider /></PaginaDoPerfil>} />
               <Route path="/lider/desempenho" element={<PaginaDoPerfil perfil="lider"><Desempenho /></PaginaDoPerfil>} />
               <Route path="/lider/avaliacoes" element={<PaginaDoPerfil perfil="lider"><AvaliacoesLider /></PaginaDoPerfil>} />
+              <Route path="/lider/album" element={<PaginaDoPerfil perfil="lider"><Album /></PaginaDoPerfil>} />
+              <Route path="/lider/configuracoes" element={<PaginaDoPerfil perfil="lider"><ConfiguracoesLider /></PaginaDoPerfil>} />
               <Route path="/lider/time" element={<PaginaDoPerfil perfil="lider"><TimeLider /></PaginaDoPerfil>} />
               <Route path="/lider/time/:pessoaId" element={<PaginaDoPerfil perfil="lider"><FichaLiderado /></PaginaDoPerfil>} />
               <Route path="/lider/avaliacoes/:pessoaId" element={<PaginaDoPerfil perfil="lider"><AvaliacaoComportamental /></PaginaDoPerfil>} />

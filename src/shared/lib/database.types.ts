@@ -2866,6 +2866,12 @@ export type Database = {
         Returns: undefined
       }
       abrir_ciclo_agora: { Args: { p_pessoa: string }; Returns: undefined }
+      album_da_empresa: {
+        Args: Record<PropertyKey, never>
+        Returns: { pessoa_id: string; nome: string; cargo: string | null; conquistas: Json; guardada: boolean }[]
+      }
+      ver_figurinha: { Args: { p_pessoa: string }; Returns: undefined }
+      guardar_figurinha: { Args: { p_pessoa: string; p_guardar?: boolean }; Returns: undefined }
       mudar_data_do_ciclo: { Args: { p_data: string; p_pessoa: string }; Returns: undefined }
       colegas_do_time: {
         Args: Record<PropertyKey, never>
