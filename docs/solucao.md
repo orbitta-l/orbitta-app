@@ -36,9 +36,9 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 
 ### Registro
 1. O registro é o **bloco ORBITTA**: texto formatado na descrição do card, sem campos novos, para funcionar em qualquer ferramenta de board.
-2. Linhas do bloco: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, impedimento externo e ajuda (liderado, durante o desenvolvimento).
+2. Linhas do bloco: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, barreira e ajuda (liderado, durante o desenvolvimento).
 3. Dificuldade: nota de 1 a 5, atualizável, com texto curto opcional (sugerido para 4 ou 5).
-4. Impedimento externo: lista padrão (nenhum, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro).
+4. Barreira (obstáculo de fora do time, antes chamado impedimento externo; [ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)): lista padrão (nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro).
 5. `ajuda: @nome` é opcional, escrita por quem recebeu ajuda, e conta só como evidência positiva para quem ajudou.
 
 ### Avaliação
@@ -72,19 +72,19 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
     - num mini projeto ou certificação, à escolha do liderado, quando não usa.
 22. A trilha entra em vigor sem aprovação do líder; o liderado pode ajustá-la ou pedir alteração.
 23. Os conteúdos são públicos e sugeridos pela IA, priorizando fornecedores marcados pelo RH (instituições de ensino parceiras, cursos que a empresa já paga).
-24. Engajamento: linha do tempo de conquistas e trilha compartilhada entre quem tem a mesma barreira do time. Não há ranking entre colegas.
+24. Engajamento: linha do tempo de conquistas e trilha compartilhada entre quem tem o mesmo desafio do time. Não há ranking entre colegas.
 
 ### Visibilidade e compartilhamento
-25. O card de habilidades mostra só conquistas e nunca mostra maturidade, prontidão, dificuldades ou barreiras não superadas.
+25. O card de habilidades mostra só conquistas e nunca mostra maturidade, prontidão, dificuldades ou desafios não superados.
 26. A figurinha (versão resumida do card) circula no álbum de talentos entre os líderes, para reconhecimento e busca por competência.
 27. O liderado é avisado quando um líder vê ou guarda sua figurinha e pode sair da busca.
 28. O card de habilidades nunca sai da empresa.
 29. A diretoria recebe só o resumo executivo agregado por time, com no mínimo cinco pessoas por grupo; times menores são somados à área. Nunca identifica ninguém, nem por código.
 30. O resumo executivo traz:
     - etapas comprovadas;
-    - barreiras do time superadas;
+    - desafios do time superados;
     - contagem por maturidade;
-    - impedimentos por categoria, com o tempo de cards travados;
+    - barreiras por categoria, com o tempo de cards travados;
     - rotatividade antes e depois do ORBITTA.
 
     O líder recebe uma prévia dois dias antes do envio mensal e pode enviá-lo quando quiser.
@@ -95,7 +95,7 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 | Perfil | Funcionalidades |
 |---|---|
 | Liderado | Bloco ORBITTA; autoavaliação em situações; interesses; trilha em etapas, que ele pode ajustar; linha do tempo; trilha compartilhada; próprio card de habilidades; avisos de quem viu a figurinha; opção de sair da busca |
-| Líder técnico | Copiloto; painel do time; barreiras individuais e do time; impedimentos; maturidade e prontidão; alertas; avaliação comportamental semestral; relatório de estágio; prévia do resumo executivo; álbum de talentos |
+| Líder técnico | Copiloto; painel do time; desafios individuais e do time; barreiras; maturidade e prontidão; alertas; avaliação comportamental semestral; relatório de estágio; prévia do resumo executivo; álbum de talentos |
 | RH | Documentos da empresa; aprovação de modelos de cargo e rubricas; prioridades; fornecedores preferidos; maturidade e prontidão; pedidos de revisão |
 | Diretoria | Resumo executivo agregado |
 
@@ -117,12 +117,12 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 | Extrator | Só o texto livre da dificuldade (nota 4 ou 5) | Haiku 5.5 |
 | Currículo, autoavaliação, interesses | Telas do liderado; o currículo em PDF vira lista de competências (evidência fraca) | Sonnet 5.5 no currículo |
 | Avaliação semestral | Tela do líder com rascunho sugerido pela IA a partir da autoavaliação e dos registros de ajuda | Sonnet 5.5 |
-| Barreiras | Regra: nota 4 ou 5 repetida na mesma tecnologia (pessoa ou time) | código |
+| Desafios | Regra: nota 4 ou 5 repetida na mesma tecnologia (pessoa ou time) | código |
 | Necessidades da empresa | Tecnologias de todos os quadros + prioridades do RH | código |
-| Trilha e conteúdos | A IA monta até 3 etapas a partir das barreiras, interesses e necessidades; busca conteúdos no catálogo do RH e na web, mandando só o tema | Sonnet 5.5 + busca na web |
+| Trilha e conteúdos | A IA monta até 3 etapas a partir dos desafios, interesses e necessidades; busca conteúdos no catálogo do RH e na web, mandando só o tema | Sonnet 5.5 + busca na web |
 | Comprovação | Card novo com a mesma tecnologia e nota menor fecha a etapa; mini projeto ou certificado: a IA confere a prova contra o objetivo da etapa | código + Sonnet 5.5 |
 | Maturidade e prontidão | Regras fixas sobre a rubrica e o peso de cada evidência (regra 10); nunca cai por dificuldade | código |
-| Alertas | Barreira sem etapa ou etapa sem avanço há X dias | código |
+| Alertas | Desafio sem etapa ou etapa sem avanço há X dias | código |
 | Copiloto | Perguntas do líder, só com evidências do próprio time; cada resposta com link da origem | Sonnet 5.5 |
 | Relatório de estágio e resumo executivo | Rascunho pela IA; o líder revisa; o resumo só mostra grupos com 5 pessoas ou mais | Sonnet 5.5 |
 | Card, figurinha e álbum | Gerados das conquistas; busca por competência; aviso ao liderado quando alguém vê | código |
@@ -138,7 +138,7 @@ O MVP de hoje tem gráficos de desempenho, avaliação manual para calcular a ma
 - trocar "média de desempenho" por "competências demonstradas" e mostrar quantas pessoas dominam cada uma;
 - trocar a avaliação manual da parte técnica pelas evidências do bloco (regra 7);
 - trocar "Avaliações no mês" por "Avaliações semestrais pendentes";
-- acrescentar a origem de cada gap, impedimentos por categoria, evolução das etapas e alertas.
+- acrescentar a origem de cada gap, barreiras por categoria, evolução das etapas e alertas.
 
 ### Plano de construção com agentes
 
@@ -148,12 +148,12 @@ Cada pessoa conduz uma frente e usa o Claude Code para escrever o código de um 
 |---|---|---|
 | Sáb 5/12 | Retrato do banco atual e comparação com o modelo alvo | Mapa do sistema, linha de base e causa do "só abre sem cache" |
 | Dom 6/12 | Migrações do esquema novo, seed de demonstração, troca das consultas antigas | Lentidão; login; filtro de visibilidade; identidade visual (cores, fontes, componentes); quadro de demonstração no Jira |
-| Seg 7/12 | Conector do Jira, leitor do bloco, extrator, base de evidências | Painel do líder e impedimentos |
-| Ter 8/12 | Barreiras; maturidade e prontidão | Trilha, conteúdos e etapas |
+| Seg 7/12 | Conector do Jira, leitor do bloco, extrator, base de evidências | Painel do líder e barreiras |
+| Ter 8/12 | Desafios; maturidade e prontidão | Trilha, conteúdos e etapas |
 | Qua 9/12 | Comprovação; progressão do liderado | Copiloto; relatório de estágio |
 | Qui 10/12 | **Juntas:** corrigir o núcleo; partes extras na ordem abaixo; ensaiar e gravar o vídeo da demonstração | |
 
-**Partes extras, só com o núcleo estável e nesta ordem:** alertas → entradas do liderado (autoavaliação, interesses, currículo) → avaliação comportamental → modelos de cargo pela IA e configuração do RH → resumo executivo → card, figurinha e álbum → demais. O núcleo da fala (bloco → evidência → barreira → trilha → comprovação → copiloto) vem sempre primeiro.
+**Partes extras, só com o núcleo estável e nesta ordem:** alertas → entradas do liderado (autoavaliação, interesses, currículo) → avaliação comportamental → modelos de cargo pela IA e configuração do RH → resumo executivo → card, figurinha e álbum → demais. O núcleo da fala (bloco → evidência → desafio → trilha → comprovação → copiloto) vem sempre primeiro.
 
 **Instruções para os agentes** (arquivo CLAUDE.md no repositório do produto):
 - copiar o [CONTEXT.md](CONTEXT.md) e as regras de negócio deste arquivo;
@@ -180,7 +180,7 @@ Como ler o diagrama:
 1. **Entradas.** Cada dado tem um autor: o RH (documentos e prioridades), o liderado (bloco no card, currículo, autoavaliação, interesses e provas), o líder (avaliação semestral e perguntas) e quem sai da empresa (autorização para a base de talentos).
 2. **Processamento.**
    - O quadro passa pelo conector, pelo leitor do bloco e, só no texto livre, pela IA. Tudo vira evidência com origem.
-   - As regras (barreiras, necessidades, maturidade, alertas) são código.
+   - As regras (desafios, necessidades, maturidade, alertas) são código.
    - A IA entra onde há texto ou julgamento: rubricas, trilha, comprovação de mini projeto, copiloto e relatórios.
 3. **Ciclo.** A trilha leva o liderado a aplicar no card ou num mini projeto. A prova volta como evidência, a etapa fecha e a maturidade sobe.
 4. **Saídas.** Tudo passa pelo filtro de visibilidade antes de chegar a qualquer pessoa ou à IA.
@@ -192,7 +192,7 @@ Como ler o diagrama:
 ![Arquitetura do MVP completo do ORBITTA](diagramas/arquitetura-mvp.svg)
 
 Um único backend, com três decisões de economia:
-1. **Código onde a regra é fixa, IA só onde há texto ou julgamento.** O leitor do bloco, as barreiras, a maturidade e os alertas são regras em código: custo zero e resultado previsível.
+1. **Código onde a regra é fixa, IA só onde há texto ou julgamento.** O leitor do bloco, os desafios, a maturidade e os alertas são regras em código: custo zero e resultado previsível.
 2. **O backend filtra antes da IA.** A IA só recebe o necessário para cada pedido; dados de outros times nunca chegam ao modelo.
 3. **Serviços gerenciados.** Hospedagem, banco, login e arquivos prontos, sem servidor para administrar.
 
@@ -239,7 +239,7 @@ O MVP é viável para uma equipe de 2 pessoas porque não exige nenhuma peça se
 
 | Risco | Como o desenho reduz |
 |---|---|
-| Liderados não preenchem o bloco ou preenchem mal (hipótese 1) | Bloco curto, nota de 1 a 5, lista padrão de impedimentos; o piloto mede preenchimento e tempo antes de tudo |
+| Liderados não preenchem o bloco ou preenchem mal (hipótese 1) | Bloco curto, nota de 1 a 5, lista padrão de barreiras; o piloto mede preenchimento e tempo antes de tudo |
 | O copiloto afirma algo errado | Toda resposta traz o link da evidência; o líder decide; a IA não calcula maturidade sozinha |
 | Vazamento entre times ou empresas | Uma única função de visibilidade, com testes, antes de qualquer tela e da IA; isolamento por empresa no banco (versão final) |
 | Prazo de 6 dias para o fluxo completo | Forma simples por parte, agentes por módulo, ordem de corte definida e vídeo da demonstração como plano B |
@@ -311,7 +311,7 @@ Esse orçamento fica para a Rodada 2.
 ## Hipóteses que o piloto precisa testar
 
 1. Os liderados preenchem o bloco com qualidade e honestidade, em menos de um minuto por card.
-2. A IA identifica barreiras a partir de tecnologias, nota e texto de forma que o líder concorda.
+2. A IA identifica desafios a partir de tecnologias, nota e texto de forma que o líder concorda.
 3. Os liderados concluem e comprovam as etapas fora da sprint.
 4. A maturidade calculada concorda com o julgamento do líder e do RH.
 5. A empresa paga uma mensalidade por liderado depois do teste gratuito.

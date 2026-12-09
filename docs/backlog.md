@@ -10,8 +10,8 @@ RF01, RF02, RF03, RF04, RF05, RF06, RF12, RF13, RF14, RF15, RF18, RF19, RF20, RF
 |---|---|---|
 | Sáb 5/12 | Passos 1 e 2 de [modelo-de-dados.md](modelo-de-dados.md): retrato do banco atual e tabela de diferenças | Passos 1 a 3 de [diagnostico.md](diagnostico.md): mapa, linha de base e causa do "só abre sem cache" |
 | Dom 6/12 | Decisão de migração; migrações do esquema novo; seed de demonstração com modelo de cargo aprovado; troca das consultas antigas | Passo 4 do diagnóstico (lentidão); RF01 login; RF02 função de visibilidade com testes; base visual: tokens de cor, fontes e componentes de [identidade-visual.md](identidade-visual.md); quadro de demonstração no Jira |
-| Seg 7/12 | RF03 conector, RF04 leitor do bloco, RF05 extrator, RF06 evidências | RF22 painel do líder com os gráficos de [identidade-visual.md](identidade-visual.md); RF15 impedimentos |
-| Ter 8/12 | RF14 barreiras; RF12 maturidade e prontidão | RF18 trilha e conteúdos; RF19 etapa |
+| Seg 7/12 | RF03 conector, RF04 leitor do bloco, RF05 extrator, RF06 evidências | RF22 painel do líder com os gráficos de [identidade-visual.md](identidade-visual.md); RF15 barreiras |
+| Ter 8/12 | RF14 desafios; RF12 maturidade e prontidão | RF18 trilha e conteúdos; RF19 etapa |
 | Qua 9/12 | RF20 comprovação; RF13 progressão do liderado | RF24 copiloto (com filtro de emojis, RNF07); RF25 relatório de estágio |
 
 **Fim de quarta:** as duas frentes seguem juntas os passos 1 a 7 do roteiro, do começo ao fim. O que falhar vira a primeira tarefa de quinta.

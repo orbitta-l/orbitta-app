@@ -11,7 +11,7 @@ O nome ORBITTA vem da imagem dos liderados em órbita em volta do líder técnic
 | Time | Sistema: o líder no centro, os liderados em órbita | Painel do líder |
 | Líder técnico | Centro de gravidade: dá direção ao sistema | Painel do líder |
 | Liderado | Estrela em formação | Painel, progressão, card |
-| Competência demonstrada, etapa comprovada, barreira superada | Ponto de luz que acende | Progressão, card |
+| Competência demonstrada, etapa comprovada, desafio superado | Ponto de luz que acende | Progressão, card |
 | Trilha | Rota de voo; cada etapa é um ponto da rota | Trilha |
 | Card de habilidades | Constelação do liderado, feita só de conquistas | Card, figurinha |
 | Álbum de talentos | Mapa estelar da empresa | Álbum |
@@ -23,7 +23,7 @@ Os nomes no código, no banco e nos rótulos principais continuam os do [CONTEXT
 ### A metáfora segue as regras do produto
 
 - **Órbitas iguais.** Liderados ficam em intervalos iguais na órbita, em ordem alfabética; distância, tamanho e brilho nunca comparam colegas (regra 24).
-- **Brilho só sobe.** O brilho vem só de conquistas. Dificuldades, barreiras e impedimentos aparecem como texto e lista no painel do líder e deixam a estrela como está (regras 6 e 25).
+- **Brilho só sobe.** O brilho vem só de conquistas. Dificuldades, desafios e barreiras aparecem como texto e lista no painel do líder e deixam a estrela como está (regras 6 e 25).
 - **Imagens de perda ficam longe das pessoas.** Queda, colisão, estrela apagada, "fora de órbita" e buraco negro nunca representam um liderado.
 - **Visibilidade.** Maturidade e prontidão nunca viram tamanho, cor ou brilho de estrela em telas que o liderado ou outros líderes veem.
 - **Leveza.** O fundo estrelado é estático, em SVG ou CSS, sem canvas nem partículas. Transições duram até 300 ms, animam só `transform` e `opacity` e se desligam com `prefers-reduced-motion`. Nenhum efeito atrasa a primeira tela (RNF02).
@@ -50,10 +50,10 @@ Se a equipe quiser um traço ainda mais fino, a alternativa é o [Phosphor](http
 
 | Token | Cor | Uso |
 |---|---|---|
-| `--cor-preto` | `#000303` | Fundo mais profundo (barra lateral, rodapé); texto no tema claro |
+| `--cor-preto` | `#000303` | Fundo mais profundo (rodapé); texto no tema claro |
 | `--cor-noite` | `#090F24` | Fundo da aplicação no tema escuro |
 | `--cor-azul` | `#012873` | Marca: botão primário, cabeçalho, item selecionado; texto de destaque no tema claro |
-| `--cor-cobre` | `#E09F7D` | Destaque: ação principal da tela, foco, conquistas, links no tema escuro |
+| `--cor-cobre` | `#E09F7D` | Destaque: fundo da ação principal da tela, foco, conquistas, ícones decorativos. Nunca em texto |
 | `--cor-nevoa` | `#CFD0CE` | Texto secundário e bordas no tema escuro; fundo de superfície no tema claro |
 | `--cor-branco` | `#FFFFFF` | Texto principal no tema escuro; fundo do tema claro |
 
@@ -67,16 +67,26 @@ Contraste WCAG calculado em 5 dez. 2026. Texto comum precisa de 4,5:1; texto gra
 |---|---|---|
 | branco | noite | 19,0 |
 | névoa | noite | 12,3 |
-| cobre | noite | 8,5 |
 | branco | azul | 13,5 |
-| cobre | azul | 6,1 |
 | névoa | azul | 8,7 |
 | preto | cobre | 9,3 |
 | preto | branco | 20,7 |
 | azul | branco | 13,5 |
 | noite | névoa | 12,3 |
 
-No tema claro, o texto é preto ou azul. Cobre (2,2:1) e névoa (1,6:1) sobre branco ficam só em fundos, bordas e elementos decorativos.
+No tema claro, o texto é preto ou azul. Névoa (1,6:1) sobre branco fica só em fundos, bordas e elementos decorativos.
+
+**Cobre não é cor de texto**, em nenhum tema (decisão da equipe em 8 dez. 2026). Ele fica em fundos (botão de destaque, com texto preto), ícones decorativos, bordas e foco. Rótulos e subtítulos sobre fundo escuro usam névoa ou branco.
+
+**Barra lateral e cabeçalho por perfil** (decisão da equipe em 8 dez. 2026, substitui a barra lateral clara). Cada perfil tem uma cor de tema que pinta a barra lateral e a faixa do cabeçalho das telas; a cor segue a área da rota, então quem tem dois perfis vê a cor da área em que está. Tokens em `src/index.css` (`--tema-*`) e `src/shared/ui/tema.ts`.
+
+| Perfil | Fundo (degradê) | Texto | Item selecionado | Imagem |
+|---|---|---|---|---|
+| Líder técnico | azul `#012873` para `#021A4D` | branco; secundário névoa | fundo branco, texto azul | Centro de gravidade |
+| Liderado | noite `#090F24` para `#16204A` | branco; secundário névoa | fundo cobre, texto preto | Céu onde a estrela se forma |
+| RH | cobre `#E09F7D` para `#D38A63` | preto; secundário noite | fundo noite, texto branco | Galáxia da empresa |
+
+Sobre o tema cobre, o botão de destaque vira noite com texto branco (classe `sobre-tema`). O fundo das páginas é uma névoa azulada clara (`hsl(220 33% 95%)`), e os cartões continuam brancos.
 
 Componentes:
 - botão primário: fundo azul, texto branco;
@@ -116,15 +126,17 @@ As cores de estado ficam reservadas para estados e nunca viram série de gráfic
 - Textos, valores e legendas usam as cores de texto, nunca a cor da série.
 - Com 2 séries, legenda sempre visível. Todo gráfico tem dica ao passar o mouse e uma tabela alternativa.
 - Marcas finas, 2 px de espaço entre barras e pontas arredondadas de 4 px.
+- Filtros numa linha só, acima do gráfico que recortam (componentes em `src/features/painel/components/GraficosFiltraveis.tsx`). Com muitas barras, o gráfico rola na horizontal em vez de espremer.
 
 ### Gráficos do painel
 
 | Informação | Forma |
 |---|---|
-| Competências demonstradas (quantas pessoas dominam cada uma) | Barras horizontais, série 1 |
-| Impedimentos por categoria | Barras horizontais, série 1, com o tempo travado no rótulo |
+| Competências do time (quantas pessoas comprovaram e quantas declararam) | Barras verticais: comprovaram na série 1, declararam na série 2; filtros de tipo, categoria e especialização |
+| Barreiras por categoria | Barras verticais, série 1; filtros de período e de liderado |
 | Etapas comprovadas ao longo do tempo | Linha, série 1; com comparação, série 2 |
-| Contagem por maturidade (M1 a M4) | Barras na escala de intensidade |
+| Contagem por maturidade (em formação a M4) | Barras verticais na escala de intensidade; filtro de visão (geral, técnica, comportamental) |
+| Competências de um liderado (ficha) | Radar de 0 a 4 (anéis M1 a M4): comprovado na série 1, declarado na série 2 com traço tracejado; filtros de tipo, origem, categoria, especialização e competências; de 3 a 16 eixos; a lista por competência é a tabela do radar |
 | Matriz de competências do time | Grade de células na escala de intensidade, pessoas em ordem alfabética |
 | Progressão do liderado | Lista de etapas com marcação de concluída; sem número, sem medidor de porcentagem |
 | Alertas | Lista com ícone e rótulo de aviso, não gráfico |

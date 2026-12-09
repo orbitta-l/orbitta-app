@@ -20,8 +20,8 @@
 | Tema | Projeto atual | Projeto do kit |
 |---|---|---|
 | Arquitetura | Site React (Vite) na Vercel falando direto com o Supabase; 2 Edge Functions (criar e apagar liderado); sem backend próprio | Um backend que filtra os dados, chama a IA e lê o Jira; o site só fala com ele e com o Supabase |
-| Banco | 12 tabelas sem versionamento (nenhuma migração), centradas em avaliação manual com nota de 1 a 4 | Cerca de 40 tabelas por migrações versionadas, centradas em evidência, barreira e trilha |
-| Segurança | Falhas críticas: senhas legíveis, painel e avaliação abertos sem login, liderado vira ADMIN, 8 tabelas sem RLS | Uma função de visibilidade para tudo, RLS como segunda barreira, testes de permitido e negado |
+| Banco | 12 tabelas sem versionamento (nenhuma migração), centradas em avaliação manual com nota de 1 a 4 | Cerca de 40 tabelas por migrações versionadas, centradas em evidência, desafio e trilha |
+| Segurança | Falhas críticas: senhas legíveis, painel e avaliação abertos sem login, liderado vira ADMIN, 8 tabelas sem RLS | Uma função de visibilidade para tudo, RLS como segunda proteção, testes de permitido e negado |
 | Perfis | Um papel por pessoa (`LIDER`, `LIDERADO`, `ADMIN`) | Vários perfis por pessoa (liderado, líder, RH, diretoria) |
 | Maturidade | Média das notas manuais, quadrante técnico x comportamental | Calculada só com evidências, pela rubrica; dificuldade nunca reduz |
 | Dados no site | `AuthContext` de 551 linhas guarda login, dados e navegação; catálogo de competências copiado no código (`mockData.ts`); TanStack Query instalado e sem uso | Dados por domínio, cacheados, tipados a partir do banco |
@@ -39,7 +39,7 @@ Propostas para a equipe confirmar no sábado. As que mudarem o kit viram um regi
 3. **O esquema novo convive com o antigo até quarta.** Os nomes não colidem (`usuario` e `pessoas`, `competencia` e `competencias`), então o site atual continua no ar enquanto as telas mudam. As tabelas antigas saem numa migração no fim de quarta.
 4. **Os dados são recriados por seed.** Os dados atuais são de teste. Guardamos um dump do banco antigo fora do git e recriamos tudo com o seed da seção 7 do PRD. O catálogo atual (36 competências, cargos e pesos) é aproveitado no seed.
 5. **Migrações são testadas antes no Supabase local.** Usamos o Docker e o `npx supabase`. O banco remoto só recebe migrações que já passaram por `supabase db reset` e `supabase test db`. Só a Frente A escreve migrações; a Frente B pede o que precisa.
-6. **As regras ficam em TypeScript puro.** Leitor do bloco, barreiras, maturidade e comprovação ficam em `supabase/functions/_shared/dominio/`, sem dependências externas. O Vitest testa esse código e as Edge Functions o importam.
+6. **As regras ficam em TypeScript puro.** Leitor do bloco, desafios, maturidade e comprovação ficam em `supabase/functions/_shared/dominio/`, sem dependências externas. O Vitest testa esse código e as Edge Functions o importam.
 7. **Os perfis vêm de uma tabela.** A tabela `perfis` substitui o campo `role`; o menu e as rotas passam a usar a lista de perfis da pessoa (RF01).
 
 ## 3. Passo a passo
@@ -187,9 +187,9 @@ Depois das migrações:
 | RF03 Conector do Jira | Edge Function `jira-sync`, rodada pelo `pg_cron` 1 vez por dia e pelo botão "sincronizar agora" | A | seg |
 | RF05 Extrator | Chamado pelo `jira-sync` através de `ia.ts` (extração) | A | seg |
 | RF06 Evidências | Gravadas pelo `jira-sync`; tela com link para a origem | A | seg |
-| RF15 Impedimentos | Consulta agregada por categoria e tempo travado | B | seg |
+| RF15 Barreiras | Consulta agregada por categoria e tempo travado | B | seg |
 | RF22 Painel do líder | Página nova no lugar da Home | B | seg |
-| RF14 Barreiras | `_shared/dominio/barreiras.ts`, rodado no fim de cada sincronização | A | ter |
+| RF14 Desafios | `_shared/dominio/barreiras.ts`, rodado no fim de cada sincronização | A | ter |
 | RF12 Maturidade e prontidão | `_shared/dominio/maturidade.ts`, gravado em `maturidade_calculos` | A | ter |
 | RF18 e RF19 Trilha e etapa | Edge Function `trilha` (IA e busca na web só com o tema); telas do liderado | B | ter |
 | RF20 Comprovação | `_shared/dominio/comprovacao.ts`; mini projeto e certificado conferidos pela IA | A | qua |
@@ -206,7 +206,7 @@ Cada RF segue o ciclo do CLAUDE.md: testes dos critérios de aceite primeiro, ve
 | `Landing`, `Login`, `SetNewPassword`, `Settings` | Ficam, com os tokens visuais novos |
 | `Home` (painel do líder) | Vira o painel do time (RF22). Ficam a Matriz de Competências e o Desempenho por Competência, alimentados pelas evidências em vez das notas manuais. Sai a pizza por gênero e idade |
 | `Team` | Fica a lista do time. O cadastro perde sexo e data de nascimento e grava em `pessoas` e `membros_time` |
-| `MemberDetail` | Vira o detalhe do liderado: evidências com origem, barreiras e trilha |
+| `MemberDetail` | Vira o detalhe do liderado: evidências com origem, desafios, barreiras e trilha |
 | `DashboardLiderado` | Vira a progressão sem número (RF13) e a trilha |
 | `Evaluation` e `EvaluationList` | A avaliação técnica manual sai (regra 7). O formulário é reaproveitado na avaliação comportamental semestral (RF10, quinta) |
 | `Compare` | Vira a comparação por competência sem ordem de melhor para pior (RF23, quinta) |

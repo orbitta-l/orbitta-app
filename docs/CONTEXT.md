@@ -17,24 +17,24 @@ _Evitar_: subordinado, colaborador, recurso
 ### Trabalho e diagnóstico
 
 **Bloco ORBITTA**:
-Texto formatado na descrição de cada card, sem campos novos, para funcionar em qualquer ferramenta de board (Jira, Azure DevOps, Trello e similares). Tem as linhas descrição e prioridade (scrum master e liderado), tecnologias, dificuldade e impedimento externo (liderado, durante o desenvolvimento).
+Texto formatado na descrição de cada card, sem campos novos, para funcionar em qualquer ferramenta de board (Jira, Azure DevOps, Trello e similares). Tem as linhas descrição e prioridade (scrum master e liderado), tecnologias, dificuldade e barreira (liderado, durante o desenvolvimento).
 _Evitar_: formulário, campos customizados
 
 **Registro de dificuldade**:
 A linha "dificuldade" do bloco ORBITTA, preenchida pelo próprio liderado durante o desenvolvimento: nota de 1 a 5, atualizável, com texto curto opcional (sugerido quando a nota for 4 ou 5). Alimenta as trilhas e nunca reduz a prontidão do liderado.
 _Evitar_: parecer, feedback, avaliação
 
-**Barreira individual**:
-Dificuldade que se repete nos registros de um mesmo liderado; alimenta a trilha dessa pessoa.
-_Evitar_: lacuna, gap, ponto fraco
+**Desafio individual**:
+Dificuldade que se repete nos registros de um mesmo liderado; alimenta a trilha dessa pessoa. É superado quando um card comprova ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md); antes chamado barreira).
+_Evitar_: lacuna, gap, ponto fraco, barreira
 
-**Barreira do time**:
+**Desafio do time**:
 Dificuldade que se repete nos registros de vários liderados do mesmo time; justifica uma trilha compartilhada pelo grupo.
 _Evitar_: problema do time, gargalo
 
-**Impedimento externo**:
-Obstáculo causado pela empresa ou pela infraestrutura, não pelo liderado, registrado pelo liderado numa lista padrão: nenhum, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro (texto livre). Não indica necessidade de aprendizagem.
-_Evitar_: bloqueio, dificuldade
+**Barreira**:
+Obstáculo causado pela empresa ou pela infraestrutura, não pelo liderado, registrado pelo liderado na linha "barreira" do bloco, numa lista padrão: nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro (texto livre). Não indica necessidade de aprendizagem; quem resolve é a empresa ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md); antes chamada impedimento externo).
+_Evitar_: impedimento externo, bloqueio, dificuldade
 
 **Resumo executivo**:
 Relatório que o copiloto gera para os superiores do líder técnico, apenas com dados agregados por time: etapas comprovadas, barreiras do time superadas, contagem de liderados por maturidade, impedimentos externos por categoria com o tempo de cards travados, e rotatividade do time antes e depois do ORBITTA. Nunca identifica pessoas, nem por nome nem por código. O líder técnico recebe uma prévia dois dias antes do envio mensal e também pode enviá-lo quando quiser.

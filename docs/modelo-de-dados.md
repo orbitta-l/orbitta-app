@@ -63,7 +63,7 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 | Tabela | Colunas | Notas |
 |---|---|---|
 | `cards` | time_id, chave_externa, url, responsavel_id, atualizado_na_origem | Só chave e link; sem título nem descrição |
-| `registros_bloco` | card_id, pessoa_id, prioridade, dificuldade (1–5), tema_dificuldade, impedimento, impedimento_outro, bloco_valido, avisos (text[]), lido_em | `tema_dificuldade` vem do extrator (RF05); texto bruto não é guardado |
+| `registros_bloco` | card_id, pessoa_id, prioridade, dificuldade (1–5), tema_dificuldade, impedimento, impedimento_outro, bloco_valido, avisos (text[]), lido_em | `tema_dificuldade` vem do extrator (RF05); texto bruto não é guardado. `impedimento` guarda a barreira, obstáculo de fora do time ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)) |
 | `tecnologias` | nome, apelidos (text[]) | Global; normaliza "reactjs" → "React" |
 | `registro_tecnologias` | registro_id, tecnologia_id | |
 | `ajudas` | registro_id, ajudou_id, recebeu_id | Evidência positiva para `ajudou_id` |
@@ -74,12 +74,19 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 
 | Tabela | Colunas | Notas |
 |---|---|---|
-| `competencias` | nome, tipo (`tecnica`, `comportamental`), tecnologia_id | |
-| `cargos` | nome, nivel_ordem | Ex.: estagiário (1), júnior (2) |
-| `modelos_cargo` | cargo_id, versao, status (`rascunho`, `aprovado`), gerado_por_ia, aprovado_por, aprovado_em, fontes (jsonb) | RF11; só `aprovado` entra nos cálculos |
+| `competencias` | nome, tipo (`tecnica`, `comportamental`), especializacao_id, descricao, rubrica (M1 a M4) | A rubrica é a régua de referência da competência, usada na autoavaliação técnica; o perfil técnico aprovado pode ter a própria |
+| `catalogo_base` | tipo, categoria, especializacao, competencia, descricao, rubrica | Catálogo global de partida: 7 categorias técnicas, 15 especializações, 54 competências (migração `20261209150000_catalogo_tecnico_completo.sql`), mais as comportamentais |
+| `cargos` | nome, nivel_ordem, criado_por (`rh`, `ia`) | Degraus da escada. Ex.: Estagiário (1), Dev I (2); `ia` = sugestão até a escada ser aprovada |
+| `escadas` | versao, status, gerado_por_ia, modelo_ia, resumo | Camada 1 do modelo de cargo ([ADR 0009](adr/0009-escada-e-perfis-tecnicos.md)) |
+| `escada_degraus` | escada_id, cargo_id, sfia_nivel, nivel_tecnico_esperado, justificativa, fontes | |
+| `escada_comportamentos` | escada_id, competencia_id, codigo_sfia, rubrica (jsonb M1–M4) | Régua única da escada |
+| `escada_pesos` | escada_id, cargo_id, competencia_id, peso (1–4), nivel_esperado | Grade degrau x comportamento |
+| `perfis_tecnicos` | categoria_id, versao, status, comum, modelo_ia | Camada 2: uma categoria inteira; `comum` entra em todos os cargos |
+| `perfil_competencias` | perfil_id, competencia_id, peso (1–4), fontes, rubrica (jsonb) | |
+| `modelos_cargo` | cargo_id, categoria_id, versao, status (`rascunho`, `aprovado`), gerado_por_ia, chave_composicao, modelo_ia, aprovado_por, aprovado_em | RF11; só `aprovado` entra nos cálculos. Um por degrau e perfil, montado por `compor_modelos()` |
 | `rubricas` | modelo_cargo_id, competencia_id, nivel (`M1`–`M4`), acao_observavel | |
 | `documentos_rh` | titulo, arquivo_path, tipo (`missao`, `valores`, `cargos`, `outro`) | Supabase Storage |
-| `autoavaliacoes` | pessoa_id, ciclo, respostas (jsonb) | RF07 |
+| `autoavaliacoes` | pessoa_id, ciclo, respostas (jsonb: `[{competencia_id, nivel}]`, nivel null = "não conheço"; só técnicas) | RF07 |
 | `interesses` | pessoa_id, competencia_id, tema_livre | RF08 |
 | `curriculos` | pessoa_id, arquivo_path, competencias_extraidas (jsonb) | RF09 |
 | `avaliacoes_comportamentais` | pessoa_id, lider_id, ciclo, rascunho_ia, notas (jsonb), status (`pendente`, `concluida`), concluida_em | RF10 |
@@ -90,14 +97,16 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 
 | Tabela | Colunas | Notas |
 |---|---|---|
-| `barreiras` | escopo (`individual`, `time`), pessoa_id, time_id, tecnologia_id, status (`aberta`, `superada`), detectada_em, superada_em | RF14 |
+| `barreiras` | escopo (`individual`, `time`), pessoa_id, time_id, tecnologia_id, status (`aberta`, `superada`), detectada_em, superada_em | RF14. Guarda os desafios; o nome da tabela muda para `desafios` depois da demonstração ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)) |
 | `necessidades` | competencia_id, fonte (`quadros`, `rh`), peso | RF16 |
 | `alertas` | pessoa_id, time_id, tipo, motivo, resolvido_em | RF17 |
-| `fornecedores` | nome, url_base, preferido | RF26 |
-| `conteudos` | titulo, url, fornecedor_id, tema, tipo (`curso`, `video`, `certificacao`, `artigo`), trecho | |
-| `trilhas` | pessoa_id, compartilhada_barreira_id | RF18, RF21 |
-| `etapas` | trilha_id, objetivo, competencia_id, barreira_id, origem (`barreira`, `necessidade`, `interesse`), prioridade, status (`ativa`, `comprovada`, `pausada`, `ajuste_pedido`), passo (`entender`, `praticar`, `aplicar`, `comprovar`), conteudo_id, ultimo_avanco_em | No máximo 3 `ativa` por pessoa (gatilho ou restrição) |
-| `comprovacoes` | etapa_id, tipo (`card`, `mini_projeto`, `certificacao`), card_id, url_prova, parecer_ia, status | RF20 |
+| `fornecedores` | nome, url_base, preferido | RF26 (ainda não criada: o fornecedor preferido é a coluna `preferido` de `conteudos`) |
+| `conteudos` | empresa_id (nulo = catálogo base), tecnologia, titulo, fornecedor, url, tipo (`documentacao`, `curso`, `video`, `artigo`, `certificacao`), trecho, duracao_min, preferido | Catálogo base com documentação oficial; o RH acrescenta os da empresa. Leitura: catálogo base e a própria empresa; escrita: RH |
+| `trilhas` | pessoa_id (único), atualizada_em | RF18. `compartilhada_barreira_id` (RF21) fica para depois |
+| `etapas` | trilha_id, pessoa_id, tecnologia, objetivo, competencia_id, barreira_id, origem (`barreira`, `necessidade`, `interesse`), prioridade, status (`ativa`, `comprovada`, `pausada`, `ajuste_pedido`), passo (`entender`, `praticar`, `aplicar`, `comprovar`), passos (texto de cada passo), conteudo_id, ajuste_motivo, ultimo_avanco_em, comprovada_em | No máximo 3 entre `ativa` e `ajuste_pedido` por pessoa (gatilho `limitar_etapas_ativas`) |
+| `comprovacoes` | etapa_id, pessoa_id, tipo (`card`, `mini_projeto`, `certificacao`), card_id, url_prova, parecer_ia, status | RF20. Hoje só `card`, gravada na sincronização |
+
+Trilha, etapas e comprovações são lidas por `pode_ver(pessoa, 'trilha')` (a própria pessoa e o líder do time) e escritas só pelas Edge Functions `trilha` e `sincronizar-jira`. Migração: `20261209120000_trilha_e_comprovacao.sql`.
 
 ### Relatórios, talentos e operação
 
@@ -109,13 +118,13 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 | `base_talentos` | nome, contato, card_snapshot (jsonb), consentimento_id | Só conquistas; apagar ao revogar |
 | `uso_ia` | funcionalidade, modelo, tokens_entrada, tokens_saida, custo_usd | RF32; sem conteúdo pessoal |
 
-O card de habilidades é uma **view** (`card_habilidades`) sobre evidências, etapas comprovadas e barreiras superadas, sem colunas de maturidade, prontidão ou dificuldade.
+O card de habilidades é uma **view** (`card_habilidades`) sobre evidências, etapas comprovadas e desafios superados (tabela `barreiras`), sem colunas de maturidade, prontidão ou dificuldade.
 
 ## RLS e visibilidade
 
 - RLS ligada em todas as tabelas, com política base `empresa_id = empresa_atual()`, em que `empresa_atual()` lê a empresa da pessoa logada.
 - Funções auxiliares `sou_lider_de(pessoa_id)`, `tenho_perfil(perfil)` para as políticas de leitura por perfil.
-- A matriz do PRD (seção 3) fica na função de visibilidade do backend; o RLS é a segunda barreira, não a única.
+- A matriz do PRD (seção 3) fica na função de visibilidade do backend; o RLS é a segunda proteção, não a única.
 - Políticas com subconsulta por linha deixam as telas lentas: use funções `security definer` estáveis e índices nas colunas usadas (ver [diagnostico.md](diagnostico.md)).
 
 ## Índices mínimos

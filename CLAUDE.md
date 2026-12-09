@@ -1,6 +1,6 @@
 # ORBITTA
 
-Plataforma que transforma o trabalho real do quadro ágil (Jira) em desenvolvimento do liderado: o liderado escreve um bloco curto na descrição do card, o sistema extrai **evidências**, detecta **barreiras**, monta **trilhas** que só fecham quando comprovadas, e dá ao líder técnico um painel e um copiloto, sem carga extra para ele.
+Plataforma que transforma o trabalho real do quadro ágil (Jira) em desenvolvimento do liderado: o liderado escreve um bloco curto na descrição do card, o sistema extrai **evidências**, detecta **desafios** (dificuldades que se repetem) e **barreiras** (obstáculos de fora do time), monta **trilhas** que só fecham quando comprovadas, e dá ao líder técnico um painel e um copiloto, sem carga extra para ele.
 
 ## Situação (5 dez. 2026)
 
@@ -13,7 +13,7 @@ Plataforma que transforma o trabalho real do quadro ágil (Jira) em desenvolvime
 Valem em todo código, tela, consulta e prompt:
 
 - **Filtro de visibilidade.** Toda leitura de dados para tela, relatório ou IA passa por uma única função de visibilidade, que aplica a matriz do [PRD](docs/PRD.md#matriz-de-visibilidade).
-- **Evidência.** Maturidade e prontidão só sobem com evidência que tem origem e link. A nota de dificuldade alimenta barreiras e trilhas e nunca baixa um nível.
+- **Evidência.** Maturidade e prontidão só sobem com evidência que tem origem e link. A nota de dificuldade alimenta desafios e trilhas e nunca baixa um nível.
 - **Agregados.** O que a diretoria vê é agregado por grupos de 5 pessoas ou mais; grupos menores somam à área.
 - **Conquistas.** O card de habilidades e a figurinha mostram só conquistas.
 - **Minimização.** Do quadro, guarde só o que foi extraído do bloco e o link do card. Do copiloto, guarde só o registro de uso.
@@ -21,7 +21,7 @@ Valem em todo código, tela, consulta e prompt:
 - **Sem emojis.** Interface, notificações, relatórios, respostas da IA, commits e documentos usam só texto e ícones de linha em SVG.
 - **Tema espaço.** Os liderados orbitam o líder técnico, e cada liderado é uma estrela em formação que só ganha brilho com conquistas. Toda tela segue essa metáfora, dentro das regras acima.
 - **Identidade visual.** Cores, fontes (Michroma, Belleza, Poppins), ícones de linha minimalistas (Lucide, traço fino), metáfora e gráficos seguem [docs/identidade-visual.md](docs/identidade-visual.md).
-- **Linguagem.** Use os termos de [docs/CONTEXT.md](docs/CONTEXT.md) no código, no banco e na interface: liderado, líder técnico, bloco ORBITTA, evidência, barreira, trilha, etapa.
+- **Linguagem.** Use os termos de [docs/CONTEXT.md](docs/CONTEXT.md) no código, no banco e na interface: liderado, líder técnico, bloco ORBITTA, evidência, desafio, barreira, trilha, etapa. Barreira é obstáculo de fora do time e desafio é dificuldade que se repete ([ADR 0011](docs/adr/0011-barreira-e-obstaculo-externo.md)); no banco, até a migração pós-demonstração, a tabela `barreiras` guarda os desafios e a coluna `impedimento` guarda as barreiras.
 
 ## Como trabalhar
 

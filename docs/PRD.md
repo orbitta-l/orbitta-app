@@ -28,9 +28,9 @@ A função de visibilidade aplica esta tabela. "Time" = só pessoas do time que 
 
 | Dado | Liderado (sobre si) | Líder técnico (time) | RH | Diretoria | Outros líderes |
 |---|---|---|---|---|---|
-| Registros do bloco (tecnologias, dificuldade, impedimento, ajuda) | sim | sim | ? | não | não |
-| Barreiras individuais | sim | sim | ? | não | não |
-| Barreiras do time | sim, sem nomes | sim | ? | só contagem agregada | não |
+| Registros do bloco (tecnologias, dificuldade, barreira, ajuda) | sim | sim | ? | não | não |
+| Desafios individuais | sim | sim | ? | não | não |
+| Desafios do time | sim, sem nomes | sim | ? | só contagem agregada | não |
 | Trilha e etapas | sim | sim | ? | só etapas comprovadas, agregadas | não |
 | Maturidade e prontidão (números) | só se pedir (regra 11) | sim | sim | só contagem por nível, agregada | não |
 | Progressão de carreira sem número | sim | sim | sim | não | não |
@@ -54,14 +54,14 @@ descrição: o que precisa ser feito
 prioridade: alta | média | baixa
 tecnologias: React, Node.js
 dificuldade: 4 - não sabia configurar o mock do serviço
-impedimento externo: nenhum
+barreira: nenhuma
 ajuda: @maria
 --- fim ---
 ```
 
-- Linhas e autores: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, impedimento externo e ajuda (liderado, durante o desenvolvimento). Regras 1 a 5.
+- Linhas e autores: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, barreira e ajuda (liderado, durante o desenvolvimento). Regras 1 a 5.
 - `dificuldade`: número de 1 a 5, atualizável; texto opcional depois de " - " (sugerido para 4 ou 5).
-- `impedimento externo`: um de `nenhum`, `rede ou infraestrutura`, `acesso ou permissão`, `ambiente ou ferramenta fora do ar`, `dependência de outro time`, `cliente ou fornecedor`, `outro: texto`.
+- `barreira` (aceita também o nome antigo `impedimento externo`, [ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)): um de `nenhuma`, `rede ou infraestrutura`, `acesso ou permissão`, `ambiente ou ferramenta fora do ar`, `dependência de outro time`, `cliente ou fornecedor`, `outro: texto`.
 - `ajuda`: opcional, um ou mais `@nome`, escrito por quem recebeu ajuda; conta como evidência positiva para quem ajudou.
 - Leitura tolerante: maiúsculas, acentos, espaços extras e vírgula ou ponto e vírgula entre tecnologias. Tecnologias são normalizadas por uma tabela de apelidos ("reactjs", "React.js" → "React").
 - Bloco ausente ou fora do formato gera um aviso ao liderado, nunca um erro de sincronização.
@@ -108,25 +108,25 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 ### Diagnóstico
 
-- **RF14 Barreiras.** Individual: dificuldade 4 ou 5 na mesma tecnologia em N cards dentro de D dias. Do time: a mesma barreira em P pessoas do time. N, D e P são parâmetros (proposta: 2, 30 e 2).
-  - Aceite: uma barreira vira "superada" quando a etapa ligada a ela é comprovada.
-- **RF15 Impedimentos.** Contagem por categoria e tempo travado por time.
+- **RF14 Desafios.** Individual: dificuldade 4 ou 5 na mesma tecnologia em N cards dentro de D dias. Do time: o mesmo desafio em P pessoas do time. N, D e P são parâmetros (proposta: 2, 30 e 2).
+  - Aceite: um desafio vira "superado" quando a etapa ligada a ele é comprovada.
+- **RF15 Barreiras.** Obstáculos de fora do time: contagem por categoria e tempo travado por time.
   - Aceite: aparecem no painel do líder e, agregados, no resumo executivo; não indicam necessidade de aprendizagem.
 - **RF16 Necessidades da empresa.** Tecnologias de todos os quadros, ponderadas pelo uso, mais as prioridades do RH.
-- **RF17 Alertas.** "Desenvolvimento parado" quando uma barreira fica sem etapa ou uma etapa fica sem avanço por X dias (proposta: 14).
+- **RF17 Alertas.** "Desenvolvimento parado" quando um desafio fica sem etapa ou uma etapa fica sem avanço por X dias (proposta: 14).
 
 ### Trilha
 
-- **RF18 Geração da trilha (IA + busca).** Une barreiras, interesses e necessidades em até 3 etapas ativas, sendo no máximo 1 de interesse sem necessidade, com prioridade menor (regras 17 a 20). Conteúdos vêm primeiro dos fornecedores preferidos do RH; depois, da busca na web com só o tema.
+- **RF18 Geração da trilha (IA + busca).** Une desafios, interesses e necessidades em até 3 etapas ativas, sendo no máximo 1 de interesse sem necessidade, com prioridade menor (regras 17 a 20). Conteúdos vêm primeiro dos fornecedores preferidos do RH; depois, da busca na web com só o tema.
   - Aceite: a trilha entra sem aprovação do líder; nunca vira card do quadro.
 - **RF19 Etapa.** Passos entender (um conteúdo, no trecho certo), praticar, aplicar, comprovar. O liderado pode ajustar ou pedir alteração.
 - **RF20 Comprovação.** Card novo com a mesma tecnologia e dificuldade menor fecha a etapa; sem a tecnologia no projeto, mini projeto ou certificado, conferido pela IA contra o objetivo da etapa (regra 21).
-  - Aceite: a etapa comprovada gera evidência forte e atualiza a barreira.
-- **RF21 Linha do tempo e trilha compartilhada.** Conquistas em ordem de data; quem tem a mesma barreira do time vê a mesma trilha. Sem ranking.
+  - Aceite: a etapa comprovada gera evidência forte e atualiza o desafio.
+- **RF21 Linha do tempo e trilha compartilhada.** Conquistas em ordem de data; quem tem o mesmo desafio do time vê a mesma trilha. Sem ranking.
 
 ### Líder técnico
 
-- **RF22 Painel do time.** Competências demonstradas (quantas pessoas dominam cada uma), origem de cada gap, barreiras, impedimentos por categoria, evolução das etapas, alertas, maturidade e prontidão, avaliações semestrais pendentes.
+- **RF22 Painel do time.** Competências demonstradas (quantas pessoas dominam cada uma), origem de cada gap, desafios, barreiras por categoria, evolução das etapas, alertas, maturidade e prontidão, avaliações semestrais pendentes.
   - Aceite: sem abas de gênero ou faixa etária; sem "média de desempenho".
 - **RF23 Comparação.** Compara liderados por competência, sem ordenar do melhor para o pior; só o líder vê.
 - **RF24 Copiloto (IA).** Responde perguntas do líder usando só evidências do próprio time; cada afirmação tem link da origem.
@@ -137,13 +137,13 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 - **RF26 Configuração do RH.** Envio de documentos; aprovação de modelos e rubricas; prioridades; fornecedores preferidos.
 - **RF27 Pedidos de revisão.** O liderado pede revisão de um número; o RH responde (LGPD, art. 20).
-- **RF28 Resumo executivo (IA).** Mensal, por time, com etapas comprovadas, barreiras do time superadas, contagem por maturidade, impedimentos por categoria com tempo travado e rotatividade antes e depois (regra 30).
+- **RF28 Resumo executivo (IA).** Mensal, por time, com etapas comprovadas, desafios do time superados, contagem por maturidade, barreiras por categoria com tempo travado e rotatividade antes e depois (regra 30).
   - Aceite: grupos com menos de 5 pessoas somam à área; nunca aparece nome nem código; o líder vê a prévia 2 dias antes e pode enviar quando quiser.
 
 ### Talentos e saída
 
 - **RF29 Card de habilidades e figurinha.** Gerados das conquistas; a figurinha tem foto e 3 competências de destaque.
-  - Aceite (teste): nunca exibem maturidade, prontidão, dificuldade ou barreira não superada.
+  - Aceite (teste): nunca exibem maturidade, prontidão, dificuldade ou desafio não superado.
 - **RF30 Álbum.** Busca por competência comprovada; aviso ao liderado quando um líder vê ou guarda; opção de sair da busca.
 - **RF31 Saída da empresa.** Tela de consentimento para a base de talentos, com finalidade escrita e revogação. Sem consentimento, os dados individuais são apagados e ficam só agregados anônimos (regra 31).
 
@@ -169,7 +169,7 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 Todos fictícios e assim apresentados na batalha.
 - 1 empresa, 1 RH, 1 diretoria, 2 áreas.
 - Time A com 1 líder e 6 liderados (5+ para os agregados aparecerem); time B com 1 líder e 3 liderados (para mostrar a soma à área).
-- Quadro de demonstração no Jira com cerca de 40 cards com bloco, incluindo: uma barreira individual, uma barreira do time, impedimentos de 3 categorias, ajudas entre colegas, 3 blocos fora do formato.
+- Quadro de demonstração no Jira com cerca de 40 cards com bloco, incluindo: um desafio individual, um desafio do time, barreiras de 3 categorias, ajudas entre colegas, 3 blocos fora do formato.
 - Um modelo de cargo aprovado (estagiário → júnior) e um em rascunho.
 - Uma etapa já comprovada por card e uma por certificado; uma etapa parada há mais de 14 dias.
 
@@ -179,9 +179,9 @@ Os passos 1 a 7 usam só as partes principais e precisam funcionar até 9/12. Os
 
 1. Liderado preenche o bloco num card do Jira; líder clica "sincronizar agora".
 2. O registro aparece como evidência, com link para o card.
-3. Painel do líder mostra a barreira do time e um impedimento por categoria.
+3. Painel do líder mostra o desafio do time e as barreiras por categoria.
 4. Liderado abre a trilha: 3 etapas, com conteúdo de fornecedor do RH.
-5. Liderado comprova uma etapa num card com dificuldade menor; a barreira vira "superada"; a progressão avança, sem número.
+5. Liderado comprova uma etapa num card com dificuldade menor; o desafio vira "superado"; a progressão avança, sem número.
 6. Líder pergunta ao copiloto "quem pode ajudar em testes?" e recebe resposta com links.
 7. Líder revisa o relatório de estágio pré-preenchido.
 8. RH aprova um modelo de cargo gerado pela IA.
@@ -196,11 +196,11 @@ Várias empresas no mesmo banco, retenção zero contratada, IA na borda, conect
 
 Até a equipe decidir, siga a proposta entre parênteses e registre a escolha.
 1. Escala de prioridade do bloco (alta, média, baixa).
-2. O que o RH vê de registros, barreiras, trilhas e autoavaliação (não vê).
+2. O que o RH vê de registros, desafios, trilhas e autoavaliação (não vê).
 3. Se o liderado vê a própria avaliação comportamental (vê depois que o líder confirma).
 4. Se o RH recebe o resumo executivo (sim, igual à diretoria).
-5. Parâmetros N, D, P das barreiras e X dos alertas (2, 30, 2, 14).
-6. Como medir "tempo travado" de impedimento (dias entre a primeira e a última sincronização com o impedimento no card).
+5. Parâmetros N, D, P dos desafios e X dos alertas (2, 30, 2, 14).
+6. Como medir "tempo travado" de barreira (dias entre a primeira e a última sincronização com a barreira no card).
 7. Migrar dados do banco atual ou começar do esquema novo com dados de demonstração (ver [modelo-de-dados.md](modelo-de-dados.md)).
 8. Tema padrão da plataforma (escuro, coerente com o tema espaço; claro em relatórios impressos e PDFs).
 9. Mapa da metáfora do espaço em [identidade-visual.md](identidade-visual.md#tema-espaço-e-órbita): a orientação (liderados em órbita do líder, cada liderado uma estrela em formação) está decidida; as imagens de cada conceito (rota, constelação, mapa estelar, galáxia) são proposta.

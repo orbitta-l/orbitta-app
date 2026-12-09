@@ -1,23 +1,23 @@
 # Ambiente fictício da demonstração
 
-Um time, oito liderados e um projeto no Jira, tudo fictício ([ADR 0007](../adr/0007-so-gemini-e-dados-ficticios.md)). Os cards já trazem o bloco ORBITTA preenchido, para que a sincronização produza evidências, barreiras, impedimentos e respostas do copiloto. Datas não importam: os cards podem ter sido criados todos no mesmo dia.
+Um time, oito liderados e um projeto no Jira, tudo fictício ([ADR 0007](../adr/0007-so-gemini-e-dados-ficticios.md)). Os cards já trazem o bloco ORBITTA preenchido, para que a sincronização produza evidências, desafios, barreiras e respostas do copiloto. Datas não importam: os cards podem ter sido criados todos no mesmo dia.
 
 ## Elenco
 
 Empresa: Nebulosa Tecnologia. Líder técnica: **Helena Prado**. Time: **Órion**. Projeto no Jira: **Portal Vega**, chave `VEGA`.
 
-| Liderado | Cargo | Vínculo | O que demonstra |
+| Liderado | Cargo e perfil técnico | Vínculo | O que demonstra |
 |---|---|---|---|
-| Ana Ribeiro | Estagiário de Desenvolvimento | estagiário | Barreira individual em Docker (3 cards com dificuldade 4 ou 5), trilha, comprovação ao vivo e relatório de estágio |
-| Bruno Tavares | Desenvolvedor Júnior | efetivo | Barreira em Jest (dificuldade 4 e 5) que, somada à do Diego, vira barreira do time |
-| Carla Mendes | Desenvolvedor Pleno | efetivo | Jest fácil em 4 cards: é quem o copiloto indica para "quem pode ajudar em testes?" |
-| Diego Farias | Desenvolvedor Júnior | efetivo | Segunda pessoa com barreira em Jest |
-| Elisa Moura | Desenvolvedor Júnior | efetivo | React e Figma; um bloco sem a linha de fim (aviso de bloco fora do formato) |
-| Felipe Rocha | Desenvolvedor Pleno | efetivo | Node.js e PostgreSQL; um card sem bloco (aviso) |
-| Gabriel Souza | Desenvolvedor Júnior | efetivo | PostgreSQL com uma só dificuldade alta (não vira barreira); um bloco com dificuldade em texto (aviso) |
-| Íris Costa | Desenvolvedor Sênior | efetivo | Docker e arquitetura fáceis: referência para a trilha da Ana |
+| Ana Ribeiro | Estagiário de Desenvolvimento em Desenvolvimento Web | estagiário | Desafio individual em Docker (3 cards com dificuldade 4 ou 5), trilha, comprovação ao vivo e relatório de estágio |
+| Bruno Tavares | Dev I em Desenvolvimento Web | efetivo | Desafio em Jest (dificuldade 4 e 5) que, somado ao do Diego, vira desafio do time |
+| Carla Mendes | Dev II em Desenvolvimento Web | efetivo | Jest fácil em 4 cards: é quem o copiloto indica para "quem pode ajudar em testes?" |
+| Diego Farias | Dev I em Desenvolvimento Web | efetivo | Segunda pessoa com desafio em Jest |
+| Elisa Moura | Dev I em Desenvolvimento Web | efetivo | React e Figma; um bloco sem a linha de fim (aviso de bloco fora do formato) |
+| Felipe Rocha | Dev II em Desenvolvimento Web | efetivo | Node.js e PostgreSQL; um card sem bloco (aviso) |
+| Gabriel Souza | Dev I em Desenvolvimento Web | efetivo | PostgreSQL com uma só dificuldade alta (não vira desafio); um bloco com dificuldade em texto (aviso) |
+| Íris Costa | Especialista I em Desenvolvimento Web | efetivo | Docker e arquitetura fáceis: referência para a trilha da Ana |
 
-Os cards trazem impedimentos de 5 categorias: acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, rede ou infraestrutura. Com 8 liderados, o time passa do mínimo de 5 pessoas e os agregados aparecem.
+Os cards trazem barreiras (obstáculos de fora do time) de 5 categorias: acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, rede ou infraestrutura. Com 8 liderados, o time passa do mínimo de 5 pessoas e os agregados aparecem.
 
 Limite: com um time só, o passo 9 do roteiro do PRD ("o time B aparece somado à área") não tem como ser mostrado. O resumo executivo mostra o time Órion sem nomes.
 
@@ -27,13 +27,13 @@ Os e-mails usam apelidos do seu Gmail: `SEU_EMAIL+ana@gmail.com` chega na sua pr
 
 ### 1. Modelos de cargo (no ORBITTA, como RH)
 
-Hoje só o Desenvolvedor Júnior tem modelo aprovado. Gere e aprove o modelo de:
+O modelo de cada cargo tem duas camadas ([ADR 0009](../adr/0009-escada-e-perfis-tecnicos.md)). Em Modelos de cargo:
 
-- Estagiário de Desenvolvimento;
-- Desenvolvedor Pleno;
-- Desenvolvedor Sênior.
+1. **Escada de carreira:** clique em "Gerar escada com IA". Os cargos já cadastrados (Estagiário de Desenvolvimento, Dev I, Dev II, Especialista I e Especialista II) ficam como estão; a IA completa a grade de comportamentos. Revise e aprove.
+2. **Perfis técnicos:** gere e aprove o perfil **Desenvolvimento Web**. Se quiser uma base comum a todos, gere também Engenharia de Software e marque "Base comum a todos os cargos".
+3. Confira em **Modelos valendo** que existe "Dev I" (e os demais degraus) em Desenvolvimento Web.
 
-Sem isso, esses cargos não aparecem no cadastro de liderado.
+Sem isso, os cargos não aparecem no cadastro de liderado.
 
 ### 2. Convite da líder (no ORBITTA, como RH)
 
@@ -68,13 +68,26 @@ npx supabase secrets set JIRA_BASE_URL=https://SEU-SITE.atlassian.net JIRA_EMAIL
 
 1. Entre com o e-mail da Helena e a senha temporária, e troque a senha.
 2. Crie o time **Órion** com a chave do projeto `VEGA` e clique em "testar conexão".
-3. Cadastre os 8 liderados da tabela do elenco, com o e-mail `SEU_EMAIL+nome@gmail.com` (sem acento: `+iris`). Em "Usuário no Jira", use o mesmo e-mail: é ele que liga os cards à pessoa.
+3. Cadastre os 8 liderados da tabela do elenco, com o cargo e o perfil técnico da tabela e o e-mail `SEU_EMAIL+nome@gmail.com` (sem acento: `+iris`). Em "Usuário no Jira", use o mesmo e-mail: é ele que liga os cards à pessoa.
 4. Anote as senhas temporárias. A Ana precisa entrar na demonstração (trilha e comprovação).
 
-### 7. Depois que o fluxo 4 e a sincronização existirem
+### 7. Primeira avaliação e quadro
 
-- Primeira avaliação: autoavaliação de cada liderado e avaliação comportamental da Helena. Para a demonstração bastam a Ana e mais quatro, mas fazer os 8 deixa o painel completo.
-- Sincronizar o quadro uma vez antes da apresentação e conferir: barreira da Ana em Docker, barreira do time em Jest, 5 categorias de impedimento e 3 avisos de bloco fora do formato.
+1. Entre como cada liderado, troque a senha e faça a autoavaliação em Autoavaliação (uns 5 minutos cada). Na primeira vez de cada cargo, a IA prepara as situações; sem a IA, elas saem da rubrica.
+2. Entre como Helena e, em Time, clique em Avaliar em cada liderado. Use "Sugerir rascunho com IA", ajuste e conclua. Para a demonstração bastam a Ana e mais quatro; fazer os 8 deixa o painel completo.
+3. No Painel, clique em "Sincronizar agora". Confira: desafio da Ana em Docker, desafio do time em Jest (Bruno e Diego), 5 categorias de barreira e 3 blocos para ajustar (Elisa, Felipe e Gabriel).
+4. Se a sincronização avisar cards sem responsável ligado ao time, confira o campo "Usuário no Jira" de cada liderado: precisa ser o mesmo e-mail do convite no Jira.
+
+### 8. Trilha e comprovação
+
+Antes, rode `docs/equipe/trilha-sql-editor.sql` no SQL Editor (uma vez).
+
+1. A sincronização do passo 7 já monta as trilhas. Entre como Ana e abra Trilha: Docker aparece como etapa de desafio, com o conteúdo da documentação oficial e o tema que travou nos cards.
+2. Marque "Concluí este passo" em Entender, Praticar e Aplicar. O passo Comprovar fica esperando um card.
+3. No Jira, crie um card novo da Ana com `Tecnologias: Docker` e `Dificuldade: 2` no bloco ORBITTA e mova para Concluído.
+4. Como Helena, clique em "Sincronizar agora". O resultado mostra 1 etapa comprovada e 1 desafio superado.
+5. Volte como Ana em Trilha: o ponto de luz acende no mapa, a etapa vai para Comprovadas com o link do card e o desafio some de "Próximas rotas" no Início.
+6. Para mostrar o pedido de ajuste: como Ana, "Pedir ajuste" numa etapa; como Helena, abra a ficha da Ana e escolha "Manter a etapa" ou "Trocar por outra".
 
 ## Cards criados ao vivo
 
@@ -88,7 +101,7 @@ descrição: buscar produtos por nome e categoria
 prioridade: média
 tecnologias: Node.js, PostgreSQL
 dificuldade: 2
-impedimento externo: nenhum
+barreira: nenhuma
 --- fim ---
 ```
 
@@ -100,14 +113,14 @@ descrição: criar Dockerfile e compose do serviço de relatórios
 prioridade: média
 tecnologias: Docker
 dificuldade: 2
-impedimento externo: nenhum
+barreira: nenhuma
 --- fim ---
 ```
 
-O card tem a mesma tecnologia da barreira e dificuldade menor: a etapa fecha e a barreira vira "superada".
+O card tem a mesma tecnologia do desafio e dificuldade menor: a etapa fecha e o desafio vira "superado".
 
-## Para quem implementa o conector e o leitor
+## Como o conector e o leitor funcionam
 
-- O editor do Jira pode guardar `---` como travessão (`—`) ou como linha horizontal. O leitor aceita as duas formas nas linhas de abertura e de fim.
-- O responsável chega pelo `accountId`. Para ligar o card à pessoa, o conector busca o usuário pelo e-mail gravado em `pessoas.usuario_jira` (o token é de uma administradora, que enxerga os e-mails).
+- O editor do Jira pode guardar `---` como travessão (`—`) ou como linha horizontal. O leitor aceita as duas formas nas linhas de abertura e de fim (testado).
+- O responsável chega pelo `accountId`. Para ligar o card à pessoa, o conector compara `pessoas.usuario_jira` com o e-mail, o nome ou o `accountId` do card e, se preciso, busca o usuário no Jira pelo e-mail (o token é de uma administradora, que enxerga os e-mails).
 - A demonstração não usa a linha `ajuda`; ela segue opcional no formato do bloco.

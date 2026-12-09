@@ -12,6 +12,32 @@ Decisões da equipe em 5/12/2026:
 2. A informação do RH chega por documentos. Os modelos de cargo saem deles, cruzados com a CBO e a SFIA; a IA gera, o RH edita na plataforma em cards de competência, mudando o peso de cada uma, e aprova ([ADR 0005](adr/0005-ingestao-comeca-pelo-rh.md)).
 3. O RH convida os líderes e cuida de cargos e modelos; o líder cria o próprio time e cadastra os liderados.
 
+## Trilha e comprovação (8/12/2026, seção 7)
+
+| Parte | Onde está |
+|---|---|
+| Esquema: catálogo de conteúdos (documentação oficial), trilhas, etapas (no máximo 3 ocupando), comprovações; `pode_ver()` com `'trilha'` | `supabase/migrations/20261209120000_trilha_e_comprovacao.sql` (para rodar: `docs/equipe/trilha-sql-editor.sql`) |
+| Regras puras e testadas: montagem (desafio, depois necessidade do time, depois 1 interesse), escolha do conteúdo, comprovação por card | `supabase/functions/_shared/dominio/trilha.ts` (`trilha.test.ts`) |
+| Gravação: comprovação vira evidência `etapa` (força 4) com o link do card e supera o desafio; o desafio do time fecha quando ninguém tem mais o individual aberto | `supabase/functions/_shared/trilha.ts`, chamada no fim de `sincronizar-jira` |
+| Edge Function | `trilha`: montar, avançar passo, pausar, retomar, pedir ajuste (liderado); responder ajuste (líder) |
+| Telas | Liderado: `/liderado/trilha` (rota de voo: mapa orbital, conquistas e etapas). Líder: seção Trilha na ficha `/lider/time/:pessoaId` |
+
+A trilha é montada em código, sem chamar a IA: o tema que a IA já extraiu na sincronização entra no objetivo e no passo "praticar". O último passo não se marca à mão: um card mais novo que a etapa, com a mesma tecnologia e dificuldade até 3, comprova a etapa na sincronização seguinte. Ficam para depois: comprovação por mini projeto ou certificado (a tabela já aceita), trilha compartilhada pelo desafio do time (RF21) e a tela do RH para o catálogo.
+
+## Situação em 8/12/2026
+
+Fluxos 4 e 5 (seções 6 e 7) implementados no branch `fluxo-4-5/avaliacao-e-sincronizacao`:
+
+| Parte | Onde está |
+|---|---|
+| Esquema: perguntas, autoavaliações, interesses, avaliações comportamentais, cards, registros do bloco, sincronizações, evidências, desafios (tabela `barreiras`), maturidade, catálogo de tecnologias e a função única de visibilidade `pode_ver()` | `supabase/migrations/20261208143105_avaliacao_e_quadro.sql` (aplicada em 8/12) |
+| Regras puras e testadas: leitor do bloco (12 exemplos), descrição do Jira (ADF), tecnologias, desafios, barreiras, maturidade, autoavaliação | `supabase/functions/_shared/dominio/` (`quadro.test.ts`, `avaliacao.test.ts`) |
+| Edge Functions | `autoavaliacao`, `avaliacao-comportamental`, `sincronizar-jira` (e `testar-jira` sobre o novo `_shared/jira.ts`) |
+| Telas | Liderado: `/liderado` (estrela em formação) e `/liderado/autoavaliacao`. Líder: `/lider` (painel com estados inativo e ativo), `/lider/time` (situação da primeira avaliação), `/lider/avaliacoes/:pessoaId`, `/lider/time/:pessoaId` (ficha com as evidências) |
+| Testes de visibilidade | `supabase/tests/visibilidade_avaliacao_quadro.sql` (12 de 12 no banco remoto, com rollback) |
+
+Decisões desta etapa: o cálculo da maturidade está no [ADR 0008](adr/0008-calculo-da-maturidade.md). Sem a IA, as perguntas da autoavaliação saem da própria rubrica e a sugestão comportamental repete a autoavaliação, para a primeira avaliação nunca travar. A sincronização lê todos os cards na primeira vez e, depois, os alterados desde a última (com um dia de folga). Ficam para depois: a sincronização diária pelo `pg_cron` (hoje só o botão "sincronizar agora"), a linha `ajuda` como evidência, o relatório de estágio e a comprovação que supera desafios (fluxo da trilha).
+
 ## Situação em 6/12/2026
 
 Implementados no código (fluxos das seções 3, 4 e 5): ingestão pelo RH, primeiro acesso do líder e cadastro de liderado. Migrações aplicadas no banco em 5/12. Para terminar de ativar (Edge Functions, segredos e conta do RH), siga [equipe/ativar-fluxos-rh-lider.md](equipe/ativar-fluxos-rh-lider.md).
@@ -53,7 +79,7 @@ O painel do líder existe desde o primeiro acesso, em **estado inativo** (cinza)
 | Site | React, Vite, TanStack Query, shadcn/ui, Recharts (Vercel) | Telas por perfil; nenhuma regra de negócio, nenhuma chave secreta |
 | API de dados | Supabase (PostgREST) com RLS | Leitura e escrita simples, sempre filtradas pela função de visibilidade |
 | Backend | Supabase Edge Functions (Deno) | IA, Jira, criação de usuários, cálculos; usa o token de quem chamou |
-| Regras de domínio | TypeScript puro em `supabase/functions/_shared/dominio/` | Leitor do bloco, barreiras, maturidade, comprovação, rubrica; testado no Vitest |
+| Regras de domínio | TypeScript puro em `supabase/functions/_shared/dominio/` | Leitor do bloco, desafios, maturidade, comprovação, rubrica; testado no Vitest |
 | Banco | Postgres com migrações versionadas, `pg_cron` | Esquema, RLS, `pode_ver()`, agenda da sincronização diária |
 | IA | Módulo único `_shared/ia.ts`, com adaptadores em `_shared/ia/`: Gemini gratuito no MVP, Claude pronto ([ADR 0006](adr/0006-ia-gratuita-no-mvp.md)) | Toda chamada passa por ele, grava `uso_ia`, remove emojis, tem tempo limite e recusa dados de pessoas no plano gratuito |
 
@@ -128,6 +154,8 @@ A informação do RH chega por **documentos**, não por formulários. O RH só d
    - os cargos reais encontrados (nome, ordem do nível, área) e a ocupação CBO mais próxima de cada um, escolhida da lista de `referencias_publicas`. Exemplo: "Desenvolvedor júnior" com CBO 2124-05 (Analista de desenvolvimento de sistemas). Estagiário usa a CBO da área de destino, no nível SFIA mais baixo.
 
    O RH confirma, corrige ou acrescenta numa tela de conferência, com cada item em card ao lado do trecho do documento.
+> **Atualização de 8 dez. 2026 ([ADR 0009](adr/0009-escada-e-perfis-tecnicos.md)):** os passos 4 a 6 passam a ser feitos em duas camadas. A Edge Function `modelos-carreira` gera a **escada de carreira** (degraus, com os cargos do RH fixos e os que faltam sugeridos pela IA, e o peso de 1 a 4 e o nível esperado de cada comportamento SFIA em cada degrau) e os **perfis técnicos** (uma categoria inteira, com peso e rubrica). Ao aprovar uma camada, `compor_modelos()` monta o modelo aprovado de cada degrau e perfil. A tela mostra as fontes que a IA lê e o modelo que responde. O editor por cargo abaixo continua para os modelos antigos.
+
 4. **Gerar o modelo (IA):** `gerar-modelo-cargo` recebe o cargo confirmado, os textos do RH, a descrição CBO e as habilidades SFIA da tabela `referencias_publicas`, e devolve JSON validado por zod:
    - competências técnicas e comportamentais, cada uma com `fontes` (id do documento e trecho, código CBO ou código SFIA) e um **peso sugerido** de 1 a 3, justificado pela fonte (por exemplo, citada como essencial na descrição do cargo);
    - rubrica por competência e nível (M1 a M4), em ações observáveis.
@@ -163,15 +191,16 @@ A informação do RH chega por **documentos**, não por formulários. O RH só d
 
 A primeira avaliação tem duas partes, que podem acontecer em qualquer ordem. Ela fica **concluída** quando as duas terminam.
 
-**Parte 1, autoavaliação guiada (liderado):**
+**Parte 1, autoavaliação técnica (liderado)** ([ADR 0010](adr/0010-autoavaliacao-so-tecnica.md)):
 1. No primeiro acesso, depois de trocar a senha, o liderado vê a autoavaliação.
-2. `gerar-autoavaliacao` monta, uma vez por modelo de cargo aprovado, de 8 a 12 perguntas em forma de situação ("Quando um teste quebra no seu card, o que você faz primeiro?"), tiradas da rubrica, com respostas que correspondem a níveis. As perguntas ficam guardadas e são reaproveitadas por todos os liderados do mesmo cargo.
-3. Também pede interesses (temas que quer desenvolver) e, opcionalmente, o currículo.
-4. As respostas viram **evidência fraca** (força 1, tipo `autoavaliacao`), que nunca sobe nível sozinha (regra 10.3).
+2. Primeiro, as competências técnicas do modelo do cargo (obrigatórias): em cada uma, escolhe a frase da régua (M1 a M4, sem mostrar o código) que descreve o que faz hoje, ou "ainda não conheço".
+3. Depois, se quiser, escolhe uma categoria e uma especialização do catálogo técnico da empresa e declara as competências que conhece; pode trocar de categoria quantas vezes quiser.
+4. Em qualquer competência, "quero aprender" vira interesse para a trilha (até 10).
+5. Cada nível declarado vira **evidência fraca** (força 1, tipo `autoavaliacao`), que nunca sobe nível sozinha (regra 10.3). Dá para refazer depois; as evidências da autoavaliação são trocadas pelas novas. Sem IA.
 
 **Parte 2, avaliação comportamental (líder):**
 1. Na tela reaproveitada de `Evaluation.tsx`, o líder vê só as competências comportamentais do modelo. Para cada uma, escolhe o nível da rubrica que já observou, ou "ainda não observei".
-2. `sugerir-comportamental` (IA) propõe um rascunho a partir da autoavaliação; o líder ajusta e confirma.
+2. O líder escolhe pelo que observou; a autoavaliação é só técnica e não sugere nível comportamental.
 3. O resultado vira evidência do tipo `avaliacao_comportamental`.
 
 **Ao concluir as duas partes:**
@@ -184,9 +213,9 @@ A primeira avaliação tem duas partes, que podem acontecer em qualquer ordem. E
 | Gatilho | O que acontece | Quem grava |
 |---|---|---|
 | Todo dia (`pg_cron`) e botão "sincronizar agora" | `jira-sync` lê os cards alterados, o leitor do bloco extrai as linhas, a IA (tarefa de extração) extrai o tema da dificuldade 4 ou 5, gravam-se `registros_bloco` e evidências | Edge Function |
-| Fim de cada sincronização | Recalcula barreiras (individual e do time), maturidade e prontidão das pessoas afetadas, e alertas | `dominio/` chamado pela Edge Function |
-| Barreira nova ou interesse novo | `trilha` monta ou atualiza até 3 etapas ativas | Edge Function |
-| Card com a mesma tecnologia e dificuldade menor, ou prova enviada | Comprovação fecha a etapa, gera evidência forte, supera a barreira | Edge Function |
+| Fim de cada sincronização | Recalcula desafios (individual e do time), maturidade e prontidão das pessoas afetadas, e alertas | `dominio/` chamado pela Edge Function |
+| Desafio novo ou interesse novo | `trilha` monta ou atualiza até 3 etapas ativas | Edge Function |
+| Card com a mesma tecnologia e dificuldade menor, ou prova enviada | Comprovação fecha a etapa, gera evidência forte, supera o desafio | Edge Function |
 | A cada semestre | Nova autoavaliação e nova avaliação comportamental; relatório de estágio | Liderado e líder |
 | Todo mês | Prévia do resumo executivo para o líder e envio para a diretoria | Edge Function |
 | RH aprova nova versão do modelo (pesos, rubrica ou competências mudaram) | Recalcula maturidade e prontidão de quem está naquele cargo e reordena as etapas da trilha pelo peso novo | Edge Function |
@@ -285,7 +314,7 @@ Números do PRD entre parênteses quando já existem; os novos usam o prefixo `R
 | RI13 (RF22) | Painel do líder com estados inativo e ativo | Sem primeira avaliação concluída tudo é cinza e sem animação; depois, azul e laranja |
 | RI14 (RF02) | Função de visibilidade | Um teste permitido e um negado por linha da matriz do PRD |
 | RF03 a RF06 | Conector do Jira, leitor do bloco, extrator, evidências | Critérios do PRD |
-| RF13 a RF20 | Progressão, barreiras, impedimentos, trilha, etapa, comprovação | Critérios do PRD |
+| RF13 a RF20 | Progressão, desafios, barreiras, trilha, etapa, comprovação | Critérios do PRD |
 | RF24, RF25 | Copiloto, relatório de estágio | Critérios do PRD |
 | Demais | RF09, RF16, RF17, RF21, RF23, RF27 a RF32 | Depois do núcleo, na ordem do backlog |
 
@@ -314,7 +343,7 @@ Cada passo termina com testes verdes e o fluxo anterior funcionando.
 4. **Fluxo do RH** (RI01 a RI06 e RI15): leitura dos documentos, `gerar-modelo-cargo`, editor de cards com peso e aprovação por versão.
 5. **Fluxo do líder** (RI07 a RI09): primeiro acesso, time, cadastro; painel em estado inativo.
 6. **Primeira avaliação** (RI10 a RI13): autoavaliação, comportamental, maturidade; painel ativo; gráficos atuais adaptados.
-7. **Alimentação diária** (RF03 a RF06, RF14, RF15): Jira, bloco, evidências, barreiras, impedimentos.
+7. **Alimentação diária** (RF03 a RF06, RF14, RF15): Jira, bloco, evidências, desafios, barreiras.
 8. **Trilha e comprovação** (RF13, RF18 a RF20).
 9. **Copiloto e relatório de estágio** (RF24, RF25).
 10. **Virada:** remover o esquema e o código antigos (`types/mer.ts`, `mockData.ts`, `evaluationTemplates.ts`, serviços antigos) depois de uma busca confirmar que nada os usa.
@@ -323,7 +352,7 @@ Cada passo termina com testes verdes e o fluxo anterior funcionando.
 
 ## 13. Verificação
 
-- **Domínio:** `npm test` cobre `dominio/` (leitor do bloco, maturidade, prontidão ponderada pelo peso, barreiras, comprovação, validação de fontes do modelo).
+- **Domínio:** `npm test` cobre `dominio/` (leitor do bloco, maturidade, prontidão ponderada pelo peso, desafios, comprovação, validação de fontes do modelo).
 - **Banco:** `npx supabase db reset` e `npx supabase test db` (pgTAP) no banco local: matriz de visibilidade, agregados com 5 ou mais, card sem nota.
 - **Roteiro de ponta a ponta** com o seed, no site local:
   1. RH entra e envia só o documento de missão e valores; a plataforma propõe missão e valores com os trechos de origem; o RH usa a trilha padrão de tecnologia (cargos já com CBO), ajusta e confirma. Repetir com os documentos opcionais para o caso mais documentado.
