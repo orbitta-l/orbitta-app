@@ -2,7 +2,6 @@ import {
   Home,
   Users,
   ClipboardCheck,
-  LogOut,
   Settings,
   Mail,
   FileText,
@@ -23,7 +22,7 @@ import { Avatar, AvatarFallback } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getCargoNameById } from "@/utils/cargoUtils";
 import type { Perfil } from "@/features/auth/sessao";
-import { NOME_DO_PERFIL, iniciais, useSair } from "@/features/auth/useSair";
+import { NOME_DO_PERFIL, iniciais } from "@/features/auth/useSair";
 import { useTemaDoPerfil } from "@/shared/ui/tema";
 import { CartaoLiderado } from "./CartaoLiderado";
 
@@ -138,7 +137,6 @@ interface SidebarProps {
 
 export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar }: SidebarProps) => {
   const { profile, pessoa, perfis } = useAuth();
-  const sair = useSair(aoNavegar);
   const compacta = modo === "fixa" && recolhida;
   const tema = useTemaDoPerfil();
 
@@ -162,9 +160,11 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
           aria-label={compacta ? "Expandir menu" : "Recolher menu"}
           aria-expanded={!compacta}
           className={cn(
-            "flex items-center justify-center rounded-full text-tema-texto/45 transition-colors duration-200 hover:bg-tema-texto/10 hover:text-tema-texto focus-visible:text-tema-texto",
-            FOCO,
-            compacta ? "h-11 w-11" : "h-8 w-8",
+            "flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-200",
+            compacta
+              ? // Fora da pílula, sobre o fundo da página: discreto até receber o ponteiro ou o foco.
+                "border border-border/60 bg-card/70 text-foreground/45 hover:bg-card hover:text-foreground focus-visible:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-marca-cobre"
+              : cn("text-tema-texto/45 hover:bg-tema-texto/10 hover:text-tema-texto focus-visible:text-tema-texto", FOCO),
           )}
         >
           {compacta ? (
@@ -186,9 +186,7 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         compacta && "max-h-[calc(100vh-1.5rem)] w-16 items-center overflow-y-auto rounded-[2rem] py-3 shadow-lg",
       )}
     >
-      {compacta ? (
-        botaoAlternar && <div className="mb-1 flex justify-center">{botaoAlternar}</div>
-      ) : (
+      {!compacta && (
         <>
           <OrbitaDecorativa />
           <div className="relative flex h-16 items-center justify-center px-4">
@@ -197,7 +195,7 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
           </div>
 
           {/* Área do liderado: cartão próprio. Líder (e telas antigas) seguem com o cartão de antes. */}
-          {tema === "liderado" && pessoa ? (
+          {tema === "liderado" ? (
             <CartaoLiderado nome={userName} email={userEmail} foto={profile?.avatar_url} />
           ) : (
             <div className="relative mx-3 mb-2 flex flex-col items-center rounded-2xl bg-tema-texto/10 p-4 text-center">
@@ -216,7 +214,8 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
       )}
 
       <nav
-        className={cn("relative flex flex-col gap-1", compacta ? "items-center px-2.5" : "flex-1 overflow-y-auto p-3")}
+        // Compacta: os ícones com o mesmo espaço entre si e até as bordas da pílula.
+        className={cn("relative flex flex-col", compacta ? "items-center gap-3 px-2.5" : "flex-1 gap-1 overflow-y-auto p-3")}
         aria-label="Menu principal"
       >
         {itensMenu.map((item) => (
@@ -224,29 +223,20 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         ))}
       </nav>
 
-      <div
-        className={cn(
-          "relative flex flex-col gap-1",
-          compacta ? "mt-1 items-center px-2.5" : "border-t border-tema-texto/15 p-3",
-        )}
-      >
-        {mostrarConfiguracoes && (
+      {/* Configurações só existe nas telas antigas. "Sair" fica no topo da página (ContaNoTopo). */}
+      {mostrarConfiguracoes && (
+        <div className={cn("relative flex flex-col", compacta ? "mt-3 items-center px-2.5" : "border-t border-tema-texto/15 p-3")}>
           <ItemDaBarra item={{ to: "/settings", icon: Settings, label: "Configurações" }} compacta={compacta} aoNavegar={aoNavegar} />
-        )}
-        <ComDica compacta={compacta} rotulo="Sair">
-          <button type="button" onClick={sair} aria-label={compacta ? "Sair" : undefined} className={classesDoItem(compacta)}>
-            <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-            {!compacta && <span>Sair</span>}
-          </button>
-        </ComDica>
-      </div>
+        </div>
+      )}
     </aside>
   );
 
   if (modo === "gaveta") return conteudo;
 
-  // Computador: painel flutuante. Expandido ocupa a altura (com margem);
-  // compacto vira uma pílula centrada na vertical, só do tamanho dos ícones.
+  // Computador: painel flutuante. Expandido ocupa a altura (com margem), com o
+  // botão de recolher no canto de cima; compacto vira uma pílula centrada na
+  // vertical, só do tamanho dos ícones, com o botão de expandir logo acima dela.
   return (
     <div
       className={cn(
@@ -254,7 +244,14 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         compacta ? "top-1/2 -translate-y-1/2" : "bottom-3 top-3",
       )}
     >
-      {conteudo}
+      {compacta ? (
+        <div className="flex w-16 flex-col items-center gap-2">
+          {botaoAlternar}
+          {conteudo}
+        </div>
+      ) : (
+        conteudo
+      )}
     </div>
   );
 };

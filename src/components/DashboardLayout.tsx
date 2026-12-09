@@ -10,6 +10,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Logo } from "@/shared/ui/Logo";
 import { useTemaDoPerfil } from "@/shared/ui/tema";
 import { Sidebar } from "./Sidebar";
+import { ContaNoTopo } from "./ContaNoTopo";
 import { LARGURA_BARRA, useBarraRecolhida } from "./barraLateral";
 
 interface DashboardLayoutProps {
@@ -29,21 +30,30 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-tema px-4 md:hidden">
         <Logo cor="tema" className="h-7 w-28" />
-        <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-tema-texto hover:bg-tema-texto/10 hover:text-tema-texto" aria-label="Abrir menu">
-              <Menu className="h-6 w-6" strokeWidth={1.5} />
-            </Button>
-          </SheetTrigger>
-          {/* A gaveta abre num portal, fora do wrapper: repete o perfil para herdar as cores. */}
-          <SheetContent side="left" data-perfil={tema} className="w-72 border-0 p-0">
-            <SheetTitle className="sr-only">Menu</SheetTitle>
-            <Sidebar modo="gaveta" aoNavegar={() => setMenuAberto(false)} />
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center gap-1">
+          <ContaNoTopo compacto />
+          <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-tema-texto hover:bg-tema-texto/10 hover:text-tema-texto" aria-label="Abrir menu">
+                <Menu className="h-6 w-6" strokeWidth={1.5} />
+              </Button>
+            </SheetTrigger>
+            {/* A gaveta abre num portal, fora do wrapper: repete o perfil para herdar as cores. */}
+            <SheetContent side="left" data-perfil={tema} className="w-72 border-0 p-0">
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <Sidebar modo="gaveta" aoNavegar={() => setMenuAberto(false)} />
+            </SheetContent>
+          </Sheet>
+        </div>
       </header>
 
-      <main className="w-full pt-4 md:pl-[var(--largura-barra)]">{children}</main>
+      <main className="w-full pt-4 md:pl-[var(--largura-barra)]">
+        {/* A barra lateral não tem "Sair": a conta fica aqui, no topo da página. */}
+        <div className="hidden justify-end px-6 pb-2 md:flex">
+          <ContaNoTopo />
+        </div>
+        {children}
+      </main>
     </div>
   );
 };
