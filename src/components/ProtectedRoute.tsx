@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { UserRole } from '@/types/mer';
 import type { Perfil } from '@/features/auth/sessao';
-import { Loader2 } from 'lucide-react';
+import { CarregandoTela } from '@/shared/ui/CarregandoOrbita';
 
 type ProtectedRouteProps =
   // Telas do esquema novo: exigem um perfil (rh, lider, liderado, diretoria).
@@ -15,11 +15,7 @@ export function ProtectedRoute({ children, allowedRole, perfil }: ProtectedRoute
   const { isAuthenticated, profile, pessoa, perfis, destinoInicial, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" strokeWidth={1.5} aria-label="Carregando" />
-      </div>
-    );
+    return <CarregandoTela />;
   }
 
   if (!isAuthenticated) {

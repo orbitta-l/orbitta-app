@@ -45,6 +45,7 @@ import { StrategicSummaryCard } from "@/components/StrategicSummaryCard";
 import { QuickInsights } from "@/components/QuickInsights";
 import { softSkillTemplates } from "@/data/evaluationTemplates";
 import { MOCK_COMPETENCIAS } from "@/data/mockData";
+import { CarregandoTela } from "@/shared/ui/CarregandoOrbita";
 
 export default function DashboardLiderado() {
   const { profile, logout, lideradoDashboardData, loading } = useAuth();
@@ -219,11 +220,7 @@ export default function DashboardLiderado() {
   }, [lideradoDashboardData, nextLevelId]);
 
   if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <Lightbulb className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <CarregandoTela />;
   }
 
   return (

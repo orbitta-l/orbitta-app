@@ -61,16 +61,36 @@ export async function listarLiderados(timeId: string): Promise<Liderado[]> {
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+export interface CargoAprovado {
+  id: string;
+  nome: string;
+  /** Perfis técnicos com modelo aprovado neste cargo (ADR 0009). */
+  perfis: { id: string; nome: string }[];
+  /** Há modelo só com a base comum, para quem ainda não tem perfil técnico. */
+  semPerfil: boolean;
+}
+
 /** Cargos que já podem receber liderados: só os com modelo aprovado pelo RH. */
-export async function listarCargosAprovados() {
-  return garantir(
+export async function listarCargosAprovados(): Promise<CargoAprovado[]> {
+  const linhas = garantir(
     await db
       .from("cargos")
-      .select("id, nome, nivel_ordem, modelos_cargo!inner(status)")
+      .select("id, nome, nivel_ordem, modelos_cargo!inner(status, categoria_id, categorias(id, nome))")
       .eq("modelos_cargo.status", "aprovado")
       .order("nivel_ordem"),
     "Não foi possível listar os cargos",
   );
+  return linhas.map((c) => {
+    const modelos = c.modelos_cargo as unknown as { categoria_id: string | null; categorias: { id: string; nome: string } | null }[];
+    return {
+      id: c.id,
+      nome: c.nome,
+      perfis: modelos
+        .flatMap((m) => (m.categorias ? [m.categorias] : []))
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+      semPerfil: modelos.some((m) => m.categoria_id === null),
+    };
+  });
 }
 
 export interface NovoLiderado {
@@ -79,6 +99,8 @@ export interface NovoLiderado {
   email: string;
   vinculo: "estagiario" | "efetivo";
   cargo_id: string;
+  /** Perfil técnico (categoria) do liderado; vazio = só a base comum. */
+  categoria_id?: string;
   usuario_jira?: string;
 }
 

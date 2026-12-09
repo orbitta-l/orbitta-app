@@ -1,65 +1,29 @@
-import { useAuth } from "@/context/AuthContext";
+// Saudação do painel, na faixa do cabeçalho com a cor do tema do perfil.
+
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { cn } from "@/lib/utils";
-import { Calendar, Clock } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { CabecalhoEspacial } from "@/shared/ui/CabecalhoEspacial";
 
-const getGreeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Bom dia";
-  if (hour < 18) return "Boa tarde";
+const saudacaoDaHora = () => {
+  const hora = new Date().getHours();
+  if (hora < 12) return "Bom dia";
+  if (hora < 18) return "Boa tarde";
   return "Boa noite";
 };
 
-
-export function DashboardHeader() {
-  const { profile } = useAuth();
-  const [currentTime, setCurrentTime] = useState(new Date());
-  
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const userName = profile?.nome?.split(' ')[0] || 'Usuário';
-  const greeting = getGreeting();
-  const currentDate = format(currentTime, "EEEE, d 'de' MMMM", { locale: ptBR });
-  const formattedTime = format(currentTime, "HH:mm:ss");
+export function DashboardHeader({ subtitulo }: { subtitulo?: string } = {}) {
+  const { profile, pessoa } = useAuth();
+  const nome = (pessoa?.nome ?? profile?.nome)?.split(" ")[0] || "Usuário";
+  const hoje = format(new Date(), "EEEE, d 'de' MMMM", { locale: ptBR });
 
   return (
-    <div className="mb-8 flex justify-between items-start">
-      {/* Título Principal (Esquerda) */}
-      <div>
-        <h1 className={cn(
-          "text-3xl font-bold transition-all duration-500",
-          "text-zinc-900 dark:text-white"
-        )}>
-          {greeting}, {userName}
-        </h1>
-        {/* Novo texto pequeno com a saudação incorporada */}
-        <p className="text-sm text-muted-foreground mt-0.5">
-          Seja bem-vindo! Acompanhe a evolução da sua equipe.
-        </p>
-      </div>
-
-      {/* Data e Hora (Direita) */}
-      <div className="flex flex-col items-end gap-1 text-sm text-muted-foreground pt-1">
-        <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-accent" />
-            <p className="capitalize">
-              {currentDate}
-            </p>
-        </div>
-        <div className="flex items-center gap-2 text-xs">
-            <Clock className="w-3 h-3 text-accent/80" />
-            <p>
-              {formattedTime}
-            </p>
-        </div>
-      </div>
-    </div>
+    <CabecalhoEspacial
+      compacto
+      className="mb-8"
+      saudacao={hoje.charAt(0).toUpperCase() + hoje.slice(1)}
+      titulo={`${saudacaoDaHora()}, ${nome}`}
+      descricao={subtitulo ?? "Acompanhe a evolução da sua equipe."}
+    />
   );
 }

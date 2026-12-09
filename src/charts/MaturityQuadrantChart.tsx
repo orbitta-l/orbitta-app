@@ -17,11 +17,16 @@ interface MemberData {
   eixo_x_tecnico_geral: number;
   eixo_y_comportamental: number;
   nivel_maturidade: NivelMaturidade | 'N/A';
+  /** Posição desenhada, quando difere dos níveis (pessoas no mesmo ponto). */
+  posicao_x?: number;
+  posicao_y?: number;
 }
 
 interface CompetencyQuadrantChartProps {
   teamMembers: MemberData[];
   empty?: boolean;
+  /** Rota da ficha do liderado ao clicar em "ver" no balão. */
+  rotaDoMembro?: (id: string) => string;
 }
 
 const QUADRANT_COLORS: Record<NivelMaturidade, string> = {
@@ -74,7 +79,7 @@ const CustomDot = (props: any) => {
   );
 };
 
-export default function MaturityQuadrantChart({ teamMembers, empty = false }: CompetencyQuadrantChartProps) {
+export default function MaturityQuadrantChart({ teamMembers, empty = false, rotaDoMembro = (id) => `/team/${id}` }: CompetencyQuadrantChartProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedPointPosition, setSelectedPointPosition] = useState<{ x: string | number; y: string | number } | null>(null);
@@ -172,7 +177,7 @@ export default function MaturityQuadrantChart({ teamMembers, empty = false }: Co
                 member={selectedMemberData}
                 position={selectedPointPosition}
                 onClose={() => { setSelectedMemberId(null); setSelectedPointPosition(null); }}
-                onNavigate={() => navigate(`/team/${selectedMemberId}`)}
+                onNavigate={() => selectedMemberId && navigate(rotaDoMembro(selectedMemberId))}
               />
             )}
 
@@ -190,8 +195,8 @@ export default function MaturityQuadrantChart({ teamMembers, empty = false }: Co
                     </filter>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis type="number" dataKey="eixo_y_comportamental" name="Comportamental" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Soft Skills", position: 'bottom', offset: 30, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
-                  <YAxis type="number" dataKey="eixo_x_tecnico_geral" name="Técnico" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Hard Skills", angle: -90, position: 'left', offset: -10, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
+                  <XAxis type="number" dataKey={(m: MemberData) => m.posicao_x ?? m.eixo_y_comportamental} name="Comportamental" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Soft Skills", position: 'bottom', offset: 30, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
+                  <YAxis type="number" dataKey={(m: MemberData) => m.posicao_y ?? m.eixo_x_tecnico_geral} name="Técnico" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Hard Skills", angle: -90, position: 'left', offset: -10, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
                   <ReferenceLine x={CENTER_POINT} stroke="hsl(var(--foreground))" strokeDasharray="4 4" strokeWidth={3} opacity={0.8} />
                   <ReferenceLine y={CENTER_POINT} stroke="hsl(var(--foreground))" strokeDasharray="4 4" strokeWidth={3} opacity={0.8} />
                   

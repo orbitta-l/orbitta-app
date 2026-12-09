@@ -1,30 +1,26 @@
 // Peças comuns das páginas novas: cabeçalho, carregando e erro com caminho de volta (RNF03).
 
 import type { ReactNode } from "react";
-import { AlertTriangle, Loader2, LogIn, RotateCcw } from "lucide-react";
+import { AlertTriangle, LogIn, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErroSessaoExpirada } from "@/shared/lib/erros";
 import { useEntrarDeNovo } from "./useAvisoDeErro";
+import { CarregandoOrbita } from "./CarregandoOrbita";
+import { CabecalhoEspacial } from "./CabecalhoEspacial";
 
-export function CabecalhoPagina({ titulo, descricao, acoes }: { titulo: string; descricao?: string; acoes?: ReactNode }) {
+/** Faixa do cabeçalho na cor do tema do perfil, com título, descrição e ações. */
+export function CabecalhoPagina({ titulo, descricao, saudacao, acoes }: { titulo: string; descricao?: string; saudacao?: string; acoes?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h1 className="text-2xl font-semibold text-foreground">{titulo}</h1>
-        {descricao && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{descricao}</p>}
-      </div>
-      {acoes && <div className="flex flex-wrap gap-2">{acoes}</div>}
-    </header>
+    <CabecalhoEspacial compacto className="mb-8" saudacao={saudacao} titulo={titulo} descricao={descricao}>
+      {acoes}
+    </CabecalhoEspacial>
   );
 }
 
 export function Carregando({ texto = "Carregando..." }: { texto?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground" role="status">
-      <Loader2 className="h-5 w-5 animate-spin" strokeWidth={1.5} aria-hidden="true" />
-      <span className="text-sm">{texto}</span>
-    </div>
+    <CarregandoOrbita texto={texto} className="py-16" />
   );
 }
 

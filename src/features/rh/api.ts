@@ -379,6 +379,292 @@ export async function descartarRascunho(modeloId: string) {
   garantir(await db.from("modelos_cargo").delete().eq("id", modeloId), "Não foi possível descartar o rascunho");
 }
 
+// ---------- Escada de carreira e perfis técnicos (ADR 0009) ----------
+
+export type NivelM = (typeof NIVEIS)[number];
+export type PesoEscada = 1 | 2 | 3 | 4;
+export type Rubrica = Partial<Record<NivelM, string>>;
+
+/** O que a IA vai ler e qual modelo vai responder; a tela mostra antes e durante a geração. */
+export interface FontesDaGeracao {
+  modelo: string;
+  documentos: string[];
+  cbo: string[];
+  sfia: string[];
+  cargos_rh?: string[];
+  catalogo?: string[];
+}
+
+export function prepararGeracao(camada: "escada" | "perfil", categoria?: string) {
+  return invocarFuncao<FontesDaGeracao>("modelos-carreira", { acao: "preparar", camada, categoria });
+}
+
+/**
+ * A escada é gerada em três etapas, cada uma num pedido curto (um pedido só
+ * passava do limite de tempo do servidor). Cada etapa grava o que fez, então
+ * dá para continuar de onde parou.
+ */
+export type EtapaEscada = "degraus" | "grade" | "regua";
+export const ETAPAS_ESCADA: { etapa: EtapaEscada; rotulo: string }[] = [
+  { etapa: "degraus", rotulo: "Degraus" },
+  { etapa: "grade", rotulo: "Peso de cada comportamento" },
+  { etapa: "regua", rotulo: "Régua M1 a M4" },
+];
+
+interface ResultadoEtapaEscada {
+  escada_id: string;
+  modelo: string;
+  avisos: string[];
+  degraus_sugeridos: string[];
+  proxima: EtapaEscada | null;
+}
+
+export async function gerarEscadaPorEtapas(inicio: EtapaEscada, aoComecarEtapa: (etapa: EtapaEscada) => void) {
+  let etapa: EtapaEscada | null = inicio;
+  const avisos: string[] = [];
+  const sugeridos: string[] = [];
+  let modelo = "";
+  while (etapa) {
+    aoComecarEtapa(etapa);
+    const r: ResultadoEtapaEscada = await invocarFuncao<ResultadoEtapaEscada>("modelos-carreira", { acao: "gerar-escada", etapa }, TEMPO_IA_MS);
+    avisos.push(...r.avisos);
+    sugeridos.push(...r.degraus_sugeridos);
+    if (etapa === "degraus" || !modelo) modelo = r.modelo;
+    etapa = r.proxima;
+  }
+  return { modelo, avisos, degraus_sugeridos: sugeridos };
+}
+
+/** Etapa em que um rascunho parou: grade incompleta ou régua sem texto. Null se está completo. */
+export function etapaPendente(escada: Escada): EtapaEscada | null {
+  if (escada.status !== "rascunho") return null;
+  if (escada.pesos.length < escada.degraus.length * escada.comportamentos.length) return "grade";
+  const completa = (r: Rubrica) => NIVEIS.every((n) => (r[n] ?? "").trim() !== "");
+  if (escada.comportamentos.some((c) => !completa(c.rubrica))) return "regua";
+  return null;
+}
+
+export type EtapaPerfil = "competencias" | "rubricas";
+
+/** Perfil em duas etapas: competências com peso e fonte, depois as rubricas. */
+export async function gerarPerfilPorEtapas(
+  dados: { categoria: string; comum: boolean; perfilId?: string },
+  aoComecarEtapa: (etapa: EtapaPerfil) => void,
+) {
+  let perfilId = dados.perfilId;
+  let modelo = "";
+  const avisos: string[] = [];
+  if (!perfilId) {
+    aoComecarEtapa("competencias");
+    const r = await invocarFuncao<{ perfil_id: string; modelo: string; avisos: string[] }>(
+      "modelos-carreira",
+      { acao: "gerar-perfil", categoria: dados.categoria, comum: dados.comum },
+      TEMPO_IA_MS,
+    );
+    perfilId = r.perfil_id;
+    modelo = r.modelo;
+    avisos.push(...r.avisos);
+  }
+  aoComecarEtapa("rubricas");
+  const r = await invocarFuncao<{ modelo: string }>(
+    "modelos-carreira",
+    { acao: "gerar-perfil", etapa: "rubricas", perfil_id: perfilId },
+    TEMPO_IA_MS,
+  );
+  return { perfil_id: perfilId, modelo: modelo || r.modelo, avisos };
+}
+
+export interface Escada {
+  id: string;
+  versao: number;
+  status: "rascunho" | "aprovado" | "arquivado";
+  gerado_por_ia: boolean;
+  modelo_ia: string | null;
+  resumo: string | null;
+  aprovado_em: string | null;
+  degraus: {
+    id: string;
+    cargo_id: string;
+    sfia_nivel: number;
+    nivel_tecnico_esperado: NivelM;
+    justificativa: string | null;
+    fontes: Fonte[];
+    cargo: { nome: string; nivel_ordem: number; criado_por: "rh" | "ia"; descricao: string | null };
+  }[];
+  comportamentos: { id: string; competencia_id: string; codigo_sfia: string | null; ordem: number; rubrica: Rubrica; nome: string }[];
+  pesos: { id: string; cargo_id: string; competencia_id: string; peso: PesoEscada; nivel_esperado: NivelM; justificativa: string | null }[];
+}
+
+/** A escada aprovada e o rascunho em edição (cada um pode faltar). */
+export async function buscarEscadas(): Promise<{ aprovada: Escada | null; rascunho: Escada | null }> {
+  const linhas = garantir(
+    await db
+      .from("escadas")
+      .select(
+        "id, versao, status, gerado_por_ia, modelo_ia, resumo, aprovado_em, " +
+          "escada_degraus(id, cargo_id, sfia_nivel, nivel_tecnico_esperado, justificativa, fontes, cargos(nome, nivel_ordem, criado_por, descricao)), " +
+          "escada_comportamentos(id, competencia_id, codigo_sfia, ordem, rubrica, competencias(nome)), " +
+          "escada_pesos(id, cargo_id, competencia_id, peso, nivel_esperado, justificativa)",
+      )
+      .in("status", ["rascunho", "aprovado"]),
+    "Não foi possível carregar a escada de carreira",
+  ) as unknown as (Omit<Escada, "degraus" | "comportamentos" | "pesos"> & {
+    escada_degraus: (Omit<Escada["degraus"][number], "cargo"> & { cargos: Escada["degraus"][number]["cargo"] })[];
+    escada_comportamentos: (Omit<Escada["comportamentos"][number], "nome"> & { competencias: { nome: string } | null })[];
+    escada_pesos: Escada["pesos"];
+  })[];
+
+  const montar = (status: string): Escada | null => {
+    const e = linhas.find((l) => l.status === status);
+    if (!e) return null;
+    const { escada_degraus, escada_comportamentos, escada_pesos, ...resto } = e;
+    return {
+      ...resto,
+      degraus: escada_degraus
+        .map(({ cargos, ...d }) => ({ ...d, cargo: cargos }))
+        .sort((a, b) => a.cargo.nivel_ordem - b.cargo.nivel_ordem),
+      comportamentos: escada_comportamentos
+        .map(({ competencias, ...c }) => ({ ...c, nome: competencias?.nome ?? c.codigo_sfia ?? "" }))
+        .sort((a, b) => a.ordem - b.ordem),
+      pesos: escada_pesos,
+    };
+  };
+  return { aprovada: montar("aprovado"), rascunho: montar("rascunho") };
+}
+
+export async function mudarCelulaEscada(pesoId: string, mudanca: { peso?: PesoEscada; nivel_esperado?: NivelM }) {
+  garantir(await db.from("escada_pesos").update(mudanca).eq("id", pesoId), "Não foi possível salvar a célula");
+}
+
+export async function mudarDegrau(degrauId: string, mudanca: { nivel_tecnico_esperado?: NivelM; sfia_nivel?: number }) {
+  garantir(await db.from("escada_degraus").update(mudanca).eq("id", degrauId), "Não foi possível salvar o degrau");
+}
+
+export async function salvarReguaComportamento(comportamentoId: string, rubrica: Rubrica) {
+  garantir(
+    await db.from("escada_comportamentos").update({ rubrica: rubrica as NonNullable<Json> }).eq("id", comportamentoId),
+    "Não foi possível salvar a régua",
+  );
+}
+
+/** Mensagens das funções de aprovação explicam o que falta; por isso vão direto para a tela. */
+async function rpcComMensagem<T>(chamada: PromiseLike<{ data: T | null; error: { message: string } | null }>): Promise<T> {
+  const { data, error } = await chamada;
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const aprovarEscada = (id: string) => rpcComMensagem(db.rpc("aprovar_escada", { p_escada: id }));
+export const novaVersaoEscada = (id: string) => rpcComMensagem(db.rpc("nova_versao_escada", { p_escada: id }));
+export const aprovarPerfil = (id: string) => rpcComMensagem(db.rpc("aprovar_perfil", { p_perfil: id }));
+export const novaVersaoPerfil = (id: string) => rpcComMensagem(db.rpc("nova_versao_perfil", { p_perfil: id }));
+
+export async function descartarEscada(id: string) {
+  garantir(await db.from("escadas").delete().eq("id", id), "Não foi possível descartar o rascunho");
+  // Degraus sugeridos pela IA só existem enquanto o rascunho existe.
+  garantir(await db.from("cargos").delete().eq("criado_por", "ia"), "Não foi possível remover os degraus sugeridos");
+}
+
+export interface PerfilResumo {
+  id: string;
+  categoria_id: string;
+  versao: number;
+  status: "rascunho" | "aprovado" | "arquivado";
+  comum: boolean;
+  modelo_ia: string | null;
+  aprovado_em: string | null;
+  categoria: string;
+  total: number;
+}
+
+export async function listarPerfis(): Promise<PerfilResumo[]> {
+  const linhas = garantir(
+    await db
+      .from("perfis_tecnicos")
+      .select("id, categoria_id, versao, status, comum, modelo_ia, aprovado_em, categorias(nome), perfil_competencias(count)")
+      .in("status", ["rascunho", "aprovado"]),
+    "Não foi possível listar os perfis técnicos",
+  );
+  return linhas.map(({ categorias, perfil_competencias, ...p }) => ({
+    ...(p as Omit<PerfilResumo, "categoria" | "total">),
+    categoria: (categorias as { nome: string } | null)?.nome ?? "",
+    total: (perfil_competencias as unknown as { count: number }[])?.[0]?.count ?? 0,
+  }));
+}
+
+export interface ItemPerfil {
+  id: string;
+  peso: PesoEscada;
+  justificativa_peso: string | null;
+  fontes: Fonte[];
+  rubrica: Rubrica;
+  ordem: number;
+  competencias: { nome: string; descricao: string | null; especializacoes: { nome: string } | null };
+}
+
+export interface PerfilDetalhado extends Omit<PerfilResumo, "total" | "categoria"> {
+  resumo: string | null;
+  categorias: { nome: string };
+  perfil_competencias: ItemPerfil[];
+}
+
+export async function buscarPerfil(id: string) {
+  const perfil = garantir(
+    await db
+      .from("perfis_tecnicos")
+      .select(
+        "id, categoria_id, versao, status, comum, modelo_ia, aprovado_em, resumo, categorias(nome), " +
+          "perfil_competencias(id, peso, justificativa_peso, fontes, rubrica, ordem, competencias(nome, descricao, especializacoes(nome)))",
+      )
+      .eq("id", id)
+      .single(),
+    "Não foi possível carregar o perfil técnico",
+  ) as unknown as PerfilDetalhado;
+  perfil.perfil_competencias.sort((a, b) => a.ordem - b.ordem);
+  return perfil;
+}
+
+export async function mudarItemPerfil(itemId: string, mudanca: { peso?: PesoEscada; rubrica?: Rubrica }) {
+  garantir(
+    await db.from("perfil_competencias").update(mudanca as { peso?: number; rubrica?: NonNullable<Json> }).eq("id", itemId),
+    "Não foi possível salvar a competência",
+  );
+}
+
+export async function removerItemPerfil(itemId: string) {
+  garantir(await db.from("perfil_competencias").delete().eq("id", itemId), "Não foi possível remover a competência");
+}
+
+export async function marcarPerfilComum(perfilId: string, comum: boolean) {
+  garantir(await db.from("perfis_tecnicos").update({ comum }).eq("id", perfilId), "Não foi possível mudar o perfil");
+}
+
+export async function descartarPerfil(id: string) {
+  garantir(await db.from("perfis_tecnicos").delete().eq("id", id), "Não foi possível descartar o rascunho");
+}
+
+/** Modelos que valem hoje: um por degrau e perfil técnico, compostos na aprovação. */
+export async function listarModelosCompostos() {
+  const linhas = garantir(
+    await db
+      .from("modelos_cargo")
+      .select("id, versao, modelo_ia, aprovado_em, chave_composicao, cargos(nome, nivel_ordem), categorias(nome), modelo_competencias(count)")
+      .eq("status", "aprovado"),
+    "Não foi possível listar os modelos",
+  );
+  return linhas
+    .map((m) => ({
+      id: m.id,
+      versao: m.versao,
+      composto: !!m.chave_composicao,
+      modelo_ia: m.modelo_ia,
+      cargo: (m.cargos as { nome: string; nivel_ordem: number } | null) ?? { nome: "", nivel_ordem: 0 },
+      perfil: (m.categorias as { nome: string } | null)?.nome ?? null,
+      total: (m.modelo_competencias as unknown as { count: number }[])?.[0]?.count ?? 0,
+    }))
+    .sort((a, b) => a.cargo.nivel_ordem - b.cargo.nivel_ordem || (a.perfil ?? "").localeCompare(b.perfil ?? "", "pt-BR"));
+}
+
 // ---------- Líderes ----------
 
 export async function listarLideres() {

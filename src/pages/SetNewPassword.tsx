@@ -4,14 +4,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, EyeOff, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, KeyRound } from "lucide-react";
 import { supabase } from "@/lib/supabaseClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { PasswordStrengthIndicator } from "@/components/PasswordStrengthIndicator";
-import logo from "@/assets/logo.png";
+import { TelaDeAcesso } from "@/features/auth/components/TelaDeAcesso";
+import { CarregandoTela } from "@/shared/ui/CarregandoOrbita";
 import { useAuth } from "@/context/AuthContext";
 
 const passwordSchema = z
@@ -102,11 +102,11 @@ export default function SetNewPassword() {
         if (error) throw error;
         setIsSuccess(true);
         setTimeout(() => navigate("/login", { replace: true }), 3000);
-      } catch (error: any) {
+      } catch (error) {
         toast({
           variant: "destructive",
           title: "Erro ao redefinir senha",
-          description: error.message || "Link inválido ou expirado. Solicite novamente.",
+          description: error instanceof Error && error.message ? error.message : "Link inválido ou expirado. Solicite novamente.",
         });
       } finally {
         setIsLoading(false);
@@ -143,11 +143,11 @@ export default function SetNewPassword() {
 
       // O AuthContext leva para a tela certa assim que o primeiro acesso é concluído.
       setIsSuccess(true);
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Erro ao definir nova senha",
-        description: error.message || "Ocorreu um erro. Tente novamente.",
+        description: error instanceof Error && error.message ? error.message : "Ocorreu um erro. Tente novamente.",
       });
     } finally {
       setIsLoading(false);
@@ -155,104 +155,73 @@ export default function SetNewPassword() {
   };
 
   if (!sessionReady) {
-    return null;
+    return <CarregandoTela />;
   }
 
   if (isSuccess) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <Card className="w-full max-w-md text-center">
-          <CardContent className="p-8">
-            <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold text-foreground">Senha Alterada com Sucesso!</h2>
-            <p className="text-muted-foreground mt-2">
-              Tudo pronto! Estamos preparando seu dashboard e redirecionando você em instantes.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <TelaDeAcesso titulo="Senha criada">
+        <div className="text-center">
+          <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-primary" strokeWidth={1.5} aria-hidden="true" />
+          <p className="text-sm text-muted-foreground">
+            {isRecoveryMode
+              ? "Tudo certo. Você vai para a tela de entrar em instantes."
+              : "Tudo certo. Estamos abrindo a sua área em instantes."}
+          </p>
+        </div>
+      </TelaDeAcesso>
     );
   }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <img src={logo} alt="Orbitta Logo" className="w-24 mx-auto mb-4" />
-          <CardTitle className="text-2xl font-bold">Definir Nova Senha</CardTitle>
-          <CardDescription>
-            {isRecoveryMode
-              ? "Você está redefinindo sua senha via link de recuperação."
-              : "Crie uma nova senha segura para acessar sua conta."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <div>
-              <Label htmlFor="new-password">Nova Senha</Label>
-              <div className="relative mt-1">
-                <Input
-                  id="new-password"
-                  type={showNewPassword ? "text" : "password"}
-                  placeholder="Mínimo de 8 caracteres"
-                  {...register("newPassword")}
-                  disabled={isLoading}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                  onClick={() => setShowNewPassword(!showNewPassword)}
-                >
-                  {showNewPassword ? (
-                    <EyeOff className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <Eye className="w-4 h-4 text-muted-foreground" />
-                  )}
-                </Button>
-              </div>
-              <PasswordStrengthIndicator password={watchedPassword} />
-              {errors.newPassword && (
-                <p className="text-sm text-destructive mt-1">{errors.newPassword.message}</p>
-              )}
-            </div>
-
-            <div>
-              <Label htmlFor="confirm-password">Confirmar Nova Senha</Label>
-              <div className="relative mt-1">
-                <Input
-                  id="confirm-password"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Confirme sua nova senha"
-                  {...register("confirmPassword")}
-                  disabled={isLoading}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="w-4 h-4 text-muted-foreground" />
-                  ) : (
-                    <Eye className="w-4 h-4 text-muted-foreground" />
-                  )}
-                </Button>
-              </div>
-              {errors.confirmPassword && (
-                <p className="text-sm text-destructive mt-1">{errors.confirmPassword.message}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Salvando..." : "Definir Senha e Acessar"}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+  const campoSenha = (
+    id: string,
+    rotulo: string,
+    campo: "newPassword" | "confirmPassword",
+    visivel: boolean,
+    alternar: () => void,
+    autoComplete: string,
+  ) => (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{rotulo}</Label>
+      <div className="relative">
+        <Input id={id} type={visivel ? "text" : "password"} autoComplete={autoComplete} {...register(campo)} disabled={isLoading} className="h-11 pr-11" />
+        <button
+          type="button"
+          onClick={alternar}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+          aria-label={visivel ? "Esconder senha" : "Mostrar senha"}
+        >
+          {visivel ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
+        </button>
+      </div>
     </div>
+  );
+
+  return (
+    <TelaDeAcesso
+      titulo={isRecoveryMode ? "Redefinir senha" : "Crie a sua senha"}
+      descricao={
+        isRecoveryMode
+          ? "Escolha uma senha nova para a sua conta."
+          : "É o seu primeiro acesso. Troque a senha temporária por uma só sua."
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+        <div>
+          {campoSenha("new-password", "Nova senha", "newPassword", showNewPassword, () => setShowNewPassword((v) => !v), "new-password")}
+          <PasswordStrengthIndicator password={watchedPassword} />
+          {errors.newPassword && <p className="mt-1 text-sm text-[#B42318]">{errors.newPassword.message}</p>}
+          {!errors.newPassword && <p className="mt-1 text-xs text-muted-foreground">Mínimo de 8 caracteres.</p>}
+        </div>
+        <div>
+          {campoSenha("confirm-password", "Confirme a nova senha", "confirmPassword", showConfirmPassword, () => setShowConfirmPassword((v) => !v), "new-password")}
+          {errors.confirmPassword && <p className="mt-1 text-sm text-[#B42318]">{errors.confirmPassword.message}</p>}
+        </div>
+        <Button type="submit" size="lg" className="w-full gap-2" disabled={isLoading}>
+          <KeyRound className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          {isLoading ? "Salvando..." : "Salvar senha e entrar"}
+        </Button>
+      </form>
+    </TelaDeAcesso>
   );
 }

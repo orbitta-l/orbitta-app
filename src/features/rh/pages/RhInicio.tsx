@@ -47,7 +47,7 @@ export default function RhInicio() {
           <section className="relative overflow-hidden rounded-3xl bg-marca-noite px-6 py-8 text-white sm:px-8 sm:py-10 md:px-12 md:py-14">
             <OrbitaDecorativa className="pointer-events-none absolute -right-10 -top-10 hidden h-80 w-80 opacity-80 lg:block" />
             <div className="relative max-w-2xl">
-              <p className="font-subtitulo text-base text-marca-cobre">{empresa?.nome}</p>
+              <p className="font-subtitulo text-base text-marca-nevoa">{empresa?.nome}</p>
               <h1 className="mt-3 font-titulo text-2xl leading-snug md:text-3xl">Base de carreira da empresa</h1>
               <p className="mt-4 text-sm leading-relaxed text-marca-nevoa">
                 Os documentos da empresa viram modelos de cargo com competências que têm fonte. Com eles, os líderes acompanham o
@@ -57,7 +57,7 @@ export default function RhInicio() {
               <div className="mt-8 rounded-2xl bg-white/10 p-5 sm:p-6">
                 {proximo ? (
                   <>
-                    <p className="text-xs font-medium uppercase tracking-wider text-marca-cobre">
+                    <p className="text-xs font-medium uppercase tracking-wider text-marca-nevoa">
                       Próximo passo · {concluidos} de {passos.length} concluídos
                     </p>
                     <p className="mt-2 text-xl font-semibold">{proximo.titulo}</p>

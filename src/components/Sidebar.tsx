@@ -1,12 +1,11 @@
-import { Home, Users, ClipboardCheck, LogOut, Settings, Mail, FileText, ListChecks, Layers, UserPlus, type LucideIcon } from "lucide-react";
+import { Home, Users, ClipboardCheck, LogOut, Settings, Mail, FileText, ListChecks, Layers, UserPlus, Route, type LucideIcon } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
-import logo from "@/assets/logo.png";
+import { Logo } from "@/shared/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { getCargoNameById } from "@/utils/cargoUtils";
-import { Badge } from "./ui/badge"; // Importando Badge
 import type { Perfil } from "@/features/auth/sessao";
 
 interface ItemMenu {
@@ -35,7 +34,11 @@ const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
     { to: "/lider", icon: Home, label: "Painel" },
     { to: "/lider/time", icon: Users, label: "Time" },
   ],
-  liderado: [{ to: "/liderado", icon: Home, label: "Início" }],
+  liderado: [
+    { to: "/liderado", icon: Home, label: "Início" },
+    { to: "/liderado/trilha", icon: Route, label: "Trilha" },
+    { to: "/liderado/autoavaliacao", icon: ClipboardCheck, label: "Autoavaliação" },
+  ],
   diretoria: [],
 };
 
@@ -45,6 +48,26 @@ const NOME_DO_PERFIL: Record<Perfil, string> = {
   liderado: "Liderado",
   diretoria: "Diretoria",
 };
+
+/** Órbitas em traço fino no rodapé da barra: só decoração, nada de texto por cima. */
+function OrbitaDecorativa() {
+  return (
+    <svg
+      viewBox="0 0 240 240"
+      className="pointer-events-none absolute -bottom-36 -right-36 h-72 w-72 text-tema-texto"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="120" cy="120" r="54" strokeOpacity="0.14" strokeWidth="0.8" />
+      <circle cx="120" cy="120" r="84" strokeOpacity="0.1" strokeWidth="0.8" strokeDasharray="2 5" />
+      <circle cx="120" cy="120" r="112" strokeOpacity="0.07" strokeWidth="0.8" />
+      <circle cx="82" cy="82" r="3" className="fill-tema-brilho" stroke="none" />
+      <circle cx="61" cy="61" r="2" fill="currentColor" fillOpacity="0.35" stroke="none" />
+    </svg>
+  );
+}
 
 const getInitials = (name: string) => {
   if (!name) return "U";
@@ -84,106 +107,71 @@ export const Sidebar = ({ modo = "fixa", aoNavegar }: SidebarProps) => {
   return (
     <aside
       className={cn(
-        "bg-sidebar flex flex-col",
-        modo === "fixa"
-          ? "fixed left-0 top-0 z-20 hidden h-screen w-56 border-r border-sidebar-border md:flex"
-          : "h-full w-full",
+        "relative flex flex-col overflow-hidden bg-gradient-to-b from-tema to-tema-2 text-tema-texto",
+        modo === "fixa" ? "fixed left-0 top-0 z-20 hidden h-screen w-60 md:flex" : "h-full w-full",
       )}
     >
-      {/* Logo Section (Top) */}
-      <div className="relative flex items-center justify-center h-16 border-b border-sidebar-border px-4">
-        <img src={logo} alt="ORBITTA Logo" className="h-8 transition-transform duration-300 hover:scale-105" />
+      <OrbitaDecorativa />
+
+      <div className="relative flex h-16 items-center justify-center px-4">
+        <Logo cor="tema" className="h-8 w-36" />
       </div>
 
-      {/* Profile Block - Centralizado e Reduzido */}
-      <div className="p-4 border-b border-sidebar-border/50 flex flex-col items-center text-center transition-all duration-300 hover:bg-sidebar-accent/10">
-        
-        {/* Avatar Reduzido */}
-        <Avatar className="w-12 h-12 mb-2 transition-transform duration-300 hover:scale-105">
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-lg">
-                {getInitials(userName)}
-            </AvatarFallback>
+      <div className="relative mx-3 mb-2 flex flex-col items-center rounded-2xl bg-tema-texto/10 p-4 text-center">
+        <Avatar className="mb-2 h-12 w-12 ring-2 ring-tema-brilho ring-offset-2 ring-offset-tema">
+          <AvatarFallback className="bg-tema-ativo text-lg font-semibold text-tema-ativo-texto">{getInitials(userName)}</AvatarFallback>
         </Avatar>
-        
-        {/* Nome Centralizado */}
-        <p className="text-base font-semibold text-sidebar-foreground truncate max-w-full mb-1">{userName}</p>
-        
-        {/* E-mail Opaco */}
-        <div className="flex items-center gap-1 text-sm text-sidebar-foreground/60 mb-2">
-            <Mail className="w-3 h-3" />
-            <span className="truncate">{userEmail}</span>
+        <p className="mb-0.5 max-w-full truncate text-base font-semibold">{userName}</p>
+        <div className="mb-2 flex max-w-full items-center gap-1 text-xs text-tema-suave">
+          <Mail className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+          <span className="truncate">{userEmail}</span>
         </div>
-        
-        {/* Cargo em Badge Sutil */}
-        <Badge 
-            variant="secondary" 
-            className="text-xs font-medium bg-sidebar-accent/50 text-sidebar-foreground/80 hover:bg-sidebar-accent/70 transition-colors"
-        >
-            {userCargo}
-        </Badge>
+        <span className="rounded-full border border-tema-texto/25 px-2.5 py-0.5 text-xs font-medium">{userCargo}</span>
       </div>
 
-      {/* Main Navigation Items */}
-      <div className="flex-1 p-3 overflow-y-auto">
-        <nav className="space-y-1">
-          {itensMenu.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={aoNavegar}
-              // Telas de entrada só ficam marcadas na própria rota, não nas filhas.
-              end={["/dashboard-lider", "/rh", "/lider", "/liderado"].includes(item.to)}
-              className={({ isActive }) =>
-                cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 w-full", // Aumentado duration para 300ms
-                  isActive
-                    ? "bg-primary text-primary-foreground font-medium shadow-md"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                )
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon className={cn("w-5 h-5 transition-colors duration-300", isActive ? "text-primary-foreground animate-pulse-sm" : "text-sidebar-foreground/60")} />
-                  <span>{item.label}</span>
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      </div>
+      <nav className="relative flex-1 space-y-1 overflow-y-auto p-3" aria-label="Menu principal">
+        {itensMenu.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            onClick={aoNavegar}
+            // Telas de entrada só ficam marcadas na própria rota, não nas filhas.
+            end={["/dashboard-lider", "/rh", "/lider", "/liderado"].includes(item.to)}
+            className={({ isActive }) =>
+              cn(
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-tema-texto/60",
+                isActive ? "bg-tema-ativo font-medium text-tema-ativo-texto shadow-sm" : "text-tema-texto/85 hover:bg-tema-texto/10 hover:text-tema-texto",
+              )
+            }
+          >
+            <item.icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
 
-      {/* Bottom Section (Settings and Logout) */}
-      <div className="p-3 border-t border-sidebar-border space-y-1">
-        {/* Settings */}
+      <div className="relative space-y-1 border-t border-tema-texto/15 p-3">
         {mostrarConfiguracoes && (
-        <NavLink
-          to="/settings"
-          onClick={aoNavegar}
-          className={({ isActive }) =>
-            cn(
-              "flex items-center gap-3 px-3 py-2 w-full rounded-lg transition-all duration-300", // Aumentado duration para 300ms
-              isActive
-                ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                : "text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            )
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <Settings className={cn("w-5 h-5 text-sidebar-foreground/60 transition-colors duration-300", isActive && "animate-spin-once")} />
-              <span>Configurações</span>
-            </>
-          )}
-        </NavLink>
+          <NavLink
+            to="/settings"
+            onClick={aoNavegar}
+            className={({ isActive }) =>
+              cn(
+                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-200",
+                isActive ? "bg-tema-ativo font-medium text-tema-ativo-texto" : "text-tema-texto/85 hover:bg-tema-texto/10",
+              )
+            }
+          >
+            <Settings className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            <span>Configurações</span>
+          </NavLink>
         )}
-
-        {/* Logout (Botão Laranja) */}
-        <button 
+        <button
+          type="button"
           onClick={handleLogout}
-          className="flex items-center gap-3 px-3 py-2 w-full rounded-lg bg-transparent hover:bg-accent/20 transition-all duration-300 text-accent hover:text-accent-foreground" // Aumentado duration para 300ms
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-tema-texto/85 outline-none transition-colors duration-200 hover:bg-tema-texto/10 hover:text-tema-texto focus-visible:ring-2 focus-visible:ring-tema-texto/60"
         >
-          <LogOut className="w-5 h-5 text-accent transition-colors duration-300" />
+          <LogOut className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
           <span>Sair</span>
         </button>
       </div>

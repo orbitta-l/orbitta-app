@@ -20,7 +20,7 @@ const buttonVariants = cva(
   link: "text-accent underline-offset-4 hover:underline",
         // Botão de destaque da identidade visual: fundo cobre, texto preto.
         // Usado nas ações com IA (ler documentos, gerar modelo) e na ação principal de painéis escuros.
-        destaque: "bg-marca-cobre text-marca-preto shadow-sm hover:bg-[#d68f69] focus-visible:ring-marca-cobre",
+        destaque: "bg-destaque text-destaque-texto shadow-sm hover:bg-destaque/85 focus-visible:ring-marca-cobre",
       },
       size: {
         default: "h-10 px-4 py-2",

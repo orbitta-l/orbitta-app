@@ -27,6 +27,20 @@ export default {
           cobre: "#E09F7D",
           nevoa: "#CFD0CE",
         },
+        // Tema do perfil (src/index.css): barra lateral e faixa do cabeçalho.
+        tema: {
+          DEFAULT: "hsl(var(--tema) / <alpha-value>)",
+          2: "hsl(var(--tema-2) / <alpha-value>)",
+          texto: "hsl(var(--tema-texto) / <alpha-value>)",
+          suave: "hsl(var(--tema-suave) / <alpha-value>)",
+          ativo: "hsl(var(--tema-ativo) / <alpha-value>)",
+          "ativo-texto": "hsl(var(--tema-ativo-texto) / <alpha-value>)",
+          brilho: "hsl(var(--tema-brilho) / <alpha-value>)",
+        },
+        destaque: {
+          DEFAULT: "hsl(var(--destaque) / <alpha-value>)",
+          texto: "hsl(var(--destaque-texto) / <alpha-value>)",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -128,9 +142,29 @@ export default {
           "0%": { opacity: "0", transform: "scale(0)" },
           "100%": { opacity: "1", transform: "scale(1)" },
         },
+        // Carregamento: planeta em volta da estrela (CarregandoOrbita).
+        orbitar: {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
         surgir: {
           "0%": { opacity: "0", transform: "translateY(8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        // Ilustração de fundo do cabeçalho espacial (CabecalhoEspacial): movimento
+        // de ambiente, lento e contínuo; some com "reduzir movimento" (motion-reduce).
+        flutuar: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-6px)" },
+        },
+        cintilar: {
+          "0%, 100%": { opacity: "0.25" },
+          "50%": { opacity: "0.9" },
+        },
+        // Etapa comprovada: o ponto de luz acende com um halo que se abre e some.
+        halo: {
+          "0%": { opacity: "0.8", transform: "scale(0.6)" },
+          "100%": { opacity: "0", transform: "scale(2.4)" },
         },
       },
       animation: {
@@ -142,6 +176,11 @@ export default {
         "virar-card": "virar-card 300ms ease-out both",
         acender: "acender 250ms ease-out both",
         surgir: "surgir 300ms ease-out both",
+        orbitar: "orbitar 1.6s linear infinite",
+        "orbitar-lento": "orbitar 60s linear infinite",
+        flutuar: "flutuar 7s ease-in-out infinite",
+        cintilar: "cintilar 4s ease-in-out infinite",
+        halo: "halo 1.2s ease-out 2 both",
       },
     },
   },

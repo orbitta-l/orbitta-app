@@ -8,7 +8,8 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    /* Fundo das páginas: névoa azulada bem clara, para os cartões brancos se destacarem. */
+    --background: 220 33% 95%;
     --foreground: 214 100% 1%;
 
     --card: 0 0% 100%;
@@ -35,20 +36,20 @@ All colors MUST be HSL.
     --destructive-foreground: 0 0% 100%;
     --destructive-muted: 0 70% 75%; /* New muted red */
 
-    --border: 200 10% 90%;
-    --input: 200 10% 90%;
+    --border: 220 18% 88%;
+    --input: 220 18% 88%;
     --ring: 215 100% 23%;
 
     --radius: 0.75rem;
 
-    /* Sidebar adjustments (Revertido para o tema escuro original) */
-    --sidebar-background: 227 68% 9%; /* Dark Blue */
-    --sidebar-foreground: 0 0% 100%; /* White text */
+    /* Barra lateral clara: fundo branco, texto preto, item selecionado azul. */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 214 100% 1%;
     --sidebar-primary: 215 100% 23%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 227 50% 15%; /* Darker background for hover/active */
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 227 40% 25%;
+    --sidebar-accent: 220 45% 96%; /* fundo do item ao passar o mouse */
+    --sidebar-accent-foreground: 219 98% 23%; /* azul da marca */
+    --sidebar-border: 200 10% 90%;
     --sidebar-ring: 215 100% 23%;
     
     --chart-1: 215 100% 23%; /* Blue (Primary) */
@@ -80,6 +81,21 @@ All colors MUST be HSL.
     --accent-orange-deep: 21 90% 40%;
     
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Botão de destaque: cobre com texto preto (troca só sobre o tema cobre do RH). */
+    --destaque: 21 58% 71%;
+    --destaque-texto: 180 100% 1%;
+
+    /* Tema do perfil (padrão: líder). Pinta a barra lateral e a faixa do
+       cabeçalho; os pares de texto seguem as combinações aprovadas. */
+    --tema: 219 98% 23%;
+    --tema-2: 221 95% 16%;
+    --tema-texto: 0 0% 100%;
+    --tema-suave: 90 2% 81%;
+    --tema-ativo: 0 0% 100%;
+    --tema-ativo-texto: 219 98% 23%;
+    --tema-traco: 90 2% 81%;
+    --tema-brilho: 21 58% 71%;
 
     /* New Score Colors */
     --color-score-blue-gray: 215 20% 65%;
@@ -185,4 +201,46 @@ All colors MUST be HSL.
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.1); }
   }
+}
+/* Temas por perfil (docs/identidade-visual.md, Barra lateral e cabeçalho por perfil).
+   Líder: azul da marca, centro de gravidade do sistema.
+   Liderado: noite, o céu onde a estrela se forma.
+   RH: cobre com texto preto, a galáxia da empresa. */
+[data-perfil="lider"] {
+  --tema: 219 98% 23%;
+  --tema-2: 221 95% 16%;
+  --tema-texto: 0 0% 100%;
+  --tema-suave: 90 2% 81%;
+  --tema-ativo: 0 0% 100%;
+  --tema-ativo-texto: 219 98% 23%;
+  --tema-traco: 90 2% 81%;
+  --tema-brilho: 21 58% 71%;
+}
+
+[data-perfil="liderado"] {
+  --tema: 227 60% 9%;
+  --tema-2: 228 54% 19%;
+  --tema-texto: 0 0% 100%;
+  --tema-suave: 90 2% 81%;
+  --tema-ativo: 21 58% 71%;
+  --tema-ativo-texto: 180 100% 1%;
+  --tema-traco: 90 2% 81%;
+  --tema-brilho: 21 58% 71%;
+}
+
+[data-perfil="rh"] {
+  --tema: 21 58% 71%;
+  --tema-2: 21 56% 61%;
+  --tema-texto: 180 100% 1%;
+  --tema-suave: 227 60% 9%;
+  --tema-ativo: 227 60% 9%;
+  --tema-ativo-texto: 0 0% 100%;
+  --tema-traco: 227 60% 9%;
+  --tema-brilho: 219 98% 23%;
+}
+
+/* Sobre o tema cobre, o botão de destaque vira noite com texto branco. */
+[data-perfil="rh"] .sobre-tema {
+  --destaque: 227 60% 9%;
+  --destaque-texto: 0 0% 100%;
 }

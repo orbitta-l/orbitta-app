@@ -56,7 +56,7 @@ export function ModeloViraCard({ modelo, aoVerAprovados, aoFechar }: Props) {
                 style={{ animationDelay: "480ms" }}
               >
                 <header className="bg-marca-noite px-5 py-4 text-white ring-1 ring-white/10">
-                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-marca-cobre">
+                  <p className="flex items-center gap-1.5 text-[11px] font-medium text-marca-nevoa">
                     <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                     Aprovado · versão {modelo.versao}
                   </p>

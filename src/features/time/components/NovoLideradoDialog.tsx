@@ -13,7 +13,9 @@ import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import type { ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
 import { useCargosAprovados, useCriarLiderado } from "../hooks";
 
-const VAZIO = { nome: "", email: "", vinculo: "", cargo_id: "", usuario_jira: "" };
+const VAZIO = { nome: "", email: "", vinculo: "", cargo_id: "", categoria_id: "", usuario_jira: "" };
+/** Valor do Select para "só a base comum" (o Select não aceita valor vazio). */
+const SEM_PERFIL = "sem-perfil";
 
 export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCriar: (conta: ContaCriada) => void }) {
   const { toast } = useToast();
@@ -25,11 +27,13 @@ export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCria
   const campo = (nome: keyof typeof VAZIO) => (valor: string) => setForm((f) => ({ ...f, [nome]: valor }));
 
   const semCargos = !cargos.isLoading && (cargos.data?.length ?? 0) === 0;
+  const cargoEscolhido = cargos.data?.find((c) => c.id === form.cargo_id);
+  const precisaPerfil = !!cargoEscolhido && cargoEscolhido.perfis.length > 0;
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
-    if (!form.vinculo || !form.cargo_id) {
-      toast({ variant: "destructive", title: "Faltam dados", description: "Escolha o vínculo e o cargo." });
+    if (!form.vinculo || !form.cargo_id || (precisaPerfil && !form.categoria_id)) {
+      toast({ variant: "destructive", title: "Faltam dados", description: "Escolha o vínculo, o cargo e o perfil técnico." });
       return;
     }
     criar.mutate(
@@ -39,6 +43,7 @@ export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCria
         email: form.email.trim(),
         vinculo: form.vinculo as "estagiario" | "efetivo",
         cargo_id: form.cargo_id,
+        categoria_id: form.categoria_id && form.categoria_id !== SEM_PERFIL ? form.categoria_id : undefined,
         usuario_jira: form.usuario_jira.trim() || undefined,
       },
       {
@@ -95,7 +100,7 @@ export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCria
               </div>
               <div className="space-y-1">
                 <Label>Cargo</Label>
-                <Select value={form.cargo_id} onValueChange={campo("cargo_id")}>
+                <Select value={form.cargo_id} onValueChange={(valor) => setForm((f) => ({ ...f, cargo_id: valor, categoria_id: "" }))}>
                   <SelectTrigger aria-label="Cargo"><SelectValue placeholder="Escolha" /></SelectTrigger>
                   <SelectContent>
                     {(cargos.data ?? []).map((c) => (
@@ -105,6 +110,21 @@ export function NovoLideradoDialog({ timeId, aoCriar }: { timeId: string; aoCria
                 </Select>
               </div>
             </div>
+            {cargoEscolhido && cargoEscolhido.perfis.length > 0 && (
+              <div className="space-y-1">
+                <Label>Perfil técnico</Label>
+                <Select value={form.categoria_id} onValueChange={campo("categoria_id")}>
+                  <SelectTrigger aria-label="Perfil técnico"><SelectValue placeholder="Escolha" /></SelectTrigger>
+                  <SelectContent>
+                    {cargoEscolhido.perfis.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{cargoEscolhido.nome} em {p.nome}</SelectItem>
+                    ))}
+                    {cargoEscolhido.semPerfil && <SelectItem value={SEM_PERFIL}>Só a base comum, sem perfil técnico</SelectItem>}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">Define as competências técnicas do modelo de cargo da pessoa.</p>
+              </div>
+            )}
             <div className="space-y-1">
               <Label htmlFor="liderado-jira">Usuário no Jira</Label>
               <Input id="liderado-jira" value={form.usuario_jira} onChange={(e) => campo("usuario_jira")(e.target.value)} />

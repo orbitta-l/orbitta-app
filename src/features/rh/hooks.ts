@@ -75,6 +75,81 @@ export function useEditorModelo(modeloId: string) {
 
 export const useConvidarLider = () => useMutacao(api.convidarLider, [chaves.lideres]);
 
+// ---------- Escada de carreira e perfis técnicos (ADR 0009) ----------
+
+export const useEscadas = () => useQuery({ queryKey: chaves.escadas, queryFn: api.buscarEscadas });
+export const usePerfis = () => useQuery({ queryKey: chaves.perfis, queryFn: api.listarPerfis });
+export const usePerfil = (id: string | null) =>
+  useQuery({ queryKey: chaves.perfil(id ?? ""), queryFn: () => api.buscarPerfil(id!), enabled: !!id });
+export const useModelosCompostos = () => useQuery({ queryKey: chaves.modelosCompostos, queryFn: api.listarModelosCompostos });
+export const useFontesDaGeracao = (camada: "escada" | "perfil", categoria = "", ativo = true) =>
+  useQuery({
+    queryKey: chaves.fontesDaGeracao(camada, categoria),
+    queryFn: () => api.prepararGeracao(camada, categoria || undefined),
+    enabled: ativo,
+    staleTime: 60_000,
+  });
+
+/** Tudo que muda quando uma camada é aprovada: a composição refaz os modelos. */
+const COMPOSICAO = [chaves.escadas, chaves.perfis, chaves.modelosCompostos, chaves.cargos, chaves.modelos];
+
+/** Mutação que invalida as chaves ao terminar, com sucesso ou não (etapas já feitas ficam gravadas). */
+function useMutacaoQueSempreAtualiza<Entrada, Saida>(executar: (entrada: Entrada) => Promise<Saida>, invalidar: QueryKey[]) {
+  const cliente = useQueryClient();
+  return useMutation({
+    mutationFn: executar,
+    onSettled: () => Promise.all(invalidar.map((queryKey) => cliente.invalidateQueries({ queryKey }))),
+  });
+}
+
+export function useAcoesEscada() {
+  return {
+    gerar: useMutacaoQueSempreAtualiza(
+      ({ inicio, aoComecarEtapa }: { inicio: api.EtapaEscada; aoComecarEtapa: (etapa: api.EtapaEscada) => void }) =>
+        api.gerarEscadaPorEtapas(inicio, aoComecarEtapa),
+      [chaves.escadas, chaves.cargos, chaves.competencias, chaves.hierarquia],
+    ),
+    mudarCelula: useMutacao(
+      ({ id, mudanca }: { id: string; mudanca: Parameters<typeof api.mudarCelulaEscada>[1] }) => api.mudarCelulaEscada(id, mudanca),
+      [chaves.escadas],
+    ),
+    mudarDegrau: useMutacao(
+      ({ id, mudanca }: { id: string; mudanca: Parameters<typeof api.mudarDegrau>[1] }) => api.mudarDegrau(id, mudanca),
+      [chaves.escadas],
+    ),
+    salvarRegua: useMutacao(
+      ({ id, rubrica }: { id: string; rubrica: api.Rubrica }) => api.salvarReguaComportamento(id, rubrica),
+      [chaves.escadas],
+    ),
+    aprovar: useMutacao(api.aprovarEscada, COMPOSICAO),
+    novaVersao: useMutacao(api.novaVersaoEscada, [chaves.escadas]),
+    descartar: useMutacao(api.descartarEscada, [chaves.escadas, chaves.cargos]),
+  };
+}
+
+export function useAcoesPerfil(perfilId: string | null = null) {
+  const perfil = chaves.perfil(perfilId ?? "");
+  return {
+    gerar: useMutacaoQueSempreAtualiza(
+      ({ dados, aoComecarEtapa }: { dados: Parameters<typeof api.gerarPerfilPorEtapas>[0]; aoComecarEtapa: (etapa: api.EtapaPerfil) => void }) =>
+        api.gerarPerfilPorEtapas(dados, aoComecarEtapa),
+      [chaves.perfis, chaves.perfil(perfilId ?? ""), chaves.competencias, chaves.hierarquia],
+    ),
+    mudarItem: useMutacao(
+      ({ id, mudanca }: { id: string; mudanca: Parameters<typeof api.mudarItemPerfil>[1] }) => api.mudarItemPerfil(id, mudanca),
+      [perfil],
+    ),
+    removerItem: useMutacao(api.removerItemPerfil, [perfil, chaves.perfis]),
+    marcarComum: useMutacao(
+      ({ id, comum }: { id: string; comum: boolean }) => api.marcarPerfilComum(id, comum),
+      [perfil, chaves.perfis],
+    ),
+    aprovar: useMutacao(api.aprovarPerfil, [...COMPOSICAO, perfil]),
+    novaVersao: useMutacao(api.novaVersaoPerfil, [chaves.perfis]),
+    descartar: useMutacao(api.descartarPerfil, [chaves.perfis]),
+  };
+}
+
 /** Progresso nos quatro passos, a partir das consultas que as telas já fazem (cache compartilhado). */
 export function useProgressoRh() {
   const documentos = useDocumentos();

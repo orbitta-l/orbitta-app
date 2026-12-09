@@ -44,7 +44,7 @@ export default function RecentEvaluationsSection({
         onClick={handleNewEvaluation} 
         variant="ghost" 
         size="sm" 
-        className="gap-1 text-accent font-semibold p-2 h-auto bg-transparent hover:bg-transparent hover:opacity-70 transition-all duration-300"
+        className="gap-1 text-primary font-semibold p-2 h-auto bg-transparent hover:bg-transparent hover:opacity-70 transition-all duration-300"
       >
         <Plus className="w-4 h-4" />
         Nova

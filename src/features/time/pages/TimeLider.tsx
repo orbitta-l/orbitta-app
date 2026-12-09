@@ -2,7 +2,8 @@
 // alfabética, cadastro e remoção.
 
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { CheckCircle2, Circle, Trash2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -18,10 +19,22 @@ import { CriarTimeCard } from "../components/CriarTimeCard";
 import { NovoLideradoDialog } from "../components/NovoLideradoDialog";
 import { useLiderados, useMeuTime, useRemoverLiderado } from "../hooks";
 import type { Liderado } from "../api";
+import { usePainelDoTime } from "@/features/painel/hooks";
+import type { SituacaoPrimeiraAvaliacao } from "@/features/painel/painel";
 
 const ROTULO_VINCULO = { estagiario: "Estagiário", efetivo: "Efetivo" } as const;
 
-function LinhaLiderado({ liderado, timeId }: { liderado: Liderado; timeId: string }) {
+function Marca({ feito, texto }: { feito: boolean; texto: string }) {
+  const Icone = feito ? CheckCircle2 : Circle;
+  return (
+    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+      <Icone className={feito ? "h-3.5 w-3.5 text-primary" : "h-3.5 w-3.5"} strokeWidth={1.5} aria-hidden="true" />
+      {texto}
+    </span>
+  );
+}
+
+function LinhaLiderado({ liderado, timeId, situacao }: { liderado: Liderado; timeId: string; situacao?: SituacaoPrimeiraAvaliacao }) {
   const avisar = useAvisoDeErro();
   const remover = useRemoverLiderado(timeId);
 
@@ -33,9 +46,22 @@ function LinhaLiderado({ liderado, timeId }: { liderado: Liderado; timeId: strin
           {[liderado.cargo, liderado.vinculo ? ROTULO_VINCULO[liderado.vinculo] : null, liderado.email].filter(Boolean).join(" · ")}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         {liderado.primeiro_acesso && <Badge variant="outline">Aguardando primeiro acesso</Badge>}
-        <Badge variant="secondary">Aguardando primeira avaliação</Badge>
+        {situacao?.concluida ? (
+          <Badge>Avaliado</Badge>
+        ) : (
+          <>
+            <Marca feito={!!situacao?.autoavaliacao} texto="Autoavaliação" />
+            <Marca feito={!!situacao?.comportamental} texto="Comportamental" />
+          </>
+        )}
+      </div>
+      <div className="flex gap-2">
+        {!situacao?.comportamental && (
+          <Button asChild size="sm" variant="outline"><Link to={`/lider/avaliacoes/${liderado.id}`}>Avaliar</Link></Button>
+        )}
+        <Button asChild size="sm" variant="ghost"><Link to={`/lider/time/${liderado.id}`}>Ver ficha</Link></Button>
       </div>
       <AlertDialog>
         <AlertDialogTrigger asChild>
@@ -70,6 +96,7 @@ function LinhaLiderado({ liderado, timeId }: { liderado: Liderado; timeId: strin
 
 function ListaDoTime({ time }: { time: { id: string; nome: string; projeto_externo: string | null } }) {
   const liderados = useLiderados(time.id);
+  const { situacoes } = usePainelDoTime(time.id);
   const [contaCriada, setContaCriada] = useState<ContaCriada | null>(null);
 
   return (
@@ -87,7 +114,7 @@ function ListaDoTime({ time }: { time: { id: string; nome: string; projeto_exter
             <ul className="space-y-2">
               {lista.map((liderado) => (
                 <li key={liderado.id}>
-                  <LinhaLiderado liderado={liderado} timeId={time.id} />
+                  <LinhaLiderado liderado={liderado} timeId={time.id} situacao={situacoes.get(liderado.id)} />
                 </li>
               ))}
             </ul>

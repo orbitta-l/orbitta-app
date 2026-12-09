@@ -1,221 +1,167 @@
-import { useState, useEffect, FormEvent } from "react";
+// Entrar na plataforma (RH, líder técnico e liderado usam a mesma tela).
+// Depois do login, o AuthContext leva cada perfil para a própria tela, ou para
+// a troca de senha no primeiro acesso.
+
+import { useState, type FormEvent } from "react";
+import { Eye, EyeOff, LogIn, MailCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import LeftPanel from "@/components/login/LeftPanel";
 import { supabase } from "@/lib/supabaseClient";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger, DialogClose } from "@/components/ui/dialog";
-import { MailCheck } from "lucide-react";
-import "./LoginPage.css";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { TelaDeAcesso } from "@/features/auth/components/TelaDeAcesso";
 
-// === Fundo animado de estrelas (sem alterações) ===
-function StarsBackground() {
-  const [stars, setStars] = useState<
-    { id: number; top: number; left: number; delay: number; duration: number }[]
-  >([]);
-
-  useEffect(() => {
-    const newStars = [];
-    for (let i = 0; i < 15; i++) {
-      newStars.push({
-        id: i,
-        top: Math.random() * 100,
-        left: Math.random() * 100,
-        delay: -Math.random() * 3,
-        duration: 1 + Math.random() * 2,
-      });
-    }
-    setStars(newStars);
-  }, []);
-
-  return (
-    <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
-      {stars.map((star) => (
-        <div
-          key={star.id}
-          className="absolute"
-          style={{
-            top: `${star.top}%`,
-            left: `${star.left}%`,
-            animation: `shoot ${star.duration}s linear ${star.delay}s infinite`,
-          }}
-        >
-          <div className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.8)]" />
-        </div>
-      ))}
-
-      <style>{`
-        @keyframes shoot {
-          0% { transform: translate(0, 0); opacity: 0; }
-          10%, 90% { opacity: 1; }
-          100% { transform: translate(-300px, -300px); opacity: 0; }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-// === Painel direito com formulário de login e modal de redefinição de senha ===
-function RightPanel() {
-  const { login } = useAuth();
+function RedefinirSenha() {
   const { toast } = useToast();
+  const [aberto, setAberto] = useState(false);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [resetEmail, setResetEmail] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isResetLoading, setIsResetLoading] = useState(false);
-  const [dialogView, setDialogView] = useState<'form' | 'success'>('form');
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
 
-  const handleLogin = async (e: FormEvent) => {
+  const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    setEnviando(true);
     try {
-      const { success } = await login(email, password);
-      if (!success) {
-        toast({
-          variant: "destructive",
-          title: "Erro ao fazer login",
-          description: "Email ou senha incorretos. Tente novamente.",
-        });
-        return;
-      }
-
-      // O AuthContext busca o perfil e leva para a tela certa
-      // (painel do líder, do liderado ou troca de senha no primeiro acesso).
-      toast({
-        title: "Login realizado com sucesso!",
-        description: "Redirecionando para seu dashboard...",
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Erro inesperado",
-        description: "Ocorreu um erro ao tentar fazer login.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handlePasswordResetRequest = async (e: FormEvent) => {
-    e.preventDefault();
-    setIsResetLoading(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/set-new-password`,
       });
       if (error) throw error;
-      setDialogView('success');
-    } catch (error: any) {
+      setEnviado(true);
+    } catch (error) {
       toast({
         variant: "destructive",
-        title: "Erro ao solicitar redefinição",
-        description: error.message || "Não foi possível processar sua solicitação.",
+        title: "Não foi possível enviar o link",
+        description: error instanceof Error ? error.message : "Tente de novo em instantes.",
       });
     } finally {
-      setIsResetLoading(false);
+      setEnviando(false);
     }
   };
 
-  const onDialogChange = (open: boolean) => {
-    setIsDialogOpen(open);
-    if (!open) {
+  const mudar = (abrir: boolean) => {
+    setAberto(abrir);
+    if (!abrir) {
       setTimeout(() => {
-        setDialogView('form');
-        setResetEmail('');
+        setEnviado(false);
+        setEmail("");
       }, 300);
     }
   };
 
   return (
-    <section className="right-panel z-10">
-      <div className="form-container bg-white/90 backdrop-blur-md shadow-2xl rounded-2xl p-8">
-        <h2 className="text-2xl font-bold text-[#1A2A46] mb-6 text-center">
-          Acessar plataforma
-        </h2>
-        <form onSubmit={handleLogin} className="space-y-5">
-          <div>
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="seu.email@exemplo.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={isLoading} className="w-[320px]" />
+    <Dialog open={aberto} onOpenChange={mudar}>
+      <DialogTrigger asChild>
+        <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+          Esqueceu sua senha?
+        </button>
+      </DialogTrigger>
+      <DialogContent>
+        {enviado ? (
+          <div className="py-6 text-center">
+            <MailCheck className="mx-auto mb-4 h-12 w-12 text-primary" strokeWidth={1.5} aria-hidden="true" />
+            <DialogTitle className="text-xl">Link enviado</DialogTitle>
+            <DialogDescription className="mt-2">
+              Confira a sua caixa de entrada e a pasta de spam. O link leva a uma tela para criar a nova senha.
+            </DialogDescription>
+            <DialogClose asChild>
+              <Button className="mt-6 w-full">Fechar</Button>
+            </DialogClose>
           </div>
-          <div>
-            <Label htmlFor="password">Senha</Label>
-            <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required disabled={isLoading} className="w-[320px]" />
-          </div>
-          <div className="text-right">
-            <Dialog open={isDialogOpen} onOpenChange={onDialogChange}>
-              <DialogTrigger asChild>
-                <button type="button" className="text-sm text-gray-600 hover:text-primary transition-colors">
-                  Esqueceu sua senha?
-                </button>
-              </DialogTrigger>
-              <DialogContent>
-                {dialogView === 'form' ? (
-                  <>
-                    <DialogHeader>
-                      <DialogTitle>Redefinir Senha</DialogTitle>
-                      <DialogDescription>
-                        Digite seu e-mail para receber o link de redefinição.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <form onSubmit={handlePasswordResetRequest} className="space-y-4 pt-4">
-                      <div>
-                        <Label htmlFor="reset-email">Email</Label>
-                        <Input id="reset-email" type="email" placeholder="seu.email@exemplo.com" value={resetEmail} onChange={(e) => setResetEmail(e.target.value)} required disabled={isResetLoading} />
-                      </div>
-                      <Button type="submit" className="w-full" disabled={isResetLoading}>
-                        {isResetLoading ? "Enviando..." : "Enviar Link de Redefinição"}
-                      </Button>
-                    </form>
-                  </>
-                ) : (
-                  <div className="text-center py-8">
-                    <MailCheck className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                    <h3 className="text-xl font-bold text-foreground">Link enviado!</h3>
-                    <p className="text-muted-foreground mt-2">
-                      Verifique sua caixa de entrada (e a pasta de spam) para encontrar o link de redefinição.
-                    </p>
-                    <DialogClose asChild>
-                      <Button className="mt-6 w-full">Fechar</Button>
-                    </DialogClose>
-                  </div>
-                )}
-              </DialogContent>
-            </Dialog>
-          </div>
-          <Button type="submit" className="w-full bg-[#1A2A46] hover:bg-[#111A29] text-white rounded-full py-3 font-semibold transition-all" disabled={isLoading}>
-            {isLoading ? "Entrando..." : "Entrar"}
-          </Button>
-        </form>
-      </div>
-    </section>
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>Redefinir senha</DialogTitle>
+              <DialogDescription>Digite o seu e-mail para receber o link de redefinição.</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={enviar} className="space-y-4 pt-2">
+              <div className="space-y-2">
+                <Label htmlFor="email-redefinir">E-mail</Label>
+                <Input id="email-redefinir" type="email" autoComplete="email" placeholder="voce@empresa.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={enviando} />
+              </div>
+              <Button type="submit" className="w-full" disabled={enviando}>
+                {enviando ? "Enviando..." : "Enviar link"}
+              </Button>
+            </form>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 
-// === Página completa (sem alterações) ===
-export default function LoginPage() {
-  const slogan = (
-    <>
-      Conectando talentos em
-      <br />
-      uma única órbita
-    </>
-  );
+export default function Login() {
+  const { login } = useAuth();
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [verSenha, setVerSenha] = useState(false);
+  const [entrando, setEntrando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  const entrar = async (e: FormEvent) => {
+    e.preventDefault();
+    setEntrando(true);
+    setErro(null);
+    try {
+      const { success } = await login(email, senha);
+      if (!success) setErro("E-mail ou senha incorretos. Confira e tente de novo.");
+    } catch {
+      setErro("Não foi possível entrar agora. Tente de novo em instantes.");
+    } finally {
+      setEntrando(false);
+    }
+  };
 
   return (
-    <main
-      className="login-page relative flex min-h-screen w-full overflow-hidden"
-      style={{
-        background: 'url("/Login.svg") center/cover no-repeat',
-      }}
-    >
-      <StarsBackground />
-      <LeftPanel title={slogan} />
-      <img className="float absolute" src="/Rocket.svg" alt="Foguete" />
-      <RightPanel />
-    </main>
+    <TelaDeAcesso titulo="Entrar" descricao="Use o e-mail cadastrado pelo RH ou pelo seu líder técnico.">
+      <form onSubmit={entrar} className="space-y-5">
+        <div className="space-y-2">
+          <Label htmlFor="email">E-mail</Label>
+          <Input id="email" type="email" autoComplete="email" placeholder="voce@empresa.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={entrando} className="h-11" />
+        </div>
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <Label htmlFor="senha">Senha</Label>
+            <RedefinirSenha />
+          </div>
+          <div className="relative">
+            <Input
+              id="senha"
+              type={verSenha ? "text" : "password"}
+              autoComplete="current-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              required
+              disabled={entrando}
+              className="h-11 pr-11"
+            />
+            <button
+              type="button"
+              onClick={() => setVerSenha((v) => !v)}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted-foreground hover:text-foreground"
+              aria-label={verSenha ? "Esconder senha" : "Mostrar senha"}
+            >
+              {verSenha ? <EyeOff className="h-4 w-4" strokeWidth={1.5} /> : <Eye className="h-4 w-4" strokeWidth={1.5} />}
+            </button>
+          </div>
+        </div>
+
+        {erro && (
+          <p className="rounded-lg bg-[#B42318]/10 px-3 py-2 text-sm text-[#B42318]" role="alert">
+            {erro}
+          </p>
+        )}
+
+        <Button type="submit" size="lg" className="w-full gap-2" disabled={entrando}>
+          <LogIn className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+          {entrando ? "Entrando..." : "Entrar"}
+        </Button>
+
+        <p className="border-t pt-5 text-xs leading-relaxed text-muted-foreground">
+          Primeiro acesso? Entre com a senha temporária que você recebeu. Em seguida, você cria a sua própria senha.
+        </p>
+      </form>
+    </TelaDeAcesso>
   );
 }

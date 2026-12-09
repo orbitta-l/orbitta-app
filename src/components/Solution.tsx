@@ -68,7 +68,7 @@ const SolutionCard = ({ solution, index: _index }: { solution: typeof solutions[
   return (
     <div
       ref={cardRef}
-      className="group relative bg-white rounded-2xl p-8 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 overflow-visible"
+      className="group relative bg-white rounded-2xl p-6 sm:p-8 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 overflow-visible"
     >
       <div
         className={`w-20 h-20 bg-gradient-to-br ${solution.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg`}
@@ -138,20 +138,20 @@ const Solution = () => {
     <section
       ref={sectionRef}
       id="solucao"
-      className="relative py-24 px-6 overflow-hidden"
+      className="relative py-16 px-5 md:py-24 md:px-6 overflow-hidden"
       style={{
         background: "linear-gradient(to bottom, #090F24 0%, #ffffff 100%)",
       }}
     >
       <div className="max-w-7xl mx-auto relative z-10">
-        <h2 className="text-4xl md:text-5xl font-bold text-center text-white mb-4">
-          A <span className="text-[#E09F7D]">Solução</span>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-center text-white mb-4">
+          A Solução
         </h2>
-        <p className="text-center text-white/90 mb-16 max-w-2xl mx-auto">
+        <p className="text-center text-white/90 mb-10 md:mb-16 max-w-2xl mx-auto">
           Uma plataforma completa que atende todas as necessidades
         </p>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="mx-auto grid max-w-2xl gap-6 md:gap-8 lg:max-w-none lg:grid-cols-3">
           {solutions.map((solution, index) => (
             <SolutionCard key={index} solution={solution} index={index} />
           ))}

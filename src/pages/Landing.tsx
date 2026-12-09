@@ -256,11 +256,18 @@ export default function Landing() {
 
         .navbar-logo img {
           position: absolute;
-          height: 128px;
+          height: 88px;
           width: auto;
           justify-content: center;
           align-self: center;
-          margin-top: 40px;
+          margin-top: 28px;
+        }
+
+        @media (min-width: 768px) {
+          .navbar-logo img {
+            height: 128px;
+            margin-top: 40px;
+          }
         }
 
         .navbar-links {
@@ -338,6 +345,7 @@ export default function Landing() {
         .hero {
           position: relative;
           min-height: 100vh;
+          min-height: 100svh;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -350,12 +358,13 @@ export default function Landing() {
           position: relative;
           z-index: 10;
           max-width: 768px;
-          padding: 0 1.5rem;
+          padding: 6rem 1.25rem 4rem;
           animation: fadeIn 0.8s ease-out;
         }
 
         .hero h1 {
-          font-size: 3rem;
+          font-size: clamp(2rem, 8vw, 3rem);
+          line-height: 1.15;
           font-weight: bold;
           margin-bottom: 1.5rem;
           background: linear-gradient(to right, #ffffff, #EF9F7D);
@@ -371,7 +380,7 @@ export default function Landing() {
         }
 
         .hero p {
-          font-size: 1.125rem;
+          font-size: 1rem;
           color: rgba(255, 255, 255, 0.9);
           margin-bottom: 2rem;
           max-width: 672px;
@@ -385,9 +394,16 @@ export default function Landing() {
           }
         }
 
+        @media (min-width: 640px) and (max-width: 767px) {
+          .hero p {
+            font-size: 1.125rem;
+          }
+        }
+
         .hero-button {
           position: relative;
           padding: 1rem 2.5rem;
+          max-width: 100%;
           background: linear-gradient(to right, #012973, #012973, #EF9F7D);
           color: white;
           font-weight: bold;
@@ -449,9 +465,9 @@ export default function Landing() {
           z-index: 1;
         }
 
-        .ring.small { width: 45vh; height: 45vh; animation-duration: 25s; }
-        .ring.medium { width: 70vh; height: 70vh; animation-duration: 40s; }
-        .ring.large { width: 95vh; height: 95vh; animation-duration: 55s; }
+        .ring.small { width: 45vmin; height: 45vmin; animation-duration: 25s; }
+        .ring.medium { width: 70vmin; height: 70vmin; animation-duration: 40s; }
+        .ring.large { width: 95vmin; height: 95vmin; animation-duration: 55s; }
 
         .galaxy-ring {
           position: absolute;
@@ -465,8 +481,8 @@ export default function Landing() {
           z-index: 0;
         }
 
-        .galaxy-ring.one { width: 80vh; height: 45vh; animation-duration: 120s; }
-        .galaxy-ring.two { width: 100vh; height: 50vh; opacity: 0.08; animation-duration: 150s; }
+        .galaxy-ring.one { width: 80vmin; height: 45vmin; animation-duration: 120s; }
+        .galaxy-ring.two { width: 100vmin; height: 50vmin; opacity: 0.08; animation-duration: 150s; }
 
         @keyframes rotateRing {
           from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -507,7 +523,7 @@ export default function Landing() {
 
         .obstacles {
           background: #090F24;
-          padding: 6rem 1.5rem;
+          padding: 4rem 1.25rem;
         }
 
         .container {
@@ -516,7 +532,8 @@ export default function Landing() {
         }
 
         .section-title {
-          font-size: 2.25rem;
+          font-size: clamp(1.875rem, 7vw, 2.25rem);
+          line-height: 1.2;
           font-weight: bold;
           text-align: center;
           color: white;
@@ -532,7 +549,7 @@ export default function Landing() {
         .section-subtitle {
           text-align: center;
           color: rgba(255, 255, 255, 0.7);
-          margin-bottom: 4rem;
+          margin-bottom: 2.5rem;
           max-width: 672px;
           margin-left: auto;
           margin-right: auto;
@@ -548,15 +565,29 @@ export default function Landing() {
           grid-template-columns: 1fr;
         }
 
-        #grid-leis{
-          display: flex;
-          justify-content: center;
-          align-items: center;
+        @media (min-width: 768px) {
+          .section-subtitle {
+            margin-bottom: 4rem;
+          }
+          .card-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
+        }
+
+        @media (min-width: 1024px) {
+          .card-grid {
+            grid-template-columns: repeat(3, 1fr);
+          }
+        }
+
+        #grid-leis {
+          max-width: 960px;
+          margin: 0 auto;
         }
 
         @media (min-width: 768px) {
-          .card-grid {
-            grid-template-columns: repeat(3, 1fr);
+          #grid-leis {
+            grid-template-columns: repeat(2, 1fr);
           }
         }
 
@@ -565,9 +596,15 @@ export default function Landing() {
           background: rgba(255, 255, 255, 0.05);
           backdrop-filter: blur(4px);
           border-radius: 1rem;
-          padding: 2rem;
+          padding: 1.5rem;
           border: 1px solid rgba(255, 255, 255, 0.1);
           transition: all 0.5s;
+        }
+
+        @media (min-width: 640px) {
+          .obstacle-card, .law-card {
+            padding: 2rem;
+          }
         }
 
         .obstacle-card:hover {
@@ -580,7 +617,7 @@ export default function Landing() {
           position: absolute;
           top: 0;
           right: 0;
-          font-size: 5rem;
+          font-size: clamp(3.5rem, 14vw, 5rem);
           font-weight: bold;
           color: rgba(224, 159, 125, 0.1);
           padding-right: 1rem;
@@ -615,7 +652,7 @@ export default function Landing() {
         .obstacle-card h3 {
           position: relative;
           z-index: 10;
-          font-size: 1.5rem;
+          font-size: 1.25rem;
           font-weight: bold;
           color: white;
           margin-bottom: 1rem;
@@ -916,7 +953,13 @@ export default function Landing() {
 
         .orbit-laws {
           background: #090F24;
-          padding: 6rem 1.5rem;
+          padding: 4rem 1.25rem;
+        }
+
+        @media (min-width: 768px) {
+          .obstacles, .orbit-laws {
+            padding: 6rem 1.5rem;
+          }
         }
 
         .orbit-laws .section-title {
@@ -933,7 +976,7 @@ export default function Landing() {
           background: linear-gradient(to bottom right, rgba(1, 41, 115, 0.4), rgba(9, 15, 36, 0.6));
           backdrop-filter: blur(4px);
           border-radius: 1rem;
-          padding: 2rem;
+          padding: 1.5rem;
           border: 1px solid rgba(255, 255, 255, 0.1);
           transition: all 0.5s;
           justify-content: center;
@@ -976,7 +1019,7 @@ export default function Landing() {
         }
 
         .law-card h3 {
-          font-size: 1.5rem;
+          font-size: 1.25rem;
           font-weight: bold;
           color: white;
           margin-bottom: 1rem;
@@ -1050,8 +1093,8 @@ export default function Landing() {
           position: relative;
           max-width: 1280px;
           margin: 0 auto;
-          padding: 3rem 1.5rem;
-          padding-top: 5rem;
+          padding: 3rem 1.25rem;
+          padding-top: 4rem;
         }
 
         .footer-grid {
@@ -1154,11 +1197,14 @@ export default function Landing() {
         .footer-copyright {
           color: #d1d5db;
           font-size: 0.875rem;
+          text-align: center;
         }
 
         .footer-legal {
           display: flex;
-          gap: 1.5rem;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 0.75rem 1.5rem;
           font-size: 0.875rem;
         }
 
@@ -1174,6 +1220,11 @@ export default function Landing() {
 
         .footer-decorative {
           position: absolute;
+          pointer-events: none;
+        }
+
+        .footer {
+          overflow: hidden;
         }
 
         .footer-decorative.left {

@@ -4,9 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, ReactNode } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Loader2 } from "lucide-react";
 import { AuthProvider } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { CarregandoTela } from "./shared/ui/CarregandoOrbita";
 import { DashboardLayout } from "./components/DashboardLayout";
 import type { Perfil } from "./features/auth/sessao";
 
@@ -34,14 +34,14 @@ const RhLideres = lazy(() => import("./features/rh/pages/RhLideres"));
 const PainelLider = lazy(() => import("./features/painel/pages/PainelLider"));
 const TimeLider = lazy(() => import("./features/time/pages/TimeLider"));
 const InicioLiderado = lazy(() => import("./features/painel/pages/InicioLiderado"));
+const FichaLiderado = lazy(() => import("./features/painel/pages/FichaLiderado"));
+const Autoavaliacao = lazy(() => import("./features/avaliacao/pages/Autoavaliacao"));
+const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
+const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
 const queryClient = new QueryClient();
 
-const CarregandoPagina = () => (
-  <div className="flex h-screen w-full items-center justify-center bg-background">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" strokeWidth={1.5} aria-label="Carregando" />
-  </div>
-);
+const CarregandoPagina = () => <CarregandoTela />;
 
 // Páginas do líder: login obrigatório, papel LIDER e barra lateral.
 const PaginaLider = ({ children }: { children: ReactNode }) => (
@@ -102,7 +102,11 @@ const App = () => (
               {/* Líder técnico e liderado (esquema novo) */}
               <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><PainelLider /></PaginaDoPerfil>} />
               <Route path="/lider/time" element={<PaginaDoPerfil perfil="lider"><TimeLider /></PaginaDoPerfil>} />
+              <Route path="/lider/time/:pessoaId" element={<PaginaDoPerfil perfil="lider"><FichaLiderado /></PaginaDoPerfil>} />
+              <Route path="/lider/avaliacoes/:pessoaId" element={<PaginaDoPerfil perfil="lider"><AvaliacaoComportamental /></PaginaDoPerfil>} />
               <Route path="/liderado" element={<PaginaDoPerfil perfil="liderado"><InicioLiderado /></PaginaDoPerfil>} />
+              <Route path="/liderado/autoavaliacao" element={<PaginaDoPerfil perfil="liderado"><Autoavaliacao /></PaginaDoPerfil>} />
+              <Route path="/liderado/trilha" element={<PaginaDoPerfil perfil="liderado"><MinhaTrilha /></PaginaDoPerfil>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
