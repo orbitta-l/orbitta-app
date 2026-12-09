@@ -48,7 +48,7 @@ export function JornadaRh({ passo, children }: { passo?: IdPasso; children: Reac
   return (
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
       <header className="flex items-center justify-between gap-4">
-        <PerfilEmpresa className="max-w-[min(20rem,70vw)]" />
+        <PerfilEmpresa className="min-w-0" />
         <Logo cor="azul" className="hidden h-6 w-28 sm:block" />
       </header>
 

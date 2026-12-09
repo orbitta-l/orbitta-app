@@ -2,7 +2,7 @@ import { render, screen, fireEvent, within } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 import { MemoryRouter } from "react-router-dom";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { authFalso, reiniciarAuthFalso } from "@/testes/authFalso";
+import { reiniciarAuthFalso } from "@/testes/authFalso";
 import { Sidebar } from "./Sidebar";
 
 vi.mock("@/context/AuthContext", async () => {
@@ -27,30 +27,34 @@ function renderizar(props: Parameters<typeof Sidebar>[0], rota = "/lider") {
 describe("Sidebar recolhível", () => {
   beforeEach(() => reiniciarAuthFalso());
 
-  it("expandida mostra os rótulos dos itens", () => {
+  it("expandida mostra os rótulos dos itens e não tem Sair", () => {
     renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
     expect(screen.getByText("Painel")).toBeInTheDocument();
     expect(screen.getByText("Time")).toBeInTheDocument();
-    expect(screen.getByText("Sair")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
   });
 
   it("compacta mostra só ícones, com nome acessível em cada item", () => {
     renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
     expect(screen.queryByText("Painel")).not.toBeInTheDocument();
-    expect(screen.queryByText("Time")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Painel" })).toHaveAttribute("href", "/lider");
     expect(screen.getByRole("link", { name: "Time" })).toHaveAttribute("href", "/lider/time");
-    expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
   });
 
-  it("compacta traz só os ícones das opções: sem perfil e sem logotipo", () => {
+  it("compacta traz só os ícones das opções: sem perfil, sem logotipo e sem Sair", () => {
     renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
-    expect(screen.queryByText("AL")).not.toBeInTheDocument();
-    expect(screen.queryByText("Ana Lima")).not.toBeInTheDocument();
-    expect(screen.queryByRole("img", { name: "ORBITTA" })).not.toBeInTheDocument();
-    // Opções do perfil + Sair + o botão de expandir, nada além.
-    expect(screen.getAllByRole("link")).toHaveLength(2);
-    expect(screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Expandir menu", "Sair"]);
+    const barra = screen.getByRole("complementary");
+    expect(within(barra).queryByText("AL")).not.toBeInTheDocument();
+    expect(within(barra).queryByRole("img", { name: "ORBITTA" })).not.toBeInTheDocument();
+    expect(within(barra).getAllByRole("link")).toHaveLength(2);
+    expect(within(barra).queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("o botão de expandir fica fora da pílula recolhida, logo acima dela", () => {
+    renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
+    const botao = screen.getByRole("button", { name: "Expandir menu" });
+    expect(within(screen.getByRole("complementary")).queryByRole("button", { name: "Expandir menu" })).not.toBeInTheDocument();
+    expect(botao.compareDocumentPosition(screen.getByRole("complementary")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("o botão de alternar avisa o estado e chama aoAlternar", () => {
@@ -65,15 +69,10 @@ describe("Sidebar recolhível", () => {
     expect(screen.getByRole("button", { name: "Expandir menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("Sair continua chamando logout no modo compacto", () => {
-    renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
-    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
-    expect(authFalso.logout).toHaveBeenCalledTimes(1);
-  });
-
-  it("a gaveta do celular não tem botão de alternar", () => {
+  it("a gaveta do celular não tem botão de alternar nem Sair", () => {
     renderizar({ modo: "gaveta" });
     expect(screen.queryByRole("button", { name: /menu$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
     expect(screen.getByText("Painel")).toBeInTheDocument();
   });
 });
