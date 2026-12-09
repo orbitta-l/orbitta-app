@@ -1,5 +1,5 @@
 // Passo 4 do RH (RI06): convite dos líderes técnicos. Desenho de "diretório":
-// painel escuro de convite à esquerda e as pessoas convidadas à direita.
+// formulário de convite à esquerda e as pessoas convidadas à direita.
 
 import { useState, type FormEvent } from "react";
 import { UserPlus, Users } from "lucide-react";
@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Consulta } from "@/shared/ui/Pagina";
 import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { SenhaTemporariaDialog, type ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
-import { JornadaRh } from "../components/JornadaRh";
+import { JornadaRh, TituloPasso } from "../components/JornadaRh";
 import { useConvidarLider, useLideres } from "../hooks";
 
 const iniciais = (nome: string) =>
@@ -43,30 +43,29 @@ export default function RhLideres() {
 
   return (
     <JornadaRh passo="lideres">
-      <div className="grid gap-10 lg:grid-cols-[24rem_1fr]">
-        <aside className="h-fit rounded-3xl bg-marca-noite p-6 text-white sm:p-8 lg:sticky lg:top-6">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-marca-cobre">
-            <UserPlus className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          <h1 className="mt-5 font-titulo text-2xl">Líderes técnicos</h1>
-          <p className="mt-3 text-sm leading-relaxed text-marca-nevoa">
-            Cada líder recebe uma senha temporária, troca no primeiro acesso, cria o próprio time e cadastra os liderados.
-          </p>
+      <TituloPasso
+        icone={UserPlus}
+        titulo="Líderes técnicos"
+        descricao="Cada líder recebe uma senha temporária, troca no primeiro acesso, cria o próprio time e cadastra os liderados."
+        className="mb-8"
+      />
+      <div className="grid gap-10 lg:grid-cols-[22rem_1fr]">
+        <aside aria-labelledby="titulo-convite" className="h-fit rounded-2xl border bg-card p-6 lg:sticky lg:top-6">
+          <h2 id="titulo-convite" className="font-subtitulo text-lg">Convidar líder</h2>
 
-          <form onSubmit={enviar} className="mt-8 space-y-4">
+          <form onSubmit={enviar} className="mt-5 space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="lider-nome" className="text-white">Nome</Label>
+              <Label htmlFor="lider-nome">Nome</Label>
               <Input
                 id="lider-nome"
                 required
                 autoComplete="name"
                 value={nome}
                 onChange={(e) => setNome(e.target.value)}
-                className="border-white/20 bg-white text-marca-preto"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="lider-email" className="text-white">E-mail de trabalho</Label>
+              <Label htmlFor="lider-email">E-mail de trabalho</Label>
               <Input
                 id="lider-email"
                 type="email"
@@ -74,16 +73,14 @@ export default function RhLideres() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="border-white/20 bg-white text-marca-preto"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="lider-jira" className="text-white">Usuário no Jira <span className="font-normal text-marca-nevoa">(opcional)</span></Label>
+              <Label htmlFor="lider-jira">Usuário no Jira <span className="font-normal text-muted-foreground">(opcional)</span></Label>
               <Input
                 id="lider-jira"
                 value={usuarioJira}
                 onChange={(e) => setUsuarioJira(e.target.value)}
-                className="border-white/20 bg-white text-marca-preto"
               />
             </div>
             <Button

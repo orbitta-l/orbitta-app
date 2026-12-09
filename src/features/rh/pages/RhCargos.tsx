@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
 import { EscadaDeCarreira } from "../components/EscadaDeCarreira";
-import { JornadaRh } from "../components/JornadaRh";
+import { JornadaRh, TituloPasso } from "../components/JornadaRh";
 import { PerfisTecnicos } from "../components/PerfisTecnicos";
 import { SeloDoModelo } from "../components/FluxoDeFontes";
 import { useEscadas, useModelosCompostos, usePerfis } from "../hooks";
@@ -145,27 +145,18 @@ export default function RhCargos() {
   return (
     <JornadaRh passo="modelos">
       <header className="mb-8 space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-marca-noite text-marca-cobre">
-              <Layers className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
-            </span>
-            <div>
-              <h1 className="font-titulo text-2xl text-marca-azul">Modelos de cargo</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                O modelo de cada cargo é a soma de duas camadas: o degrau da escada de carreira, com o peso de cada
-                comportamento, e o perfil técnico da categoria. A IA gera as duas com fontes; os cargos que você já
-                cadastrou têm prioridade.
-              </p>
-            </div>
-          </div>
+        <TituloPasso
+          icone={Layers}
+          titulo="Modelos de cargo"
+          descricao="O modelo de cada cargo é a soma de duas camadas: o degrau da escada de carreira, com o peso de cada comportamento, e o perfil técnico da categoria. A IA gera as duas com fontes; os cargos que você já cadastrou têm prioridade."
+        >
           <Button asChild variant="outline" size="sm" className="gap-2">
             <Link to="/rh/conferencia">
               <Plus className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
               Cadastrar cargos da empresa
             </Link>
           </Button>
-        </div>
+        </TituloPasso>
         <Composicao />
       </header>
 

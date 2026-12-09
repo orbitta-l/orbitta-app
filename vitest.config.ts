@@ -12,8 +12,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    // O pool padrão (forks) não inicia neste Windows: "Timeout starting forks runner".
-    pool: "threads",
+    // Neste Windows, forks e threads não iniciam ("Timeout starting ... runner");
+    // vmThreads inicia.
+    pool: "vmThreads",
     setupFiles: "./vitest.setup.ts",
   },
 });
