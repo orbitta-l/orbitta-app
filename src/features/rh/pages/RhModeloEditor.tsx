@@ -167,7 +167,7 @@ function Editor({ modelo }: { modelo: ModeloDetalhado }) {
                       <h3
                         className={cn(
                           "mb-3 flex items-center gap-2 px-1 font-subtitulo text-base",
-                          !grupo.categoria && "text-[#B54708]",
+                          !grupo.categoria && "text-[#B54708] dark:text-[#FDB022]",
                         )}
                       >
                         <FolderTree className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
@@ -228,9 +228,9 @@ function Editor({ modelo }: { modelo: ModeloDetalhado }) {
             cards.length === 0
               ? "Adicione ao menos uma competência para aprovar."
               : incompletas > 0
-                ? <span className="text-[#B54708]">Falta completar a rubrica de {incompletas} competência(s).</span>
+                ? <span className="text-[#B54708] dark:text-[#FDB022]">Falta completar a rubrica de {incompletas} competência(s).</span>
                 : semClassificacao > 0
-                  ? <span className="text-[#B54708]">Rubricas completas. {semClassificacao} competência(s) ainda sem categoria; classifique para organizar o modelo.</span>
+                  ? <span className="text-[#B54708] dark:text-[#FDB022]">Rubricas completas. {semClassificacao} competência(s) ainda sem categoria; classifique para organizar o modelo.</span>
                   : "Tudo preenchido. Revise os pesos e aprove."
           }
         >

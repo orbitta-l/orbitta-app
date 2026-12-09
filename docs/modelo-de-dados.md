@@ -54,7 +54,7 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 | `empresas` | nome | |
 | `areas` | nome | Soma de times pequenos no resumo executivo |
 | `times` | area_id, nome, ferramenta (`jira`), projeto_externo | Um quadro por time |
-| `pessoas` | auth_user_id, nome, email, foto_url, vinculo (`estagiario`, `efetivo`), cargo_id, entrou_em, saiu_em, visivel_na_busca (bool) | `saiu_em` dispara RF31 |
+| `pessoas` | auth_user_id, nome, email, foto_path (caminho `{empresa}/{pessoa}.webp` no bucket privado `fotos-perfil`: toda a empresa lê, só a própria pessoa grava; migração `20261210000000`), vinculo (`estagiario`, `efetivo`), cargo_id, entrou_em, saiu_em, visivel_na_busca (bool) | `saiu_em` dispara RF31 |
 | `perfis` | pessoa_id, perfil (`liderado`, `lider`, `rh`, `diretoria`) | Uma pessoa pode ter vários |
 | `membros_time` | time_id, pessoa_id, papel (`liderado`, `lider`) | Base da visibilidade "time" |
 
@@ -101,12 +101,13 @@ Toda tabela tem `id uuid` (chave), `empresa_id uuid` (exceto `empresas` e `tecno
 | `necessidades` | competencia_id, fonte (`quadros`, `rh`), peso | RF16 |
 | `alertas` | pessoa_id, time_id, tipo, motivo, resolvido_em | RF17 |
 | `fornecedores` | nome, url_base, preferido | RF26 (ainda não criada: o fornecedor preferido é a coluna `preferido` de `conteudos`) |
-| `conteudos` | empresa_id (nulo = catálogo base), tecnologia, titulo, fornecedor, url, tipo (`documentacao`, `curso`, `video`, `artigo`, `certificacao`), trecho, duracao_min, preferido | Catálogo base com documentação oficial; o RH acrescenta os da empresa. Leitura: catálogo base e a própria empresa; escrita: RH |
+| `conteudos` | empresa_id (nulo = catálogo base), tecnologia, titulo, fornecedor, url, tipo (`documentacao`, `curso`, `video`, `artigo`, `certificacao`, `exercicio`), trecho, duracao_min, preferido | Catálogo base com documentação oficial; o RH acrescenta os da empresa. Leitura: catálogo base e a própria empresa; escrita: RH |
 | `trilhas` | pessoa_id (único), atualizada_em | RF18. `compartilhada_barreira_id` (RF21) fica para depois |
-| `etapas` | trilha_id, pessoa_id, tecnologia, objetivo, competencia_id, barreira_id, origem (`barreira`, `necessidade`, `interesse`), prioridade, status (`ativa`, `comprovada`, `pausada`, `ajuste_pedido`), passo (`entender`, `praticar`, `aplicar`, `comprovar`), passos (texto de cada passo), conteudo_id, ajuste_motivo, ultimo_avanco_em, comprovada_em | No máximo 3 entre `ativa` e `ajuste_pedido` por pessoa (gatilho `limitar_etapas_ativas`) |
+| `etapas` | trilha_id, pessoa_id, tecnologia, objetivo, competencia_id, barreira_id, origem (`barreira`, `necessidade`, `interesse`), prioridade, status (`ativa`, `comprovada`, `pausada`, `ajuste_pedido`), passo (`entender`, `praticar`, `aplicar`, `comprovar`), passos (texto de cada passo), motivo (por que esta etapa, ligado aos dados da pessoa), conteudo_id, ajuste_motivo, ultimo_avanco_em, comprovada_em | No máximo 3 entre `ativa` e `ajuste_pedido` por pessoa (gatilho `limitar_etapas_ativas`) |
+| `etapa_conteudos` | etapa_id, pessoa_id, conteudo_id, passo (`entender`, `praticar`, `aplicar`), ordem, foco, inicio_seg | Materiais de cada passo (vídeo, documentação, artigo, exercício), com o trecho certo para a pessoa e o segundo em que o vídeo começa. Etapa sem materiais mostra só `conteudo_id` |
 | `comprovacoes` | etapa_id, pessoa_id, tipo (`card`, `mini_projeto`, `certificacao`), card_id, url_prova, parecer_ia, status | RF20. Hoje só `card`, gravada na sincronização |
 
-Trilha, etapas e comprovações são lidas por `pode_ver(pessoa, 'trilha')` (a própria pessoa e o líder do time) e escritas só pelas Edge Functions `trilha` e `sincronizar-jira`. Migração: `20261209120000_trilha_e_comprovacao.sql`.
+Trilha, etapas, materiais e comprovações são lidos por `pode_ver(pessoa, 'trilha')` (a própria pessoa e o líder do time) e escritos só pelo papel de serviço (Edge Functions `trilha`, `registrar-card` e `sincronizar-jira`, e o seed da demonstração). Migrações: `20261209120000_trilha_e_comprovacao.sql` e `20261209230000_materiais_da_etapa.sql`.
 
 ### Relatórios, talentos e operação
 

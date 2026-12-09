@@ -1,17 +1,15 @@
-// Moldura comum da área do RH, que não tem barra lateral: no topo, o perfil da
-// empresa (conta e saída). Nas telas de cada passo, uma faixa fina com a volta
-// à configuração e os quatro passos em pílulas. Cada página monta o próprio
-// conteúdo abaixo dela.
+// Moldura comum das telas do RH, dentro do layout com barra lateral (a conta,
+// a empresa e o Sair ficam na barra). Nas telas de cada passo, uma faixa fina
+// com a volta à configuração e os quatro passos em pílulas. Cada página monta o
+// próprio conteúdo abaixo dela.
 
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Logo } from "@/shared/ui/Logo";
 import { useProgressoRh } from "../hooks";
 import type { IdPasso, Passo } from "../progresso";
-import { PerfilEmpresa } from "./PerfilEmpresa";
 
 function PilulaPasso({ passo, nesteTela }: { passo: Passo; nesteTela: boolean }) {
   const concluido = passo.situacao === "concluido";
@@ -46,16 +44,11 @@ export function JornadaRh({ passo, children }: { passo?: IdPasso; children: Reac
   const mostrarProximo = passoDaTela?.situacao === "concluido" && proximo && proximo.id !== passo;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
-      <header className="flex items-center justify-between gap-4">
-        <PerfilEmpresa className="min-w-0" />
-        <Logo cor="azul" className="hidden h-6 w-28 sm:block" />
-      </header>
-
+    <div className="mx-auto max-w-6xl px-4 pb-16 pt-2 sm:px-6">
       {passo && (
         <nav
           aria-label="Passos da configuração"
-          className="mt-4 flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between"
         >
           <Link
             to="/rh"
@@ -75,7 +68,7 @@ export function JornadaRh({ passo, children }: { passo?: IdPasso; children: Reac
         </nav>
       )}
 
-      <div className={passo ? "mt-8" : "mt-6"}>{children}</div>
+      <div className={passo ? "mt-8" : undefined}>{children}</div>
 
       {mostrarProximo && (
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed p-6">

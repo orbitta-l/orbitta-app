@@ -2,6 +2,7 @@ import {
   Home,
   Users,
   ClipboardCheck,
+  LogOut,
   Settings,
   Mail,
   FileText,
@@ -13,6 +14,7 @@ import {
   House,
   ChartColumn,
   BookUser,
+  Building2,
   PanelLeftClose,
   PanelLeftOpen,
   type LucideIcon,
@@ -22,13 +24,14 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/shared/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
-import { Avatar, AvatarFallback } from "./ui/avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getCargoNameById } from "@/utils/cargoUtils";
 import type { Perfil } from "@/features/auth/sessao";
-import { NOME_DO_PERFIL, iniciais } from "@/features/auth/useSair";
+import { NOME_DO_PERFIL, useSair } from "@/features/auth/useSair";
 import { useTemaDoPerfil } from "@/shared/ui/tema";
 import { CartaoLiderado } from "./CartaoLiderado";
+import { FotoDaConta } from "@/features/perfil/components/FotoDaConta";
+import { AlternarTema } from "@/shared/ui/AlternarTema";
 
 interface ItemMenu {
   to: string;
@@ -42,6 +45,9 @@ const navItems: ItemMenu[] = [
   { to: "/team", icon: Users, label: "Time" },
   { to: "/evaluation", icon: ClipboardCheck, label: "Avaliação" },
 ];
+
+// Liderado que só existe no esquema antigo: a página antiga dele.
+const menuAntigoLiderado: ItemMenu[] = [{ to: "/dashboard-liderado", icon: Home, label: "Meu desenvolvimento" }];
 
 // Menu do esquema novo, montado pelos perfis da pessoa (RF01).
 const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
@@ -158,7 +164,8 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar, contadores = {} }: SidebarProps) => {
-  const { profile, pessoa, perfis } = useAuth();
+  const { profile, pessoa, perfis, empresa } = useAuth();
+  const sair = useSair(aoNavegar);
   const compacta = modo === "fixa" && recolhida;
   const tema = useTemaDoPerfil();
 
@@ -167,9 +174,10 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
   const userCargo = pessoa
     ? perfis.map((p) => NOME_DO_PERFIL[p]).join(" · ")
     : profile?.id_cargo ? getCargoNameById(profile.id_cargo) : "N/A";
-  const itensMenu = pessoa ? perfis.flatMap((p) => MENU_POR_PERFIL[p]) : navItems;
-  // Configurações só existe nas telas antigas por enquanto.
-  const mostrarConfiguracoes = !pessoa;
+  const liderAntigo = !pessoa && profile?.role !== "LIDERADO";
+  const itensMenu = pessoa ? perfis.flatMap((p) => MENU_POR_PERFIL[p]) : liderAntigo ? navItems : menuAntigoLiderado;
+  // Configurações só existe nas telas antigas do líder por enquanto.
+  const mostrarConfiguracoes = liderAntigo;
 
   // Botão de recolher no canto superior da própria barra, discreto até receber
   // o ponteiro ou o foco. A gaveta do celular não tem.
@@ -218,18 +226,26 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
 
           {/* Área do liderado: cartão próprio. Líder (e telas antigas) seguem com o cartão de antes. */}
           {tema === "liderado" ? (
-            <CartaoLiderado nome={userName} email={userEmail} foto={profile?.avatar_url} />
+            <CartaoLiderado nome={userName} email={userEmail} />
           ) : (
             <div className="relative mx-3 mb-2 flex flex-col items-center rounded-2xl bg-tema-texto/10 p-4 text-center">
-              <Avatar className="mb-2 h-12 w-12 ring-2 ring-tema-brilho ring-offset-2 ring-offset-tema">
-                <AvatarFallback className="bg-tema-ativo text-lg font-semibold text-tema-ativo-texto">{iniciais(userName)}</AvatarFallback>
-              </Avatar>
+              <FotoDaConta
+                nome={userName}
+                className="mb-2 h-12 w-12 rounded-full bg-tema-ativo ring-2 ring-tema-brilho ring-offset-2 ring-offset-tema"
+                classeDasIniciais="text-lg text-tema-ativo-texto"
+              />
               <p className="mb-0.5 max-w-full truncate text-base font-semibold">{userName}</p>
               <div className="mb-2 flex max-w-full items-center gap-1 text-xs text-tema-suave">
                 <Mail className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                 <span className="truncate">{userEmail}</span>
               </div>
               <span className="rounded-full border border-tema-texto/25 px-2.5 py-0.5 text-xs font-medium">{userCargo}</span>
+              {perfis.includes("rh") && empresa?.nome && (
+                <span className="mt-2 flex max-w-full items-center gap-1 text-xs text-tema-suave">
+                  <Building2 className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                  <span className="truncate">{empresa.nome}</span>
+                </span>
+              )}
             </div>
           )}
         </>
@@ -245,12 +261,19 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         ))}
       </nav>
 
-      {/* Configurações só existe nas telas antigas. "Sair" fica no topo da página (ContaNoTopo). */}
-      {mostrarConfiguracoes && (
-        <div className={cn("relative flex flex-col", compacta ? "mt-3 items-center px-2.5" : "border-t border-tema-texto/15 p-3")}>
+      {/* Rodapé: Configurações (só nas telas antigas), tema escuro e Sair, a única saída da conta em todas as áreas. */}
+      <div className={cn("relative flex flex-col gap-1", compacta ? "mt-3 items-center gap-3 px-2.5" : "border-t border-tema-texto/15 p-3")}>
+        {mostrarConfiguracoes && (
           <ItemDaBarra item={{ to: "/settings", icon: Settings, label: "Configurações" }} compacta={compacta} aoNavegar={aoNavegar} />
-        </div>
-      )}
+        )}
+        <AlternarTema compacta={compacta} className={classesDoItem(compacta)} />
+        <ComDica compacta={compacta} rotulo="Sair">
+          <button type="button" onClick={sair} aria-label="Sair" className={classesDoItem(compacta)}>
+            <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            {!compacta && <span>Sair</span>}
+          </button>
+        </ComDica>
+      </div>
     </aside>
   );
 

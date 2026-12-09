@@ -81,7 +81,7 @@ export function SeletorDeNivel({
           onClick={() => aoMudar(n)}
           className={cn(
             "h-7 w-9 rounded-md text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-cobre",
-            valor === n ? "bg-marca-azul text-white" : "text-muted-foreground hover:bg-muted",
+            valor === n ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
           )}
         >
           {n}

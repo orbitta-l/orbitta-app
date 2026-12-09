@@ -26,7 +26,7 @@ const ORIGEM: Record<string, { rotulo: string; icone: typeof FileText }> = {
 type Origem = "todas" | "cargo" | "fora";
 type Tipo = "tecnica" | "comportamental";
 
-function LinhaEvidencia({ e }: { e: Evidencia }) {
+export function LinhaEvidencia({ e }: { e: Evidencia }) {
   const origem = ORIGEM[e.tipo] ?? { rotulo: e.tipo, icone: FileText };
   const Icone = origem.icone;
   return (

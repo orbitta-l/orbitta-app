@@ -1,8 +1,9 @@
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { vi, describe, it, expect, beforeEach } from "vitest";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { reiniciarAuthFalso } from "@/testes/authFalso";
+import { authFalso, reiniciarAuthFalso } from "@/testes/authFalso";
 import { Sidebar } from "./Sidebar";
 
 vi.mock("@/context/AuthContext", async () => {
@@ -12,13 +13,29 @@ vi.mock("@/context/AuthContext", async () => {
 
 vi.mock("@/hooks/use-toast", () => ({ toast: vi.fn() }));
 
+const fotoFalsa = { caminho: null as string | null };
+vi.mock("@/features/perfil/api", () => ({
+  caminhoDaMinhaFoto: vi.fn(async () => fotoFalsa.caminho),
+  urlsDasFotos: vi.fn(async (caminhos: string[]) => Object.fromEntries(caminhos.map((c) => [c, `https://exemplo.invalid/${c}`]))),
+  enviarFoto: vi.fn(),
+  removerFoto: vi.fn(),
+}));
+
+let clienteDeConsulta = new QueryClient();
+
 function renderizar(props: Parameters<typeof Sidebar>[0], rota = "/lider") {
+  clienteDeConsulta = new QueryClient();
   const arvore = (p: Parameters<typeof Sidebar>[0]) => (
+    <QueryClientProvider client={clienteDeConsulta}>
     <MemoryRouter initialEntries={[rota]}>
       <TooltipProvider>
-        <Sidebar {...p} />
+        <Routes>
+          <Route path="/" element={<p>Página inicial</p>} />
+          <Route path="*" element={<Sidebar {...p} />} />
+        </Routes>
       </TooltipProvider>
     </MemoryRouter>
+    </QueryClientProvider>
   );
   const r = render(arvore(props));
   return { ...r, rerenderizar: (p: Parameters<typeof Sidebar>[0]) => r.rerender(arvore(p)) };
@@ -27,11 +44,26 @@ function renderizar(props: Parameters<typeof Sidebar>[0], rota = "/lider") {
 describe("Sidebar recolhível", () => {
   beforeEach(() => reiniciarAuthFalso());
 
-  it("expandida mostra os rótulos dos itens e não tem Sair", () => {
+  it("expandida mostra os rótulos dos itens e o Sair no rodapé", () => {
     renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
     expect(screen.getByText("Início")).toBeInTheDocument();
     expect(screen.getByText("Time")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sair" })).toHaveTextContent("Sair");
+    expect(screen.getByRole("button", { name: "Tema escuro" })).toHaveTextContent("Tema escuro");
+  });
+
+  it("Sair encerra a sessão e volta para a página inicial", async () => {
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    expect(authFalso.logout).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
+  });
+
+  it("mesmo se a saída falhar no servidor, volta para a página inicial", async () => {
+    authFalso.logout.mockRejectedValueOnce(new Error("rede fora"));
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
   });
 
   it("compacta mostra só ícones, com nome acessível em cada item", () => {
@@ -41,13 +73,13 @@ describe("Sidebar recolhível", () => {
     expect(screen.getByRole("link", { name: "Time" })).toHaveAttribute("href", "/lider/time");
   });
 
-  it("compacta traz só os ícones das opções: sem perfil, sem logotipo e sem Sair", () => {
+  it("compacta traz só os ícones das opções, o tema e o Sair: sem perfil e sem logotipo", () => {
     renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
     const barra = screen.getByRole("complementary");
     expect(within(barra).queryByText("AL")).not.toBeInTheDocument();
     expect(within(barra).queryByRole("img", { name: "ORBITTA" })).not.toBeInTheDocument();
     expect(within(barra).getAllByRole("link")).toHaveLength(6);
-    expect(within(barra).queryAllByRole("button")).toHaveLength(0);
+    expect(within(barra).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Tema escuro", "Sair"]);
   });
 
   it("menu do líder na ordem: Início, Time, Avaliações, Desempenho, Álbum de talentos, Configurações", () => {
@@ -89,11 +121,36 @@ describe("Sidebar recolhível", () => {
     expect(screen.getByRole("button", { name: "Expandir menu" })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("a gaveta do celular não tem botão de alternar nem Sair", () => {
-    renderizar({ modo: "gaveta" });
+  it("a gaveta do celular não tem botão de alternar, mas tem Sair, que fecha a gaveta", async () => {
+    const aoNavegar = vi.fn();
+    renderizar({ modo: "gaveta", aoNavegar });
     expect(screen.queryByRole("button", { name: /menu$/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
     expect(screen.getByText("Início")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    expect(aoNavegar).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
+  });
+});
+
+describe("Barra do RH", () => {
+  beforeEach(() => reiniciarAuthFalso({ pessoa: { id: "p3", nome: "Rita Alves", email: "rita@nebula.example" }, perfis: ["rh"] }));
+
+  it("mostra o menu do RH, nesta ordem", () => {
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() }, "/rh");
+    const menu = screen.getByRole("navigation", { name: "Menu principal" });
+    expect(within(menu).getAllByRole("link").map((l) => [l.textContent?.trim(), l.getAttribute("href")])).toEqual([
+      ["Visão geral", "/rh"],
+      ["Documentos", "/rh/documentos"],
+      ["Conferência", "/rh/conferencia"],
+      ["Cargos e modelos", "/rh/cargos"],
+      ["Líderes", "/rh/lideres"],
+    ]);
+  });
+
+  it("o cartão da conta mostra o nome da empresa", () => {
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() }, "/rh");
+    expect(within(screen.getByRole("complementary")).getByText("Nebula Tech")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
   });
 });
 
@@ -119,16 +176,13 @@ describe("Cartão do liderado", () => {
     expect(within(c).getByText("joana.souza@nebula.example")).toBeInTheDocument();
   });
 
-  it("usa a foto quando existe, sem as iniciais", () => {
-    reiniciarAuthFalso({
-      pessoa: { id: "p2", nome: "Joana Souza", email: "joana.souza@nebula.example" },
-      perfis: ["liderado"],
-      profile: { avatar_url: "https://exemplo.invalid/joana.png" },
-    });
+  it("usa a foto salva quando existe, sem as iniciais", async () => {
+    fotoFalsa.caminho = "e1/p2.webp";
     renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() }, "/liderado");
-    const foto = within(cartao()).getByRole("img", { name: "Joana Souza" });
-    expect(foto).toHaveAttribute("src", "https://exemplo.invalid/joana.png");
+    const foto = await within(cartao()).findByRole("img", { name: "Joana Souza" });
+    expect(foto).toHaveAttribute("src", "https://exemplo.invalid/e1/p2.webp");
     expect(within(cartao()).queryByText("JS")).not.toBeInTheDocument();
+    fotoFalsa.caminho = null;
   });
 
   it("não aparece na barra recolhida", () => {
@@ -142,5 +196,32 @@ describe("Cartão do liderado", () => {
     renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() }, "/lider");
     expect(screen.queryByRole("region", { name: "Ana Lima" })).not.toBeInTheDocument();
     expect(screen.getByText("Ana Lima")).toBeInTheDocument();
+  });
+});
+
+describe("Foto de perfil na barra", () => {
+  beforeEach(() => {
+    reiniciarAuthFalso();
+    fotoFalsa.caminho = null;
+  });
+
+  it("o cartão do líder abre a troca de foto", async () => {
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
+    fireEvent.click(screen.getByRole("button", { name: "Trocar foto de perfil" }));
+    expect(await screen.findByRole("dialog", { name: "Foto de perfil" })).toBeInTheDocument();
+  });
+
+  it("mostra a foto salva no cartão do liderado", async () => {
+    fotoFalsa.caminho = "e1/p2.webp";
+    reiniciarAuthFalso({ pessoa: { id: "p2", nome: "Joana Souza", email: "joana.souza@nebula.example" }, perfis: ["liderado"] });
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() }, "/liderado");
+    const foto = await screen.findByRole("img", { name: "Joana Souza" });
+    expect(foto).toHaveAttribute("src", "https://exemplo.invalid/e1/p2.webp");
+    expect(screen.getByRole("button", { name: "Trocar foto de perfil" })).toBeInTheDocument();
+  });
+
+  it("a barra recolhida não tem o botão de foto", () => {
+    renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
+    expect(screen.queryByRole("button", { name: "Trocar foto de perfil" })).not.toBeInTheDocument();
   });
 });

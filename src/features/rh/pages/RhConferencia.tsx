@@ -243,7 +243,7 @@ export default function RhConferencia() {
               />
 
               {problemas.length > 0 && (
-                <div role="status" className="flex gap-3 rounded-2xl border border-[#B54708]/30 bg-[#FFFAEB] p-4 text-sm text-[#7A2E0E]">
+                <div role="status" className="flex gap-3 rounded-2xl border border-[#B54708]/30 bg-[#FFFAEB] p-4 text-sm text-[#7A2E0E] dark:border-[#FDB022]/30 dark:bg-[#FDB022]/10 dark:text-[#FEDF89]">
                   <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
                   <div>
                     <p className="font-medium">Pontos para revisar</p>

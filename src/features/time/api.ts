@@ -35,13 +35,15 @@ export interface Liderado {
   usuario_jira: string | null;
   primeiro_acesso: boolean;
   cargo: string | null;
+  /** Caminho da foto de perfil no bucket fotos-perfil, ou null. */
+  foto_path: string | null;
 }
 
 export async function listarLiderados(timeId: string): Promise<Liderado[]> {
   const linhas = garantir(
     await db
       .from("membros_time")
-      .select("pessoas(id, nome, email, vinculo, usuario_jira, primeiro_acesso, cargos(nome))")
+      .select("pessoas(id, nome, email, vinculo, usuario_jira, primeiro_acesso, foto_path, cargos(nome))")
       .eq("time_id", timeId)
       .eq("papel", "liderado"),
     "Não foi possível listar os liderados",
@@ -57,6 +59,7 @@ export async function listarLiderados(timeId: string): Promise<Liderado[]> {
       usuario_jira: p.usuario_jira,
       primeiro_acesso: p.primeiro_acesso,
       cargo: (p.cargos as { nome: string } | null)?.nome ?? null,
+      foto_path: p.foto_path ?? null,
     }))
     // Pessoas sempre em ordem alfabética, nunca do melhor para o pior (regra 24).
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));

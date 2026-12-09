@@ -164,13 +164,13 @@ export default function MaturityQuadrantChart({ teamMembers, empty = false, rota
   );
 
   return (
-    <Card className="p-6 mb-8">
+    <Card className="mb-8 p-4 sm:p-6">
       <div className="grid grid-cols-1 md:grid-cols-10 gap-6">
         <div className="md:col-span-7" ref={chartContainerRef}> {/* Adicionado ref aqui */}
           <h3 className="text-lg font-semibold text-foreground">Matriz de Competências</h3>
           <p className="text-sm text-muted-foreground mb-8">Posicionamento do time com base na média de desempenho técnico vs. comportamental.</p>
           
-          <div className="relative w-full h-[480px]">
+          <div className="relative h-[300px] w-full sm:h-[400px] md:h-[480px]">
             {/* Renderiza o popover APENAS se houver um ponto selecionado (cx, cy) */}
             {selectedMemberData && selectedPointPosition && (
               <MemberPopover
@@ -194,7 +194,7 @@ export default function MaturityQuadrantChart({ teamMembers, empty = false, rota
                       <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="white" floodOpacity="1" />
                     </filter>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis type="number" dataKey={(m: MemberData) => m.posicao_x ?? m.eixo_y_comportamental} name="Comportamental" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Soft Skills", position: 'bottom', offset: 30, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
                   <YAxis type="number" dataKey={(m: MemberData) => m.posicao_y ?? m.eixo_x_tecnico_geral} name="Técnico" domain={[1, 4]} ticks={[1, 2, CENTER_POINT, 3, 4]} label={{ value: "Hard Skills", angle: -90, position: 'left', offset: -10, style: labelStyle }} stroke="hsl(var(--foreground))" tick={tickStyle} />
                   <ReferenceLine x={CENTER_POINT} stroke="hsl(var(--foreground))" strokeDasharray="4 4" strokeWidth={3} opacity={0.8} />
@@ -225,20 +225,20 @@ export default function MaturityQuadrantChart({ teamMembers, empty = false, rota
             {/* Rótulos dos Quadrantes - Corrigindo a posição dos rótulos M3 e M4 */}
             
             {/* M4: Expect (Superior Direito) */}
-            <div className="absolute top-0 right-0 translate-x-2 -translate-y-6 text-center">{renderQuadrantBadge('M4')}</div>
+            <div className="absolute top-0 right-0 -translate-y-6 text-center sm:translate-x-2">{renderQuadrantBadge('M4')}</div>
             
             {/* M3: Avançado (Superior Esquerdo) */}
-            <div className="absolute top-0 left-0 -translate-x-2 -translate-y-6 text-center">{renderQuadrantBadge('M3')}</div>
+            <div className="absolute top-0 left-0 -translate-y-6 text-center sm:-translate-x-2">{renderQuadrantBadge('M3')}</div>
             
             {/* M1: Básico (Inferior Esquerdo) */}
-            <div className="absolute bottom-0 left-0 -translate-x-2 translate-y-2 text-center">{renderQuadrantBadge('M1')}</div>
+            <div className="absolute bottom-0 left-0 translate-y-2 text-center sm:-translate-x-2">{renderQuadrantBadge('M1')}</div>
             
             {/* M2: Intermediário (Inferior Direito) */}
-            <div className="absolute bottom-0 right-0 translate-x-2 translate-y-2 text-center">{renderQuadrantBadge('M2')}</div>
+            <div className="absolute bottom-0 right-0 translate-y-2 text-center sm:translate-x-2">{renderQuadrantBadge('M2')}</div>
           </div>
         </div>
         
-        <div className="md:col-span-3 space-y-4 flex flex-col h-[400px]" ref={listContainerRef}> {/* Adicionado ref aqui */}
+        <div className="md:col-span-3 space-y-4 flex flex-col max-h-[400px] md:h-[400px]" ref={listContainerRef}> {/* Adicionado ref aqui */}
           <div className="flex flex-col flex-1 min-h-0">
             <div className="relative mb-2">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

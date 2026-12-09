@@ -7,20 +7,20 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { BarChart3, Compass, Construction, ExternalLink, Gauge, Mountain, Route, Sparkles, Target } from "lucide-react";
 import MaturityQuadrantChart from "@/charts/MaturityQuadrantChart";
 import { CabecalhoPagina, Carregando, ErroCarregamento } from "@/shared/ui/Pagina";
 import { useMovimentoReduzido } from "@/shared/ui/useMovimentoReduzido";
+import { useTemaEscuro } from "@/shared/ui/useTemaEscuro";
+import { paletaGrafico } from "@/features/painel/estado";
 import { CriarTimeCard } from "@/features/time/components/CriarTimeCard";
 import { useMeuTime } from "@/features/time/hooks";
 import { useComparacao } from "@/features/time/hooks";
-import { usePainelDoTime } from "@/features/painel/hooks";
 import { pontosDaMatriz } from "@/features/painel/painel";
 import { CompetenciasDoTime, ImpedimentosDoTime, NiveisDoTime } from "@/features/painel/components/SecoesDoPainel";
 import { FiltroSegmentado, FiltroSelecao, LinhaDeFiltros, RadarDeNiveis } from "@/features/painel/components/GraficosFiltraveis";
-import { carregarDesempenho } from "../api";
+import { useDesempenhoDoTime } from "../hooks";
 import { BarrasHorizontais, CartaoDoGrafico, COR_SERIE } from "../components/CartaoDoGrafico";
 import { barreirasAbertas, destaquesDoTime, etapasPorMes, gapsDoTime, prontidaoPorLiderado } from "../desempenho";
 
@@ -62,20 +62,15 @@ function RadarDoLiderado({ pessoa }: { pessoa: { id: string; nome: string } }) {
 }
 
 function Conteudo({ time }: { time: { id: string; nome: string } }) {
-  const p = usePainelDoTime(time.id);
+  const { painel: p, liderados, extra } = useDesempenhoDoTime(time.id);
   const [periodo, setPeriodo] = useState("6");
   const [tipo, setTipo] = useState<Tipo>("todas");
   const [pessoaId, setPessoaId] = useState("");
   const [comparar, setComparar] = useState(false);
   const [gapAberto, setGapAberto] = useState<string | null>(null);
   const reduzido = useMovimentoReduzido();
+  const cores = paletaGrafico("ativo", useTemaEscuro());
 
-  const liderados = useMemo(() => [...p.liderados].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")), [p.liderados]);
-  const extra = useQuery({
-    queryKey: ["painel", "desempenho", time.id, liderados.map((l) => l.id)],
-    queryFn: () => carregarDesempenho(liderados.map((l) => ({ id: l.id, nome: l.nome })), time.id),
-    enabled: liderados.length > 0,
-  });
 
   if (p.carregando) return <Carregando texto="Montando o desempenho do time..." />;
   if (p.erro || !p.dados) return <ErroCarregamento erro={p.erro} tentarDeNovo={p.tentarDeNovo} />;
@@ -109,7 +104,7 @@ function Conteudo({ time }: { time: { id: string; nome: string } }) {
 
   return (
     <>
-      <div className="sticky top-0 z-10 -mx-4 mb-6 border-b bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky top-14 z-10 -mx-4 mb-6 border-b bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:top-0">
         <LinhaDeFiltros aoLimpar={tipo !== "todas" || pessoaId || comparar || periodo !== "6" ? () => (setTipo("todas"), setPessoaId(""), setComparar(false), setPeriodo("6")) : undefined}>
           <FiltroSelecao rotulo="Período" valor={periodo} opcoes={PERIODOS} aoMudar={setPeriodo} todas={null} />
           <FiltroSegmentado
@@ -120,7 +115,7 @@ function Conteudo({ time }: { time: { id: string; nome: string } }) {
           />
           <FiltroSelecao rotulo="Liderado" valor={pessoaId} opcoes={liderados.map((l) => ({ valor: l.id, rotulo: l.nome }))} aoMudar={setPessoaId} todas="Todo o time" />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={comparar} onChange={(e) => setComparar(e.target.checked)} className="h-4 w-4 accent-[#1B59CD]" />
+            <input type="checkbox" checked={comparar} onChange={(e) => setComparar(e.target.checked)} className="h-4 w-4 accent-primary" />
             Comparar com o período anterior
           </label>
         </LinhaDeFiltros>
@@ -178,10 +173,10 @@ function Conteudo({ time }: { time: { id: string; nome: string } }) {
           <div style={{ height: 240 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={etapas} margin={{ top: 8, right: 16, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="2 4" vertical={false} stroke={cores.grade} />
+                <XAxis dataKey="mes" tickLine={false} axisLine={{ stroke: cores.grade }} tick={{ fontSize: 12, fill: cores.textoSuave }} />
+                <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: cores.textoSuave }} />
+                <Tooltip contentStyle={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: 12, color: "hsl(var(--card-foreground))" }} cursor={{ stroke: cores.grade }} />
                 {comparar && <Legend />}
                 <Line type="monotone" dataKey="etapas" name="Este período" stroke={COR_SERIE[1]} strokeWidth={2} dot={{ r: 3 }} isAnimationActive={!reduzido} animationDuration={300} />
                 {comparar && <Line type="monotone" dataKey="anterior" name="Período anterior" stroke={COR_SERIE[2]} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} isAnimationActive={!reduzido} animationDuration={300} />}
@@ -218,6 +213,7 @@ function Conteudo({ time }: { time: { id: string; nome: string } }) {
           formatar={nivelTexto}
           aoClicar={(id) => setGapAberto((a) => (a === id ? null : id))}
           selecionada={gapAberto}
+          limite={10}
           vazio="Sem competências observadas com nível esperado no modelo de cargo."
         />
         {linhaAberta && (

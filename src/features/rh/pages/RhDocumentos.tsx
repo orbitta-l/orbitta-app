@@ -21,7 +21,7 @@ import { useDocumentos, useEnviarDocumentos, useRemoverDocumento } from "../hook
 const SITUACAO = {
   pendente: { texto: "Aguardando leitura", icone: Clock, cor: "bg-muted text-muted-foreground" },
   lido: { texto: "Lido", icone: CheckCircle2, cor: "bg-primary/10 text-primary" },
-  erro: { texto: "Não foi possível ler", icone: TriangleAlert, cor: "bg-[#FEF3F2] text-[#B42318]" },
+  erro: { texto: "Não foi possível ler", icone: TriangleAlert, cor: "bg-[#FEF3F2] text-[#B42318] dark:bg-[#F97066]/15 dark:text-[#F97066]" },
 } as const;
 
 const formatarData = (iso: string) =>
@@ -155,7 +155,7 @@ export default function RhDocumentos() {
                           <situacao.icone className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />
                           {situacao.texto}
                         </span>
-                        {doc.erro && <p className="text-xs text-[#B42318]">{doc.erro}</p>}
+                        {doc.erro && <p className="text-xs text-[#B42318] dark:text-[#F97066]">{doc.erro}</p>}
                       </div>
                     </li>
                   );

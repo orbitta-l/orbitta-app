@@ -14,6 +14,8 @@ export interface SessaoNova {
     vinculo: "estagiario" | "efetivo" | null;
     cargo_id: string | null;
     primeiro_acesso: boolean;
+    /** Caminho da foto de perfil (bucket fotos-perfil), ou null. */
+    foto_path?: string | null;
   };
   perfis: Perfil[];
   empresa: { id: string; nome: string };

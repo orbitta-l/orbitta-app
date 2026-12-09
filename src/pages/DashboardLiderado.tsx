@@ -37,7 +37,6 @@ import {
   ClipboardCheck,
   Filter,
   Lightbulb,
-  LogOut,
   Target,
 } from "lucide-react";
 import { generateMaturitySummary } from "@/utils/summaryUtils";
@@ -48,7 +47,7 @@ import { MOCK_COMPETENCIAS } from "@/data/mockData";
 import { CarregandoTela } from "@/shared/ui/CarregandoOrbita";
 
 export default function DashboardLiderado() {
-  const { profile, logout, lideradoDashboardData, loading } = useAuth();
+  const { profile, lideradoDashboardData, loading } = useAuth();
   const navigate = useNavigate();
 
   const hasData = !!lideradoDashboardData && !!lideradoDashboardData.ultima_avaliacao;
@@ -57,11 +56,6 @@ export default function DashboardLiderado() {
 
   const [activeSkillTab, setActiveSkillTab] = useState<"all" | "soft" | "hard">("all");
   const [selectedHardCategory, setSelectedHardCategory] = useState<string>("all");
-
-  const handleLogout = () => {
-    logout();
-    navigate("/", { replace: true });
-  };
 
   const dashboardInsights = useMemo(() => {
     if (!hasData || !lideradoDashboardData || !lideradoDashboardData.ultima_avaliacao) {
@@ -224,16 +218,12 @@ export default function DashboardLiderado() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background">
+      {/* O Sair fica na barra lateral, como nas outras áreas. */}
       <header className="bg-card border-b border-border">
-        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground">Meu Desenvolvimento</h1>
-            <p className="text-sm text-muted-foreground">Bem-vindo(a), {profile?.nome || "Liderado"}</p>
-          </div>
-          <Button onClick={handleLogout} variant="outline">
-            <LogOut className="w-4 h-4 mr-2" />Sair
-          </Button>
+        <div className="container mx-auto px-4 py-4 sm:px-6">
+          <h1 className="text-2xl font-bold text-foreground">Meu Desenvolvimento</h1>
+          <p className="text-sm text-muted-foreground">Bem-vindo(a), {profile?.nome || "Liderado"}</p>
         </div>
       </header>
 

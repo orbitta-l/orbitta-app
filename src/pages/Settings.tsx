@@ -1,5 +1,6 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useTheme } from "next-themes";
 import { Settings as SettingsIcon, User, Shield, Palette, Eye, EyeOff } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -30,32 +31,12 @@ export default function Settings() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // Estado para tema (localStorage)
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  // Tema pelo provedor do app (src/shared/ui/ProvedorDeTema.tsx), o mesmo do botão da barra lateral.
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDarkMode = resolvedTheme === "dark";
 
-
-  // Carregar preferência de tema ao montar
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("orbitta_theme_preference");
-    const prefersDark = savedTheme === "dark";
-    setIsDarkMode(prefersDark);
-    if (prefersDark) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, []);
-
-  // Alternar tema
   const handleThemeToggle = (checked: boolean) => {
-    setIsDarkMode(checked);
-    if (checked) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("orbitta_theme_preference", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("orbitta_theme_preference", "light");
-    }
+    setTheme(checked ? "dark" : "light");
     toast({
       title: "Tema salvo",
       description: `Modo ${checked ? "Escuro" : "Claro"} ativado`,

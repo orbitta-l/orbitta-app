@@ -11,20 +11,24 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { CabecalhoPagina, Consulta } from "@/shared/ui/Pagina";
 import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
-import { iniciais } from "@/features/auth/useSair";
+import { AvatarDaPessoa } from "@/shared/ui/AvatarDaPessoa";
+import { useFotos } from "@/features/perfil/hooks";
 import { FiltroSelecao, LinhaDeFiltros } from "@/features/painel/components/GraficosFiltraveis";
 import { type Figurinha, filtrarAlbum, opcoesDoAlbum } from "../album";
 import { useAlbum, useGuardarFigurinha, useVerFigurinha } from "../hooks";
 
-function Foto({ nome }: { nome: string }) {
+function Foto({ nome, foto }: { nome: string; foto: string | null }) {
   return (
-    <span className="flex h-16 w-16 items-center justify-center rounded-xl border border-marca-nevoa/30 bg-marca-cobre text-lg font-semibold text-marca-preto" aria-hidden="true">
-      {iniciais(nome)}
-    </span>
+    <AvatarDaPessoa
+      nome={nome}
+      foto={foto}
+      className="h-16 w-16 rounded-xl border border-marca-nevoa/30 bg-marca-cobre"
+      classeDasIniciais="text-lg text-marca-preto"
+    />
   );
 }
 
-function CardDeHabilidades({ figurinha, aoFechar }: { figurinha: Figurinha; aoFechar: () => void }) {
+function CardDeHabilidades({ figurinha, foto, aoFechar }: { figurinha: Figurinha; foto: string | null; aoFechar: () => void }) {
   const guardar = useGuardarFigurinha();
   const avisar = useAvisoDeErro();
   const [guardada, setGuardada] = useState(figurinha.guardada);
@@ -43,7 +47,7 @@ function CardDeHabilidades({ figurinha, aoFechar }: { figurinha: Figurinha; aoFe
     <Dialog open onOpenChange={(aberto) => !aberto && aoFechar()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto border-0 bg-gradient-to-b from-marca-noite to-[#16204A] text-white sm:max-w-lg [&>button]:text-white">
         <DialogHeader className="items-center text-center">
-          <Foto nome={figurinha.nome} />
+          <Foto nome={figurinha.nome} foto={foto} />
           <DialogTitle className="mt-2 font-subtitulo text-xl font-normal">{figurinha.nome}</DialogTitle>
           <span className="h-[3px] w-8 rounded-full bg-marca-cobre" aria-hidden="true" />
           <DialogDescription className="text-marca-nevoa">{figurinha.cargo ?? "Liderado"} · card de habilidades, só conquistas</DialogDescription>
@@ -78,6 +82,8 @@ function CardDeHabilidades({ figurinha, aoFechar }: { figurinha: Figurinha; aoFe
 
 export default function Album() {
   const album = useAlbum();
+  const fotos = useFotos((album.data ?? []).map((f) => f.fotoPath));
+  const fotoDe = (f: Figurinha) => (f.fotoPath && fotos.data?.[f.fotoPath]) || null;
   const ver = useVerFigurinha();
   const [busca, setBusca] = useState("");
   const [categoria, setCategoria] = useState("");
@@ -122,7 +128,7 @@ export default function Album() {
                         onClick={() => abrir(f)}
                         className="flex h-full w-full flex-col items-center gap-2 rounded-2xl bg-gradient-to-b from-marca-noite to-[#16204A] p-5 text-center text-white outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-marca-cobre motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                       >
-                        <Foto nome={f.nome} />
+                        <Foto nome={f.nome} foto={fotoDe(f)} />
                         <span className="max-w-full truncate font-subtitulo text-lg">{f.nome}</span>
                         <span className="h-[3px] w-8 rounded-full bg-marca-cobre" aria-hidden="true" />
                         <span className="text-xs text-marca-nevoa">{f.cargo ?? "Liderado"}</span>
@@ -148,7 +154,7 @@ export default function Album() {
           );
         }}
       </Consulta>
-      {aberta && <CardDeHabilidades key={aberta.pessoaId} figurinha={aberta} aoFechar={() => setAberta(null)} />}
+      {aberta && <CardDeHabilidades key={aberta.pessoaId} figurinha={aberta} foto={fotoDe(aberta)} aoFechar={() => setAberta(null)} />}
     </div>
   );
 }

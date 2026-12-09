@@ -30,10 +30,23 @@ export interface Conteudo {
   duracao_min: number | null;
 }
 
+export type TipoMaterial = "video" | "documentacao" | "artigo" | "exercicio" | "curso" | "certificacao";
+
+/** Material de um passo da etapa, com o foco certo para a pessoa. */
+export interface MaterialDoPasso {
+  passo: Exclude<Passo, "comprovar">;
+  ordem: number;
+  foco: string | null;
+  inicio_seg: number | null;
+  conteudo: Conteudo & { tipo: TipoMaterial };
+}
+
 export interface EtapaDaTrilha {
   id: string;
   tecnologia: string;
   objetivo: string;
+  /** Por que esta etapa, ligado aos dados da pessoa. */
+  motivo: string | null;
   origem: OrigemEtapa;
   status: StatusEtapa;
   passo: Passo;
@@ -43,6 +56,8 @@ export interface EtapaDaTrilha {
   criado_em: string;
   comprovada_em: string | null;
   conteudo: Conteudo | null;
+  /** Materiais por passo; vazio nas etapas montadas antes, que têm só o link de `conteudo`. */
+  materiais: MaterialDoPasso[];
   /** Link do card que comprovou a etapa. */
   prova: string | null;
 }
@@ -58,7 +73,7 @@ export async function carregarTrilha(pessoaId: string): Promise<Trilha> {
     db
       .from("etapas")
       .select(
-        "id, tecnologia, objetivo, origem, status, passo, passos, prioridade, ajuste_motivo, criado_em, comprovada_em, conteudos(titulo, fornecedor, url, tipo, duracao_min), comprovacoes(url_prova, status)",
+        "id, tecnologia, objetivo, motivo, origem, status, passo, passos, prioridade, ajuste_motivo, criado_em, comprovada_em, conteudos!etapas_conteudo_id_fkey(titulo, fornecedor, url, tipo, duracao_min), comprovacoes(url_prova, status), etapa_conteudos(passo, ordem, foco, inicio_seg, conteudos(titulo, fornecedor, url, tipo, duracao_min))",
       )
       .eq("pessoa_id", pessoaId)
       .order("prioridade")
@@ -71,13 +86,18 @@ export async function carregarTrilha(pessoaId: string): Promise<Trilha> {
   return {
     barreirasSuperadas: barreiras.count ?? 0,
     etapas: linhas.map((l) => {
-      const { conteudos, comprovacoes, ...resto } = l as typeof l & {
+      // etapa_conteudos ainda não está nos tipos gerados do banco: o formato vem do select acima.
+      const { conteudos, comprovacoes, etapa_conteudos, ...resto } = l as unknown as Record<string, unknown> & {
         conteudos: Conteudo | null;
         comprovacoes: { url_prova: string | null; status: string }[];
+        etapa_conteudos: (Omit<MaterialDoPasso, "conteudo"> & { conteudos: MaterialDoPasso["conteudo"] | null })[] | null;
       };
       return {
-        ...(resto as unknown as Omit<EtapaDaTrilha, "conteudo" | "prova">),
+        ...(resto as unknown as Omit<EtapaDaTrilha, "conteudo" | "prova" | "materiais">),
         conteudo: conteudos,
+        materiais: (etapa_conteudos ?? [])
+          .flatMap(({ conteudos: c, ...m }) => (c ? [{ ...m, conteudo: c }] : []))
+          .sort((a, b) => a.ordem - b.ordem),
         prova: comprovacoes.find((c) => c.status === "aprovada")?.url_prova ?? null,
       };
     }),

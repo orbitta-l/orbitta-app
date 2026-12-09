@@ -3,43 +3,57 @@
 // O último passo não se marca à mão: um card com a mesma tecnologia e
 // dificuldade até 3 comprova a etapa na próxima sincronização.
 
-import { forwardRef, useState } from "react";
-import { BookOpen, Check, ExternalLink, MessageSquareText, Pause, Play, Telescope } from "lucide-react";
+import { forwardRef, useEffect, useState } from "react";
+import { BookOpen, Check, Crosshair, ExternalLink, MessageSquareText, Pause, Play, Telescope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { PASSOS, ROTULO_ORIGEM, type AcaoEtapa, type EtapaDaTrilha } from "../api";
+import { PASSOS, ROTULO_ORIGEM, type AcaoEtapa, type EtapaDaTrilha, type Passo } from "../api";
+import { MateriaisDoPasso } from "./MateriaisDoPasso";
 
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 
-function Passos({ etapa }: { etapa: EtapaDaTrilha }) {
+/** Os 4 passos; cada um é um botão que mostra o texto e os materiais dele. */
+function Passos({ etapa, visto, aoVer }: { etapa: EtapaDaTrilha; visto: Passo; aoVer: (p: Passo) => void }) {
   const atual = etapa.status === "comprovada" ? PASSOS.length : PASSOS.findIndex((p) => p.id === etapa.passo);
   return (
     <ol className="grid grid-cols-4 gap-1" aria-label="Passos da etapa">
       {PASSOS.map((p, i) => {
         const feito = i < atual;
         const agora = i === atual;
+        const selecionado = p.id === visto;
         return (
-          <li key={p.id} className="relative flex flex-col items-center text-center">
+          <li key={p.id} className="relative">
             {i > 0 && (
-              <span aria-hidden="true" className={cn("absolute right-1/2 top-3 h-px w-full", i <= atual ? "bg-primary" : "bg-border")} />
+              <span aria-hidden="true" className={cn("absolute right-1/2 top-4 h-px w-full", i <= atual ? "bg-primary" : "bg-border")} />
             )}
-            <span
+            <button
+              type="button"
+              onClick={() => aoVer(p.id)}
+              aria-pressed={selecionado}
               className={cn(
-                "relative grid h-6 w-6 place-items-center rounded-full border text-[10px]",
-                feito && "border-primary bg-primary text-primary-foreground",
-                agora && "border-2 border-marca-cobre bg-card",
-                !feito && !agora && "border-border bg-card",
+                "relative flex w-full flex-col items-center rounded-lg px-1 py-1 text-center transition-colors duration-200",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marca-cobre",
+                selecionado ? "bg-secondary/60" : "hover:bg-secondary/40",
               )}
             >
-              {feito ? <Check className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> : agora ? <span className="h-2 w-2 rounded-full bg-marca-cobre" /> : null}
-            </span>
-            <span className={cn("mt-1.5 text-xs", agora ? "font-medium text-foreground" : "text-muted-foreground")}>
-              {p.rotulo}
-              <span className="sr-only">{feito ? ", feito" : agora ? ", passo atual" : ""}</span>
-            </span>
+              <span
+                className={cn(
+                  "relative grid h-6 w-6 place-items-center rounded-full border text-[10px]",
+                  feito && "border-primary bg-primary text-primary-foreground",
+                  agora && "border-2 border-marca-cobre bg-card",
+                  !feito && !agora && "border-border bg-card",
+                )}
+              >
+                {feito ? <Check className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> : agora ? <span className="h-2 w-2 rounded-full bg-marca-cobre" /> : null}
+              </span>
+              <span className={cn("mt-1.5 text-xs", selecionado || agora ? "font-medium text-foreground" : "text-muted-foreground")}>
+                {p.rotulo}
+                <span className="sr-only">{feito ? ", feito" : agora ? ", passo atual" : ""}</span>
+              </span>
+            </button>
           </li>
         );
       })}
@@ -89,7 +103,15 @@ export const CartaoEtapa = forwardRef<
   }
 >(function CartaoEtapa({ etapa, selecionada, recente, aoAgir, agindo }, ref) {
   const [pedindoAjuste, setPedindoAjuste] = useState(false);
-  const textoDoPasso = etapa.passos[etapa.passo];
+  const [visto, setVisto] = useState<Passo>(etapa.status === "comprovada" ? "entender" : etapa.passo);
+  // Quando a pessoa avança, o cartão acompanha o passo novo.
+  useEffect(() => {
+    if (etapa.status !== "comprovada") setVisto(etapa.passo);
+  }, [etapa.passo, etapa.status]);
+  const textoDoPasso = etapa.passos[visto];
+  const materiaisDoPasso = etapa.materiais.filter((m) => m.passo === visto);
+  const ehOAtual = etapa.status !== "comprovada" && visto === etapa.passo;
+  const rotuloDoVisto = PASSOS.find((p) => p.id === visto)?.rotulo;
 
   return (
     <article
@@ -118,15 +140,28 @@ export const CartaoEtapa = forwardRef<
       </div>
       <p className="mt-2 text-sm text-muted-foreground">{etapa.objetivo}</p>
 
+      {etapa.motivo && (
+        <p className="mt-3 flex gap-2 rounded-xl border border-dashed p-3 text-sm text-foreground">
+          <Crosshair className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={1.5} aria-hidden="true" />
+          <span>
+            <span className="font-medium">Por que esta etapa: </span>
+            {etapa.motivo}
+          </span>
+        </p>
+      )}
+
       <div className="mt-5">
-        <Passos etapa={etapa} />
+        <Passos etapa={etapa} visto={visto} aoVer={setVisto} />
       </div>
 
-      {etapa.status !== "comprovada" && textoDoPasso && (
-        <p className="mt-4 rounded-xl bg-secondary/40 p-3 text-sm text-foreground">
-          <span className="font-medium">Agora: </span>
-          {textoDoPasso}
-        </p>
+      {textoDoPasso && (
+        <div className="mt-4 space-y-3" aria-live="polite">
+          <p className="rounded-xl bg-secondary/40 p-3 text-sm text-foreground">
+            <span className="font-medium">{ehOAtual ? "Agora" : rotuloDoVisto}: </span>
+            {textoDoPasso}
+          </p>
+          <MateriaisDoPasso materiais={materiaisDoPasso} />
+        </div>
       )}
 
       {etapa.status === "ajuste_pedido" && etapa.ajuste_motivo && (
@@ -136,7 +171,7 @@ export const CartaoEtapa = forwardRef<
         </p>
       )}
 
-      {etapa.conteudo && (
+      {etapa.conteudo && etapa.materiais.length === 0 && (
         <a
           href={etapa.conteudo.url}
           target="_blank"

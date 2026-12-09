@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
+import { AvatarDaPessoa } from "@/shared/ui/AvatarDaPessoa";
+import { useFotos } from "@/features/perfil/hooks";
 import { useFichaLiderado } from "../hooks";
 import { TarefasDoLiderado } from "@/features/time/components/TarefasDoLiderado";
 import { TrilhaDoLiderado } from "@/features/trilha/components/TrilhaDoLiderado";
@@ -70,6 +72,8 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
   const { pessoa, maturidade, competencias, evidencias, registros, barreiras } = ficha;
   const [aba, setAba] = useState("competencias");
   const primeiroNome = pessoa.nome.split(" ")[0];
+  const fotos = useFotos([pessoa.foto_path]);
+  const foto = (pessoa.foto_path && fotos.data?.[pessoa.foto_path]) || null;
   const comprovadas = competencias.filter((c) => c.comprovado).length;
   const declaradas = competencias.filter((c) => c.declarado).length;
   const abertas = barreiras.filter((b) => b.status === "aberta");
@@ -109,12 +113,20 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
 
       <header className="sobre-tema rounded-3xl bg-gradient-to-br from-tema to-tema-2 p-6 text-tema-texto shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-6">
-          <div>
+          <div className="flex items-start gap-4">
+            <AvatarDaPessoa
+              nome={pessoa.nome}
+              foto={foto}
+              className="h-16 w-16 rounded-2xl border border-marca-nevoa/30 bg-marca-cobre"
+              classeDasIniciais="text-lg text-marca-preto"
+            />
+            <div>
             <p className="font-subtitulo text-base text-tema-suave">
               {[pessoa.cargo, pessoa.vinculo === "estagiario" ? "Estagiário" : "Efetivo"].filter(Boolean).join(" · ")}
             </p>
             <h1 className="mt-1 font-titulo text-2xl">{pessoa.nome}</h1>
             <p className="mt-2 max-w-md text-sm text-tema-suave">Só você e o RH veem estes números. A dificuldade dos cards nunca reduz o nível, e o que é declarado nunca o sobe.</p>
+            </div>
           </div>
           {maturidade && <Prontidao pct={maturidade.prontidao_pct} />}
         </div>

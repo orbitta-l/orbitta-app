@@ -10,6 +10,7 @@ import { CarregandoTela } from "./shared/ui/CarregandoOrbita";
 import { DashboardLayout } from "./components/DashboardLayout";
 import type { Perfil } from "./features/auth/sessao";
 import { queryClient } from "./shared/lib/queryClient";
+import { ProvedorDeTema } from "./shared/ui/ProvedorDeTema";
 
 // Cada página vira um arquivo separado, baixado só quando é aberta.
 const Landing = lazy(() => import("./pages/Landing"));
@@ -39,7 +40,7 @@ const FichaLiderado = lazy(() => import("./features/painel/pages/FichaLiderado")
 const Autoavaliacao = lazy(() => import("./features/avaliacao/pages/Autoavaliacao"));
 const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
 const MeusCards = lazy(() => import("./features/cards/pages/MeusCards"));
-const InicioLider = lazy(() => import("./features/copiloto/pages/InicioLider"));
+const InicioLider = lazy(() => import("./features/painel/pages/InicioLider"));
 const AvaliacoesLider = lazy(() => import("./features/avaliacoes/pages/AvaliacoesLider"));
 const Album = lazy(() => import("./features/album/pages/Album"));
 const ConfiguracoesLider = lazy(() => import("./features/time/pages/ConfiguracoesLider"));
@@ -63,15 +64,9 @@ const PaginaDoPerfil = ({ perfil, children }: { perfil: Perfil; children: ReactN
   </ProtectedRoute>
 );
 
-// Área do RH: sem barra lateral; a tela inicial é o centro da navegação e o
-// perfil da empresa, no topo de cada tela, traz a conta e a saída.
-const PaginaRh = ({ children }: { children: ReactNode }) => (
-  <ProtectedRoute perfil="rh">
-    <div data-perfil="rh" className="min-h-screen w-full bg-background">{children}</div>
-  </ProtectedRoute>
-);
 
 const App = () => (
+  <ProvedorDeTema>
   <BrowserRouter>
     <AuthProvider>
       <QueryClientProvider client={queryClient}>
@@ -95,23 +90,25 @@ const App = () => (
               <Route path="/evaluation/:memberId" element={<PaginaLider><Evaluation /></PaginaLider>} />
               <Route path="/settings" element={<PaginaLider><Settings /></PaginaLider>} />
 
-              {/* Liderado (a página tem cabeçalho próprio, sem barra lateral) */}
+              {/* Liderado do esquema antigo: barra lateral com o Sair, como as outras áreas */}
               <Route
                 path="/dashboard-liderado"
                 element={
                   <ProtectedRoute allowedRole="LIDERADO">
-                    <DashboardLiderado />
+                    <DashboardLayout>
+                      <DashboardLiderado />
+                    </DashboardLayout>
                   </ProtectedRoute>
                 }
               />
 
               {/* RH (esquema novo) */}
-              <Route path="/rh" element={<PaginaRh><RhInicio /></PaginaRh>} />
-              <Route path="/rh/documentos" element={<PaginaRh><RhDocumentos /></PaginaRh>} />
-              <Route path="/rh/conferencia" element={<PaginaRh><RhConferencia /></PaginaRh>} />
-              <Route path="/rh/cargos" element={<PaginaRh><RhCargos /></PaginaRh>} />
-              <Route path="/rh/modelos/:modeloId" element={<PaginaRh><RhModeloEditor /></PaginaRh>} />
-              <Route path="/rh/lideres" element={<PaginaRh><RhLideres /></PaginaRh>} />
+              <Route path="/rh" element={<PaginaDoPerfil perfil="rh"><RhInicio /></PaginaDoPerfil>} />
+              <Route path="/rh/documentos" element={<PaginaDoPerfil perfil="rh"><RhDocumentos /></PaginaDoPerfil>} />
+              <Route path="/rh/conferencia" element={<PaginaDoPerfil perfil="rh"><RhConferencia /></PaginaDoPerfil>} />
+              <Route path="/rh/cargos" element={<PaginaDoPerfil perfil="rh"><RhCargos /></PaginaDoPerfil>} />
+              <Route path="/rh/modelos/:modeloId" element={<PaginaDoPerfil perfil="rh"><RhModeloEditor /></PaginaDoPerfil>} />
+              <Route path="/rh/lideres" element={<PaginaDoPerfil perfil="rh"><RhLideres /></PaginaDoPerfil>} />
 
               {/* Líder técnico e liderado (esquema novo) */}
               <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><InicioLider /></PaginaDoPerfil>} />
@@ -134,6 +131,7 @@ const App = () => (
       </QueryClientProvider>
     </AuthProvider>
   </BrowserRouter>
+  </ProvedorDeTema>
 );
 
 export default App;

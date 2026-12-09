@@ -22,7 +22,8 @@ import { NovoLideradoDialog } from "../components/NovoLideradoDialog";
 import { ComparacaoDePerfis } from "../components/ComparacaoDePerfis";
 import { useLiderados, useMeuTime, useQuadroDoTime, useRemoverLiderado } from "../hooks";
 import type { CicloAtual, Liderado } from "../api";
-import { iniciais } from "@/features/auth/useSair";
+import { AvatarDaPessoa } from "@/shared/ui/AvatarDaPessoa";
+import { useFotosPorPessoa } from "@/features/perfil/hooks";
 import { QuadroJira } from "@/features/painel/components/QuadroJira";
 import { cn } from "@/lib/utils";
 import { type SeloDoCiclo, seloDoCiclo, type TarefaAtiva, tarefasAtivas } from "../time";
@@ -40,8 +41,10 @@ function CartaoLiderado({
   timeId,
   ciclo,
   tarefas,
+  foto,
 }: {
   liderado: Liderado;
+  foto: string | null;
   timeId: string;
   ciclo: CicloAtual | null;
   tarefas: { emAndamento: TarefaAtiva[]; concluidosSemRegistro: number };
@@ -53,9 +56,12 @@ function CartaoLiderado({
   return (
     <Card className="flex h-full flex-col p-5">
       <div className="flex items-start gap-3">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-marca-nevoa/30 bg-marca-cobre text-sm font-semibold text-marca-preto" aria-hidden="true">
-          {iniciais(liderado.nome)}
-        </span>
+        <AvatarDaPessoa
+          nome={liderado.nome}
+          foto={foto}
+          className="h-12 w-12 rounded-xl border border-marca-nevoa/30 bg-marca-cobre"
+          classeDasIniciais="text-sm text-marca-preto"
+        />
         <div className="min-w-0 flex-1">
           <Link to={`/lider/time/${liderado.id}`} className="block truncate font-medium hover:underline">
             {liderado.nome}
@@ -127,6 +133,7 @@ function CartaoLiderado({
 
 function ListaDoTime({ time }: { time: { id: string; nome: string; projeto_externo: string | null } }) {
   const liderados = useLiderados(time.id);
+  const fotoDe = useFotosPorPessoa(liderados.data ?? []);
   const quadro = useQuadroDoTime(time.id);
   const [contaCriada, setContaCriada] = useState<ContaCriada | null>(null);
 
@@ -156,6 +163,7 @@ function ListaDoTime({ time }: { time: { id: string; nome: string; projeto_exter
                     timeId={time.id}
                     ciclo={quadro.data?.ciclos.get(liderado.id) ?? null}
                     tarefas={tarefasAtivas(liderado.id, quadro.data?.cards ?? [], quadro.data?.registros ?? [])}
+                    foto={fotoDe(liderado.id)}
                   />
                 </li>
               ))}

@@ -70,7 +70,7 @@ export function CompetenciaCard({ card, editavel, aoMudarPeso, aoSalvarRubrica, 
   const IconeTipo = tecnica ? Code2 : Users;
 
   return (
-    <Card className={cn("flex h-full flex-col gap-4 p-5", incompleta && editavel && "border-[#B54708]/40")}>
+    <Card className={cn("flex h-full flex-col gap-4 p-5", incompleta && editavel && "border-[#B54708]/40 dark:border-[#FDB022]/40")}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -125,7 +125,7 @@ export function CompetenciaCard({ card, editavel, aoMudarPeso, aoSalvarRubrica, 
           <AccordionTrigger className="py-3 text-sm hover:no-underline">
             <span className="flex items-center gap-2">
               Rubrica
-              <span className={cn("rounded-full px-2 py-0.5 text-xs", incompleta ? "bg-[#FFFAEB] text-[#B54708]" : "bg-muted text-muted-foreground")}>
+              <span className={cn("rounded-full px-2 py-0.5 text-xs", incompleta ? "bg-[#FFFAEB] text-[#B54708] dark:bg-[#FDB022]/15 dark:text-[#FDB022]" : "bg-muted text-muted-foreground")}>
                 {preenchidos} de 4 níveis
               </span>
             </span>

@@ -83,7 +83,7 @@ function Celula({
   const conteudo = (
     <span className="flex items-center justify-center gap-2">
       <BarrasDePeso peso={celula.peso} />
-      <span className="text-xs font-semibold text-marca-azul">{celula.nivel_esperado}</span>
+      <span className="text-xs font-semibold text-primary">{celula.nivel_esperado}</span>
     </span>
   );
   return (
@@ -220,7 +220,7 @@ function VisaoDaEscada({ escada, acoes, valendo }: { escada: Escada; acoes: Acoe
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-                editavel ? "bg-marca-cobre/25 text-marca-preto" : "bg-primary text-primary-foreground",
+                editavel ? "bg-marca-cobre/25 text-foreground" : "bg-primary text-primary-foreground",
               )}
             >
               {editavel ? <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" /> : <BadgeCheck className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />}

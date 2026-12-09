@@ -8,6 +8,7 @@ import type { LucideIcon } from "lucide-react";
 import type { RegistroDoQuadro } from "../api";
 import type { EstadoPainel } from "../estado";
 import { paletaGrafico } from "../estado";
+import { useTemaEscuro } from "@/shared/ui/useTemaEscuro";
 import {
   distribuicaoDeNiveis,
   filtrarCompetencias,
@@ -23,7 +24,7 @@ import { BarrasVerticais, FiltroSegmentado, FiltroSelecao, LinhaDeFiltros } from
 /** Moldura das seções do painel. */
 export function Secao({ titulo, descricao, icone: Icone, children }: { titulo: string; descricao: string; icone?: LucideIcon; children: ReactNode }) {
   return (
-    <Card className="mb-8 rounded-3xl border-0 p-6 shadow-sm">
+    <Card className="mb-8 min-w-0 rounded-3xl border-0 p-4 shadow-sm sm:p-6">
       <h3 className="flex items-center gap-2 font-subtitulo text-xl text-foreground">
         {Icone && <Icone className="h-5 w-5 text-primary" strokeWidth={1.5} aria-hidden="true" />}
         {titulo}
@@ -108,6 +109,7 @@ export function NiveisDoTime({
 }) {
   const [visao, setVisao] = useState<(typeof VISOES)[number]["valor"]>("geral");
   const dados = distribuicaoDeNiveis(maturidades, visao);
+  const escuro = useTemaEscuro();
   return (
     <>
       <LinhaDeFiltros>
@@ -117,7 +119,7 @@ export function NiveisDoTime({
         estado={estado}
         dados={maturidades.length ? dados.map((d) => ({ rotulo: ROTULO_NIVEL[d.nivel], pessoas: d.pessoas })) : []}
         series={[{ chave: "pessoas", nome: "Pessoas", serie: 1 }]}
-        cores={paletaGrafico(estado).escala}
+        cores={paletaGrafico(estado, escuro).escala}
         formatar={pessoas}
         rotuloDaLinha="Nível"
         vazio="Aparece quando a primeira avaliação de um liderado estiver completa."

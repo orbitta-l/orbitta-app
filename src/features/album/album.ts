@@ -13,6 +13,8 @@ export interface Figurinha {
   nome: string;
   cargo: string | null;
   guardada: boolean;
+  /** Caminho da foto de perfil (vista por toda a empresa), ou null. */
+  fotoPath: string | null;
   destaques: string[];
   competencias: ConquistaDeCompetencia[];
   etapas: string[];
@@ -24,6 +26,7 @@ interface LinhaDoAlbum {
   nome: string;
   cargo: string | null;
   guardada: boolean;
+  foto_path?: string | null;
   conquistas: { competencias?: ConquistaDeCompetencia[]; etapas?: string[]; desafios_superados?: string[] } | null;
 }
 
@@ -35,6 +38,7 @@ export function paraFigurinha(l: LinhaDoAlbum): Figurinha {
     nome: l.nome,
     cargo: l.cargo,
     guardada: !!l.guardada,
+    fotoPath: l.foto_path ?? null,
     destaques: competencias.slice(0, 3).map((c) => c.nome),
     competencias,
     etapas: [...(l.conquistas?.etapas ?? [])].sort((a, b) => a.localeCompare(b, "pt-BR")),

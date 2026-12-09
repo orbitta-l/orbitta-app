@@ -22,7 +22,9 @@ import {
 import { Table2, BarChart3 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMovimentoReduzido } from "@/shared/ui/useMovimentoReduzido";
+import { useTemaEscuro } from "@/shared/ui/useTemaEscuro";
 import { type EstadoPainel, paletaGrafico } from "../estado";
+import { LIMITE_VERTICAL, ordenarPorValor } from "../barras";
 
 // ---------------------------------------------------------------- filtros
 
@@ -94,7 +96,7 @@ export function FiltroSegmentado<T extends string>({
   return (
     <div className="flex flex-col gap-1 text-xs text-muted-foreground">
       <span id={`seg-${rotulo}`}>{rotulo}</span>
-      <div role="radiogroup" aria-labelledby={`seg-${rotulo}`} className="flex h-9 rounded-lg border bg-card p-0.5">
+      <div role="radiogroup" aria-labelledby={`seg-${rotulo}`} className="flex min-h-9 flex-wrap rounded-lg border bg-card p-0.5">
         {opcoes.map((o) => (
           <button
             key={o.valor}
@@ -103,7 +105,7 @@ export function FiltroSegmentado<T extends string>({
             aria-checked={valor === o.valor}
             onClick={() => aoMudar(o.valor)}
             className={cn(
-              "rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-cobre",
+              "min-h-8 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-cobre",
               valor === o.valor ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary/60",
             )}
           >
@@ -220,12 +222,79 @@ function Tabela({ linhas, series, rotuloDaLinha, formatar }: { linhas: Record<st
 
 const curto = (texto: string, max = 16) => (texto.length > max ? `${texto.slice(0, max - 1)}…` : texto);
 
+// ---------------------------------------------------------------- barras deitadas
+
+/**
+ * Barras horizontais com uma ou duas séries, do maior para o menor, com o
+ * rótulo inteiro e o número ao lado de cada barra. Mostra as "limite" primeiras
+ * e um botão para ver todas. Nunca fica mais larga que o cartão.
+ */
+export function BarrasDeitadas({
+  dados,
+  series,
+  estado,
+  formatar,
+  limite = 10,
+}: {
+  dados: ({ rotulo: string } & Record<string, number | string>)[];
+  series: SerieDoGrafico[];
+  estado: EstadoPainel;
+  formatar: (n: number) => string;
+  limite?: number;
+}) {
+  const [todas, setTodas] = useState(false);
+  const paleta = paletaGrafico(estado, useTemaEscuro());
+  const ordenadas = ordenarPorValor(dados, series.map((s) => s.chave));
+  const visiveis = todas ? ordenadas : ordenadas.slice(0, limite);
+  const maximo = Math.max(1, ...dados.flatMap((d) => series.map((s) => Number(d[s.chave] ?? 0))));
+  const largura = (v: number) => `${Math.max(0, Math.min(100, (v / maximo) * 100))}%`;
+
+  return (
+    <div className="min-w-0">
+      <ul className="space-y-3">
+        {visiveis.map((d) => {
+          const dica = `${d.rotulo}: ${series.map((s) => `${s.nome}, ${formatar(Number(d[s.chave] ?? 0))}`).join("; ")}`;
+          return (
+            <li key={d.rotulo} title={dica} className="sm:grid sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
+              <span className="block truncate text-sm text-foreground">{d.rotulo}</span>
+              <span role="img" aria-label={dica} className="mt-1 block space-y-1 sm:mt-0">
+                {series.map((s) => {
+                  const v = Number(d[s.chave] ?? 0);
+                  return (
+                    <span key={s.chave} className="flex items-center gap-2">
+                      <span className="h-2.5 flex-1 rounded-full bg-muted">
+                        <span className="block h-2.5 rounded-full" style={{ width: largura(v), background: corDaSerie(paleta, s.serie) }} />
+                      </span>
+                      <span className="w-6 shrink-0 text-right text-xs font-medium tabular-nums text-foreground">{v}</span>
+                    </span>
+                  );
+                })}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {ordenadas.length > limite && (
+        <button
+          type="button"
+          onClick={() => setTodas((t) => !t)}
+          aria-expanded={todas}
+          className="mt-4 rounded-lg px-2 py-1 text-sm font-medium text-primary outline-none hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-marca-cobre"
+        >
+          {todas ? `Mostrar só as ${limite} primeiras` : `Mostrar todas (${ordenadas.length})`}
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- barras verticais
 
 /**
- * Barras verticais com uma ou duas séries. Com muitos itens, o gráfico rola na
- * horizontal em vez de espremer as barras. "cores" pinta cada barra (escala de
- * intensidade) quando há uma série só.
+ * Barras verticais com uma ou duas séries. Com mais de LIMITE_VERTICAL itens,
+ * vira barras deitadas (BarrasDeitadas): rótulos inteiros, em ordem, sem
+ * esticar a página. "cores" pinta cada barra (escala de intensidade) quando há
+ * uma série só.
  */
 export function BarrasVerticais({
   dados,
@@ -248,22 +317,25 @@ export function BarrasVerticais({
 }) {
   const [tabela, setTabela] = useState(false);
   const reduzido = useMovimentoReduzido();
-  const paleta = paletaGrafico(estado);
+  const paleta = paletaGrafico(estado, useTemaEscuro());
   if (!dados.length) return <p className="py-10 text-center text-sm text-muted-foreground">{vazio}</p>;
 
   const linhas = dados.map((d) => ({ ...d, rotuloCompleto: d.rotulo, rotulo: curto(d.rotulo) }));
-  const largura = Math.max(dados.length * (series.length > 1 ? 72 : 56), 320);
-  const inclinar = dados.length > 6;
+  const deitadas = dados.length > LIMITE_VERTICAL;
+  const largura = Math.max(dados.length * (series.length > 1 ? 72 : 56), 280);
+  const inclinar = dados.length > 5;
   const maximo = Math.max(1, ...dados.flatMap((d) => series.map((s) => Number(d[s.chave] ?? 0))));
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <Legenda series={series} paleta={paleta} forma="barra" />
         <AlternarTabela tabela={tabela} aoAlternar={() => setTabela(!tabela)} />
       </div>
       {tabela ? (
         <Tabela linhas={linhas} series={series} rotuloDaLinha={rotuloDaLinha} formatar={formatar} />
+      ) : deitadas ? (
+        <BarrasDeitadas dados={dados} series={series} estado={estado} formatar={formatar} />
       ) : (
         <div className="overflow-x-auto">
           <div style={{ minWidth: largura, height: altura + (inclinar ? 40 : 0) }}>
@@ -281,7 +353,7 @@ export function BarrasVerticais({
                 />
                 <YAxis allowDecimals={false} domain={[0, maximo]} tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: paleta.textoSuave }} />
                 {estado === "ativo" && (
-                  <Tooltip cursor={{ fill: "rgba(1,40,115,0.06)" }} content={<Dica formatar={formatar} />} />
+                  <Tooltip cursor={{ fill: paleta.grade, fillOpacity: 0.25 }} content={<Dica formatar={formatar} />} />
                 )}
                 {series.map((s) => (
                   <Bar
@@ -326,7 +398,7 @@ export function RadarDeNiveis({
   altura?: number;
 }) {
   const reduzido = useMovimentoReduzido();
-  const paleta = paletaGrafico("ativo");
+  const paleta = paletaGrafico("ativo", useTemaEscuro());
   const dados = eixos.map((e) => ({ ...e, rotuloCompleto: e.rotulo, rotulo: curto(e.rotulo, 18) }));
   const formatar = (n: number) => (n ? ANEIS[n] : "nada ainda");
   return (

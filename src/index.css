@@ -102,62 +102,58 @@ All colors MUST be HSL.
     --color-score-light-blue: 215 80% 75%;
   }
 
+  /* Tema escuro (docs/identidade-visual.md). Os pares de texto têm 4,5:1 ou
+     mais: valores conferidos em src/shared/ui/contraste.ts (TOKENS_ESCURO).
+     Cobre só em fundos, bordas de destaque e foco; nunca em texto. */
   .dark {
-  --background: 227 60% 9%;
-  --foreground: 0 0% 100%; /* Todo texto branco */
+    --background: 227 60% 9%;
+    --foreground: 0 0% 100%;
 
-  --card: 227 50% 15%;
-  --card-foreground: 0 0% 100%;
+    --card: 228 45% 14%;
+    --card-foreground: 0 0% 100%;
 
-  --popover: 227 50% 15%;
-  --popover-foreground: 0 0% 100%;
+    --popover: 228 45% 14%;
+    --popover-foreground: 0 0% 100%;
 
-  /* Laranja de destaque principal: #E89F7D (24, 72%, 70%) */
-  --primary: 24 72% 70%;
-  --primary-foreground: 0 0% 100%;
-  --primary-light: 24 72% 80%;
+    /* Azul claro da escala escura dos gráficos (#8BB4FE), com texto noite. */
+    --primary: 219 98% 77%;
+    --primary-foreground: 227 60% 9%;
+    --primary-light: 219 98% 85%;
 
-  /* Títulos, subtítulos, ícones, status, perfil, liderados: #E89F7D */
-  --secondary: 24 72% 70%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 24 72% 70%;
-  --muted-foreground: 0 0% 100%;
-  --accent: 24 72% 70%;
-  --accent-foreground: 0 0% 100%;
-  --icon-color: 24 72% 70%;
+    --secondary: 228 35% 20%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 228 35% 20%;
+    --muted-foreground: 90 2% 81%;
+    --accent: 228 35% 20%;
+    --accent-foreground: 0 0% 100%;
 
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 100%;
-  --destructive-muted: 0 70% 65%;
+    --destructive: 4 93% 69%;
+    --destructive-foreground: 227 60% 9%;
+    --destructive-muted: 0 70% 65%;
 
-  --border: 24 72% 70%;
-  --input: 24 72% 70%;
-  --ring: 24 72% 70%;
+    --border: 228 30% 26%;
+    --input: 228 30% 26%;
+    --ring: 21 58% 71%;
 
-    /* Sidebar: laranja como cor de destaque */
-    --sidebar-background: 227 60% 9%;
+    --sidebar-background: 228 45% 14%;
     --sidebar-foreground: 0 0% 100%;
-    --sidebar-primary: 21 90% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 21 60% 40%;
+    --sidebar-primary: 219 98% 77%;
+    --sidebar-primary-foreground: 227 60% 9%;
+    --sidebar-accent: 228 35% 20%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 21 60% 40%;
-    --sidebar-ring: 21 90% 55%;
+    --sidebar-border: 228 30% 26%;
+    --sidebar-ring: 21 58% 71%;
 
-    /* Paleta laranja para cargos */
     --accent-orange-light: 21 40% 80%;
     --accent-orange-default: 21 58% 71%;
     --accent-orange-dark: 21 70% 60%;
     --accent-orange-darker: 21 80% 50%;
     --accent-orange-deep: 21 90% 40%;
 
-    /* NOVAS CORES PARA QUADRANTE M1 e M2 (Dark Mode - Ajustadas para serem mais fortes) */
     --color-m1-weak: 0 84% 50%;
     --color-m2-weak: 45 93% 40%;
-
-    /* New Score Colors (Dark Mode) */
-    --color-score-blue-gray: 21 60% 40%; /* Laranja escuro para score */
-    --color-score-light-blue: 21 90% 65%; /* Laranja claro para score */
+    --color-score-blue-gray: 215 20% 65%;
+    --color-score-light-blue: 215 80% 75%;
   }
 }
 
@@ -237,6 +233,13 @@ All colors MUST be HSL.
   --tema-ativo-texto: 0 0% 100%;
   --tema-traco: 227 60% 9%;
   --tema-brilho: 219 98% 23%;
+}
+
+/* No escuro, o tema do liderado (noite) clareia um pouco para a barra não sumir no fundo. */
+.dark [data-perfil="liderado"],
+[data-perfil="liderado"].dark {
+  --tema: 228 54% 16%;
+  --tema-2: 228 54% 24%;
 }
 
 /* Sobre o tema cobre, o botão de destaque vira noite com texto branco. */

@@ -39,6 +39,7 @@ A função de visibilidade aplica esta tabela. "Time" = só pessoas do time que 
 | Relatório de estágio | sim (Lei 11.788, art. 9º, VII) | sim | sim | não | não |
 | Card de habilidades e figurinha | sim | sim | sim | não | sim, se a pessoa não saiu da busca |
 | Quem viu ou guardou a figurinha | sim | não | não | não | não |
+| Foto de perfil (decisão de 9/12/2026: toda a empresa; só a própria pessoa troca) | sim | sim | sim | sim | sim |
 | Resumo executivo | não | prévia do próprio time | ? | sim, grupos com 5+ | não |
 | Registro de uso de IA | não | não | não | não | não (só a equipe técnica) |
 

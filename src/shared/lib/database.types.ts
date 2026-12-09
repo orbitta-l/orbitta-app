@@ -2037,6 +2037,7 @@ export type Database = {
           email: string
           empresa_id: string
           entrou_em: string
+          foto_path: string | null
           id: string
           nome: string
           primeiro_acesso: boolean
@@ -2054,6 +2055,7 @@ export type Database = {
           email: string
           empresa_id: string
           entrou_em?: string
+          foto_path?: string | null
           id?: string
           nome: string
           primeiro_acesso?: boolean
@@ -2070,6 +2072,7 @@ export type Database = {
           email?: string
           empresa_id?: string
           entrou_em?: string
+          foto_path?: string | null
           id?: string
           nome?: string
           primeiro_acesso?: boolean
@@ -2868,7 +2871,7 @@ export type Database = {
       abrir_ciclo_agora: { Args: { p_pessoa: string }; Returns: undefined }
       album_da_empresa: {
         Args: Record<PropertyKey, never>
-        Returns: { pessoa_id: string; nome: string; cargo: string | null; conquistas: Json; guardada: boolean }[]
+        Returns: { pessoa_id: string; nome: string; cargo: string | null; conquistas: Json; guardada: boolean; foto_path: string | null }[]
       }
       ver_figurinha: { Args: { p_pessoa: string }; Returns: undefined }
       guardar_figurinha: { Args: { p_pessoa: string; p_guardar?: boolean }; Returns: undefined }
@@ -2926,6 +2929,7 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      definir_minha_foto: { Args: { p_tem_foto: boolean }; Returns: string }
       get_usuario_id_from_auth_uid_definer: {
         Args: { p_auth_uid: string }
         Returns: number

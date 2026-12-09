@@ -12,6 +12,8 @@ import {
   type Nivel,
   type NivelGeral,
 } from "./painel";
+import type { EvidenciaDoLiderado } from "./graficosDoLiderado";
+import type { EtapaDaTrilha } from "./trilhaEspacial";
 
 export interface RegistroDoQuadro {
   id: string;
@@ -166,7 +168,7 @@ export interface Evidencia {
 
 export async function carregarFicha(pessoaId: string) {
   const [pessoa, maturidade, evidencias, registros, barreiras] = await Promise.all([
-    db.from("pessoas").select("id, nome, email, vinculo, cargos(nome)").eq("id", pessoaId).maybeSingle(),
+    db.from("pessoas").select("id, nome, email, vinculo, foto_path, cargos(nome)").eq("id", pessoaId).maybeSingle(),
     db
       .from("maturidade_calculos")
       .select("pessoa_id, nivel, nivel_tecnico, nivel_comportamental, prontidao_pct, por_competencia, calculado_em")
@@ -208,23 +210,23 @@ export type FichaLiderado = Awaited<ReturnType<typeof carregarFicha>>;
 
 /** Tela inicial do liderado: só o que é dele (sem números de maturidade, regra 11). */
 export async function carregarMinhaEstrela(pessoaId: string) {
-  const [auto, evidencias, registros, barreiras] = await Promise.all([
+  const [auto, evidencias, registros, barreiras, etapas] = await Promise.all([
     db.from("autoavaliacoes").select("status").eq("pessoa_id", pessoaId).eq("ciclo", "inicial").maybeSingle(),
     db
       .from("evidencias")
-      .select("id, competencia_id, tecnologia, tipo, forca, nivel, descricao, url_origem, criado_em, competencias(nome)")
+      .select("id, competencia_id, tecnologia, tipo, forca, nivel, descricao, url_origem, criado_em, competencias(nome, especializacoes(nome))")
       .eq("pessoa_id", pessoaId)
       .neq("tipo", "autoavaliacao")
       .order("criado_em", { ascending: false }),
-    db.from("registros_card").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("atualizado_em", { ascending: false }),
+    db.from("registros_card").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("criado_em", { ascending: false }),
     db.from("barreiras").select("id, escopo, pessoa_id, tecnologia, pessoas_afetadas, status").eq("pessoa_id", pessoaId),
+    db.from("etapas").select("id, tecnologia, status, passo, prioridade, comprovada_em, criado_em").eq("pessoa_id", pessoaId),
   ]);
   return {
     autoavaliacaoConcluida: garantirOpcional(auto, "Não foi possível carregar a sua autoavaliação")?.status === "concluida",
-    evidencias: garantir(evidencias, "Não foi possível carregar as suas evidências") as unknown as (Evidencia & {
-      competencias: { nome: string } | null;
-    })[],
+    evidencias: garantir(evidencias, "Não foi possível carregar as suas evidências") as unknown as EvidenciaDoLiderado[],
     registros: (garantir(registros, "Não foi possível carregar os seus cards") as unknown as LinhaRegistro[]).map(paraRegistro),
     barreiras: garantir(barreiras, "Não foi possível carregar as suas rotas") as Barreira[],
+    etapas: garantir(etapas, "Não foi possível carregar a sua trilha") as EtapaDaTrilha[],
   };
 }

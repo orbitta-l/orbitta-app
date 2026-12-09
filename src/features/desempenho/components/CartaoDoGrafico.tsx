@@ -33,6 +33,7 @@ export function CartaoDoGrafico({
   arquivo,
   children,
   className,
+  preencher = false,
 }: {
   titulo: string;
   descricao?: string;
@@ -42,12 +43,14 @@ export function CartaoDoGrafico({
   arquivo: string;
   children: ReactNode;
   className?: string;
+  /** Ocupa a altura toda da célula da grade; o conteúdo estica junto. */
+  preencher?: boolean;
 }) {
   const [tabela, setTabela] = useState(false);
   const caixa = useRef<HTMLElement>(null);
 
   return (
-    <section ref={caixa} aria-label={titulo} className={cn("rounded-2xl border bg-card p-5 sm:p-6", className)}>
+    <section ref={caixa} aria-label={titulo} className={cn("min-w-0 rounded-2xl border bg-card p-4 sm:p-6", preencher && "flex h-full flex-col", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="flex items-center gap-2 font-subtitulo text-lg">
@@ -68,7 +71,7 @@ export function CartaoDoGrafico({
           </Button>
         </div>
       </div>
-      <div className="mt-4">
+      <div className={cn("mt-4", preencher && "flex flex-1 flex-col")}>
         {tabela ? (
           linhas.length ? (
             <div className="overflow-x-auto">
@@ -112,6 +115,7 @@ export function BarrasHorizontais({
   aoClicar,
   selecionada,
   vazio,
+  limite,
 }: {
   barras: BarraHorizontal[];
   maximo: number;
@@ -120,7 +124,10 @@ export function BarrasHorizontais({
   aoClicar?: (chave: string) => void;
   selecionada?: string | null;
   vazio: string;
+  /** Mostra só as primeiras, com um botão para ver todas. */
+  limite?: number;
 }) {
+  const [todas, setTodas] = useState(false);
   if (!barras.length) return <p className="py-6 text-center text-sm text-muted-foreground">{vazio}</p>;
   const largura = (v: number) => `${Math.max(0, Math.min(100, (v / (maximo || 1)) * 100))}%`;
   return (
@@ -136,7 +143,7 @@ export function BarrasHorizontais({
         </ul>
       )}
       <ul className="space-y-3">
-        {barras.map((b) => {
+        {(limite && !todas ? barras.slice(0, limite) : barras).map((b) => {
           const dica = `${b.rotulo}: ${series[0].nome} ${formatar(b.valor)}${b.valor2 !== undefined && series[1] ? `, ${series[1].nome} ${formatar(b.valor2)}` : ""}`;
           const conteudo = (
             <>
@@ -149,12 +156,12 @@ export function BarrasHorizontais({
                 </span>
               </span>
               <span className="mt-1 block space-y-0.5" aria-hidden="true">
-                <span className="block h-2 rounded-full bg-muted">
-                  <span className="block h-2 rounded-full" style={{ width: largura(b.valor), background: COR_SERIE[1] }} />
+                <span className="block h-2.5 rounded-full bg-muted">
+                  <span className="block h-2.5 rounded-full" style={{ width: largura(b.valor), background: COR_SERIE[1] }} />
                 </span>
                 {b.valor2 !== undefined && (
-                  <span className="block h-2 rounded-full bg-muted">
-                    <span className="block h-2 rounded-full" style={{ width: largura(b.valor2), background: COR_SERIE[2] }} />
+                  <span className="block h-2.5 rounded-full bg-muted">
+                    <span className="block h-2.5 rounded-full" style={{ width: largura(b.valor2), background: COR_SERIE[2] }} />
                   </span>
                 )}
               </span>
@@ -179,6 +186,16 @@ export function BarrasHorizontais({
           );
         })}
       </ul>
+      {limite !== undefined && barras.length > limite && (
+        <button
+          type="button"
+          onClick={() => setTodas((t) => !t)}
+          aria-expanded={todas}
+          className="mt-4 rounded-lg px-2 py-1 text-sm font-medium text-primary outline-none hover:bg-primary/5 focus-visible:ring-2 focus-visible:ring-marca-cobre"
+        >
+          {todas ? `Mostrar só as ${limite} primeiras` : `Mostrar todas (${barras.length})`}
+        </button>
+      )}
     </div>
   );
 }

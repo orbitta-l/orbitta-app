@@ -31,6 +31,11 @@ describe("figurinha (RF29, regra 25)", () => {
     expect(f.destaques).toEqual(["Testes automatizados"]);
   });
 
+  it("leva o caminho da foto de perfil, ou null", () => {
+    expect(paraFigurinha({ ...linhas[0], foto_path: "e1/p1.webp" }).fotoPath).toBe("e1/p1.webp");
+    expect(paraFigurinha(linhas[0]).fotoPath).toBeNull();
+  });
+
   it("3 competências de destaque", () => {
     expect(paraFigurinha(linhas[1]).destaques).toEqual(["Containers e orquestração", "Desenvolvimento front-end", "Versionamento"]);
   });

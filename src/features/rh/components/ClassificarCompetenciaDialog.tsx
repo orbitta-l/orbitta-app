@@ -35,7 +35,7 @@ export function ClassificarCompetenciaDialog({
           size="sm"
           className={cn(
             "h-7 gap-1.5 px-2 text-xs",
-            semClassificacao ? "bg-[#FFFAEB] text-[#B54708] hover:bg-[#FEF0C7] hover:text-[#B54708]" : "text-muted-foreground",
+            semClassificacao ? "bg-[#FFFAEB] text-[#B54708] hover:bg-[#FEF0C7] hover:text-[#B54708] dark:bg-[#FDB022]/15 dark:text-[#FDB022] dark:hover:bg-[#FDB022]/25 dark:hover:text-[#FDB022]" : "text-muted-foreground",
           )}
         >
           <FolderTree className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />

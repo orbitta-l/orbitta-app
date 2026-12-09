@@ -120,7 +120,7 @@ function DetalheDoPerfil({
                   <span
                     className={cn(
                       "rounded-full px-2.5 py-1 text-xs font-medium",
-                      editavel ? "bg-marca-cobre/25 text-marca-preto" : "bg-primary text-primary-foreground",
+                      editavel ? "bg-marca-cobre/25 text-foreground" : "bg-primary text-primary-foreground",
                     )}
                   >
                     {editavel ? "Rascunho" : "Aprovado"} · versão {p.versao}

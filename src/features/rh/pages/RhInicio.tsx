@@ -1,4 +1,4 @@
-// Visão geral do RH, centro da navegação da área (sem barra lateral): faixa
+// Visão geral do RH, primeira tela da área (com barra lateral): faixa
 // baixa com a empresa e o progresso, a rota dos quatro passos como conteúdo
 // principal (cada passo abre a sua tela) e o que a plataforma precisa da empresa.
 

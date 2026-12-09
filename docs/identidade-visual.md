@@ -26,8 +26,20 @@ Os nomes no código, no banco e nos rótulos principais continuam os do [CONTEXT
 - **Brilho só sobe.** O brilho vem só de conquistas. Dificuldades, desafios e barreiras aparecem como texto e lista no painel do líder e deixam a estrela como está (regras 6 e 25).
 - **Imagens de perda ficam longe das pessoas.** Queda, colisão, estrela apagada, "fora de órbita" e buraco negro nunca representam um liderado.
 - **Visibilidade.** Maturidade e prontidão nunca viram tamanho, cor ou brilho de estrela em telas que o liderado ou outros líderes veem.
-- **Leveza.** O fundo estrelado é estático, em SVG ou CSS, sem canvas nem partículas. Transições duram até 300 ms, animam só `transform` e `opacity` e se desligam com `prefers-reduced-motion`. Nenhum efeito atrasa a primeira tela (RNF02).
+- **Leveza.** O fundo estrelado é estático, em SVG ou CSS, sem canvas nem partículas. Transições duram até 300 ms, animam só `transform` e `opacity` e se desligam com `prefers-reduced-motion`. Nenhum efeito atrasa a primeira tela (RNF02). Movimentos de ambiente (o ponto na órbita do cabeçalho, o brilho das estrelas e o foguete da trilha espacial) podem durar mais, porque não seguram nenhum conteúdo, e também param com `prefers-reduced-motion`.
 - **Contraste.** Texto fica sempre sobre uma cor sólida da tabela de combinações aprovadas, nunca direto sobre o fundo estrelado.
+
+### Trilha espacial do Início do liderado
+
+O topo do Início do liderado (`src/features/painel/components/TrilhaEspacial.tsx`) mostra a trilha como uma rota no espaço, de largura toda, sobre o degradê noite do tema.
+
+- A estrela do liderado fica no começo do caminho; cada etapa é um planeta, com as comprovadas primeiro (por data) e depois as abertas (por prioridade).
+- **Estados, sempre com texto:** comprovada é um planeta cobre cheio com o rótulo "comprovada"; a atual tem anel branco que pulsa devagar e o rótulo "agora: {passo}"; as próximas têm contorno tracejado em névoa e o rótulo "próxima". Nomes em branco, estados em névoa.
+- O trecho percorrido é contínuo em cobre; o que falta, tracejado em névoa.
+- Na entrada, um foguete em traço fino percorre o caminho até a etapa atual, uma vez, em cerca de 2,5 s. Com "reduzir movimento", ele já aparece parado e nada pisca.
+- Com mais de 7 etapas, a rota mostra 7, com a atual e as 3 anteriores, e conta as que ficaram de fora.
+- No celular, a rota vira uma linha do tempo vertical com os mesmos estados.
+- Cada planeta é um link para a trilha, com rótulo acessível ("JWT, etapa atual: Praticar") e foco em contorno cobre.
 
 ## Sem emojis
 
@@ -88,6 +100,19 @@ No tema claro, o texto é preto ou azul. Névoa (1,6:1) sobre branco fica só em
 
 Sobre o tema cobre, o botão de destaque vira noite com texto branco (classe `sobre-tema`). O fundo das páginas é uma névoa azulada clara (`hsl(220 33% 95%)`), e os cartões continuam brancos.
 
+**Tema escuro** (decisão da equipe em 9 dez. 2026). Segue o sistema por padrão e se troca no botão de lua da barra lateral ou em Configurações; a escolha fica salva no navegador (`orbitta-tema`). Tokens em `.dark` (`src/index.css`), com contraste testado em `src/shared/ui/contraste.test.ts`:
+
+| Token | Cor | Uso |
+|---|---|---|
+| fundo | noite `hsl(227 60% 9%)` | página |
+| cartão | `hsl(228 45% 14%)` | cartões e painéis |
+| texto | branco | texto principal |
+| texto suave | névoa `hsl(90 2% 81%)` | descrições e eixos |
+| primário | azul claro `hsl(219 98% 77%)`, texto noite | botões e links |
+| borda | `hsl(228 30% 26%)` | bordas e grade dos gráficos |
+
+No escuro, os gráficos usam a escala azul clara de `paletaGrafico(estado, escuro)` (`src/features/painel/estado.ts`), a grade `#2A3456` e os eixos em névoa. Cobre continua fora do texto.
+
 Componentes:
 - botão primário: fundo azul, texto branco;
 - botão de destaque: fundo cobre, texto preto;
@@ -126,7 +151,7 @@ As cores de estado ficam reservadas para estados e nunca viram série de gráfic
 - Textos, valores e legendas usam as cores de texto, nunca a cor da série.
 - Com 2 séries, legenda sempre visível. Todo gráfico tem dica ao passar o mouse e uma tabela alternativa.
 - Marcas finas, 2 px de espaço entre barras e pontas arredondadas de 4 px.
-- Filtros numa linha só, acima do gráfico que recortam (componentes em `src/features/painel/components/GraficosFiltraveis.tsx`). Com muitas barras, o gráfico rola na horizontal em vez de espremer.
+- Filtros numa linha só, acima do gráfico que recortam (componentes em `src/features/painel/components/GraficosFiltraveis.tsx`). Com mais de 8 barras, o gráfico vira barras deitadas, em ordem do maior para o menor, com as 10 primeiras e o botão "Mostrar todas" (`src/features/painel/barras.ts`); nunca rola na horizontal nem estica a página.
 
 ### Gráficos do painel
 
@@ -138,6 +163,9 @@ As cores de estado ficam reservadas para estados e nunca viram série de gráfic
 | Contagem por maturidade (em formação a M4) | Barras verticais na escala de intensidade; filtro de visão (geral, técnica, comportamental) |
 | Competências de um liderado (ficha) | Radar de 0 a 4 (anéis M1 a M4): comprovado na série 1, declarado na série 2 com traço tracejado; filtros de tipo, origem, categoria, especialização e competências; de 3 a 16 eixos; a lista por competência é a tabela do radar |
 | Matriz de competências do time | Grade de células na escala de intensidade, pessoas em ordem alfabética |
+| Início do liderado: ritmo de conquistas | Linha por mês: evidências do trabalho na série 1, etapas comprovadas na série 2 tracejada; filtro de período |
+| Início do liderado: dificuldade caindo | Linha de uma tecnologia por vez (filtro), eixo de 1 a 5 com as frases do registro e referência tracejada em 3; só para a própria pessoa, nunca baixa nível |
+| Início do liderado: onde você brilha | Barras horizontais de evidências do trabalho por área, série 1; ao tocar, a lista das evidências com link |
 | Progressão do liderado | Lista de etapas com marcação de concluída; sem número, sem medidor de porcentagem |
 | Alertas | Lista com ícone e rótulo de aviso, não gráfico |
 

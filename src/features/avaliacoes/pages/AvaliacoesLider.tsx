@@ -127,7 +127,7 @@ function Conteudo({ timeId }: { timeId: string }) {
         {s.aguardando.map((c) => {
           const atrasada = seloDoCiclo(c, hoje) === "Atrasada";
           return (
-            <li key={c.pessoa_id} className="flex items-center justify-between gap-3 py-3">
+            <li key={c.pessoa_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
               <div>
                 <p className="font-medium">{c.nome}</p>
                 <p className="text-xs text-muted-foreground">Ciclo {nomeDoCiclo(c.ciclo)} · aberto em {data(c.abre_em)} · prazo {data(c.prazo_em)}</p>
@@ -144,7 +144,7 @@ function Conteudo({ timeId }: { timeId: string }) {
 
       <Secao titulo="Concluídas" descricao="Último ciclo concluído de cada liderado." icone={ClipboardCheck} vazio="Nenhum ciclo concluído ainda." quantos={s.concluidas.length}>
         {s.concluidas.map((c) => (
-          <li key={c.pessoa_id} className="flex items-center justify-between gap-3 py-3">
+          <li key={c.pessoa_id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
             <div>
               <p className="font-medium">{c.nome}</p>
               <p className="text-xs text-muted-foreground">Ciclo {nomeDoCiclo(c.ciclo)} concluído em {data(c.concluido_em)}</p>

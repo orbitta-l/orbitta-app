@@ -135,7 +135,7 @@ export function ComparacaoDePerfis({ liderados }: { liderados: { id: string; nom
                   disabled={!marcado && escolhidos.length >= MAXIMO_COMPARACAO}
                   className={cn(
                     "rounded-full border px-3 py-1.5 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-marca-cobre disabled:opacity-40",
-                    marcado ? "border-marca-azul bg-marca-azul text-white" : "hover:border-marca-azul/50",
+                    marcado ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/50",
                   )}
                 >
                   {l.nome}
