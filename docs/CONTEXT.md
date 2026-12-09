@@ -66,8 +66,14 @@ _Evitar_: escala básico/intermediário/avançado, critério subjetivo
 Nível atual do liderado numa escala de M1 a M4, combinando competências técnicas e comportamentais em relação ao modelo de cargo. A parte técnica vem só de evidências (cards, etapas comprovadas, currículo, autoavaliação), sem avaliação manual do líder. Visível só ao líder técnico e ao RH; o liderado a recebe se pedir.
 _Evitar_: senioridade, nota geral
 
-**Avaliação comportamental semestral**:
-Avaliação das competências comportamentais do liderado feita pelo líder técnico uma vez por semestre, apoiada pela IA com as respostas da autoavaliação em situações e os registros de ajuda do semestre. Para estagiários, o mesmo ciclo pré-preenche o relatório de atividades exigido pela Lei do Estágio, que o líder revisa.
+**Avaliação comportamental trimestral**:
+Avaliação das competências comportamentais do liderado feita pelo líder técnico uma vez por trimestre, no ciclo de avaliação, apoiada pela IA com as respostas da autoavaliação em situações e os registros de ajuda. Para estagiários, o relatório de atividades exigido pela Lei do Estágio continua semestral e junta os dois ciclos do semestre, para o líder revisar ([ADR 0015](adr/0015-ciclo-trimestral-e-area-do-lider.md)).
+
+**Ciclo de avaliação**:
+Período trimestral em que o liderado faz a autoavaliação e o líder técnico faz a avaliação comportamental. O primeiro se chama "inicial"; ao concluir, o próximo fica agendado para 3 meses depois.
+
+**Notificação**:
+Aviso dentro da plataforma, no sino do cabeçalho, para a própria pessoa: ciclo aberto, autoavaliação concluída, avaliação pendente, alerta de desenvolvimento parado. Sem e-mail no MVP.
 _Evitar_: avaliação de desempenho anual, feedback 360
 
 **Prontidão para o próximo nível**:
@@ -91,7 +97,7 @@ Cards de habilidades de ex-colaboradores que autorizaram, na saída, ser lembrad
 _Evitar_: banco de currículos, base compartilhada
 
 **Autoavaliação guiada**:
-Questionário curto, com perguntas concretas tiradas do modelo de cargo, que o liderado responde ao entrar na empresa e depois a cada semestre.
+Questionário curto, com perguntas concretas tiradas do modelo de cargo, que o liderado responde ao entrar na empresa e depois a cada trimestre.
 _Evitar_: autoavaliação livre, nota de 1 a 5 por área
 
 ### Aprendizagem
