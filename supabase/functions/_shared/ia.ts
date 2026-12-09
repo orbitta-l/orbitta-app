@@ -8,10 +8,15 @@
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { ErroHttp } from "./erros.ts";
 import { removerEmojis } from "./dominio/texto.ts";
-import { criarGemini } from "./ia/gemini.ts";
+import { criarGemini, modeloDa } from "./ia/gemini.ts";
 import type { Fornecedor, Tarefa } from "./ia/tipos.ts";
 
 export type { Tarefa } from "./ia/tipos.ts";
+
+/** Nome do modelo que vai atender a tarefa, para a tela mostrar antes de gerar. */
+export function modeloPrevisto(tarefa: Tarefa): string {
+  return `gemini/${modeloDa(tarefa)}`;
+}
 
 interface PedidoJson {
   admin: SupabaseClient;
@@ -36,6 +41,11 @@ function fornecedor(): Fornecedor {
 
 /** Faz uma chamada à IA e devolve o JSON da resposta, já sem emojis. */
 export async function gerarJson(pedido: PedidoJson): Promise<unknown> {
+  return (await gerarJsonComModelo(pedido)).dados;
+}
+
+/** Como gerarJson, mas devolve também o modelo que respondeu (ex.: "gemini/gemini-3.8-flash"). */
+export async function gerarJsonComModelo(pedido: PedidoJson): Promise<{ dados: unknown; modelo: string }> {
   const ia = fornecedor();
   const resposta = await ia.gerar({
     tarefa: pedido.tarefa,
@@ -65,7 +75,7 @@ export async function gerarJson(pedido: PedidoJson): Promise<unknown> {
   }
 
   try {
-    return removerEmojis(JSON.parse(resposta.texto));
+    return { dados: removerEmojis(JSON.parse(resposta.texto)), modelo: `${ia.nome}/${resposta.modelo}` };
   } catch {
     throw new ErroHttp(502, "A resposta da IA veio num formato inesperado. Tente de novo.");
   }

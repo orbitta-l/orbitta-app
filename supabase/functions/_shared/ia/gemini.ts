@@ -31,7 +31,8 @@ interface RespostaGemini {
   modelVersion?: string;
 }
 
-function modeloDa(tarefa: Tarefa): string {
+/** Modelo do Gemini que atende a tarefa (o do segredo, se houver, ou o padrão). */
+export function modeloDa(tarefa: Tarefa): string {
   const variavel = tarefa === "extracao" ? "GEMINI_MODELO_EXTRACAO" : "GEMINI_MODELO_JULGAMENTO";
   return Deno.env.get(variavel) || MODELO_PADRAO[tarefa];
 }

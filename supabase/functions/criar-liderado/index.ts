@@ -14,6 +14,7 @@ servir("criar-liderado", { perfis: ["lider"] }, async ({ corpo, pessoa, admin })
   const cargoId = texto(corpo, "cargo_id", "o cargo");
   const vinculo = texto(corpo, "vinculo", "o vínculo");
   const usuarioJira = textoOpcional(corpo, "usuario_jira");
+  const categoriaId = textoOpcional(corpo, "categoria_id");
   if (!VINCULOS.includes(vinculo)) throw new ErroHttp(400, "Vínculo deve ser estagiário ou efetivo.");
 
   const { data: time } = await admin
@@ -24,21 +25,27 @@ servir("criar-liderado", { perfis: ["lider"] }, async ({ corpo, pessoa, admin })
     .maybeSingle();
   if (!time) throw new ErroHttp(403, "Você só cadastra liderados no seu time.");
 
-  const { data: modelo } = await admin
+  // Com a escada (ADR 0009), um degrau tem um modelo aprovado por perfil técnico.
+  let consulta = admin
     .from("modelos_cargo")
     .select("id")
     .eq("cargo_id", cargoId)
     .eq("empresa_id", pessoa.empresa_id)
-    .eq("status", "aprovado")
-    .maybeSingle();
-  if (!modelo) throw new ErroHttp(400, "Este cargo ainda não tem modelo aprovado pelo RH.");
+    .eq("status", "aprovado");
+  if (categoriaId) consulta = consulta.eq("categoria_id", categoriaId);
+  const { data: modelos } = await consulta.limit(1);
+  if (!modelos?.length) {
+    throw new ErroHttp(400, categoriaId
+      ? "Este cargo ainda não tem modelo aprovado para este perfil técnico."
+      : "Este cargo ainda não tem modelo aprovado pelo RH.");
+  }
 
   const conta = await criarConta(admin, {
     empresaId: pessoa.empresa_id,
     nome,
     email,
     perfil: "liderado",
-    extras: { vinculo, cargo_id: cargoId, usuario_jira: usuarioJira },
+    extras: { vinculo, cargo_id: cargoId, categoria_id: categoriaId, usuario_jira: usuarioJira },
   });
 
   const { error } = await admin
