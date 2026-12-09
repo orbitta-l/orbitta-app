@@ -14,7 +14,7 @@ vi.mock("@/hooks/use-toast", () => ({ toast: vi.fn() }));
 describe("ContaNoTopo (saída das áreas com barra lateral)", () => {
   beforeEach(() => reiniciarAuthFalso());
 
-  it("mostra o nome da pessoa e o botão Sair", () => {
+  it("mostra o nome da pessoa e o botão Sair", async () => {
     render(
       <MemoryRouter initialEntries={["/lider"]}>
         <Routes>
@@ -27,7 +27,21 @@ describe("ContaNoTopo (saída das áreas com barra lateral)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Sair" }));
     expect(authFalso.logout).toHaveBeenCalledTimes(1);
     // Volta para a página inicial (rota de verdade, sem simular a navegação).
-    expect(screen.getByText("Página inicial")).toBeInTheDocument();
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
+  });
+
+  it("mesmo se a saída falhar no servidor, volta para a página inicial", async () => {
+    authFalso.logout.mockRejectedValueOnce(new Error("rede fora"));
+    render(
+      <MemoryRouter initialEntries={["/lider"]}>
+        <Routes>
+          <Route path="/" element={<p>Página inicial</p>} />
+          <Route path="/lider" element={<ContaNoTopo />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Sair" }));
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
   });
 
   it("compacto (celular): só o ícone, com nome acessível", () => {

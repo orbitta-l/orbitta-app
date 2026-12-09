@@ -34,12 +34,12 @@ describe("PerfilEmpresa", () => {
     expect(screen.getByText("bruna@nebula.example")).toBeInTheDocument();
   });
 
-  it("o botão Sair fica visível e encerra a sessão", () => {
+  it("o botão Sair fica visível e encerra a sessão", async () => {
     renderizar();
     fireEvent.click(screen.getByRole("button", { name: "Sair" }));
     expect(authFalso.logout).toHaveBeenCalledTimes(1);
     // Volta para a página inicial (rota de verdade, sem simular a navegação).
-    expect(screen.getByText("Página inicial")).toBeInTheDocument();
+    expect(await screen.findByText("Página inicial")).toBeInTheDocument();
   });
 
   it("só mostra atalho para outra área quando a pessoa tem o perfil", () => {
