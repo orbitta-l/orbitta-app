@@ -16,12 +16,12 @@ _Evitar_: subordinado, colaborador, recurso
 
 ### Trabalho e diagnóstico
 
-**Bloco ORBITTA**:
-Texto formatado na descrição de cada card, sem campos novos, para funcionar em qualquer ferramenta de board (Jira, Azure DevOps, Trello e similares). Tem as linhas descrição e prioridade (scrum master e liderado), tecnologias, dificuldade e barreira (liderado, durante o desenvolvimento).
-_Evitar_: formulário, campos customizados
+**Registro do card**:
+O que o liderado registra sobre um card dentro do ORBITTA, na tela Meus cards: tecnologias usadas, dificuldade, barreira e ajuda. Um registro por card, atualizável durante o desenvolvimento e fechado quando o card é concluído. Do quadro (Jira e similares) o ORBITTA só lê chave, link, título, responsável e status ([ADR 0014](adr/0014-registro-do-card-no-orbitta.md); antes era o bloco ORBITTA na descrição do card).
+_Evitar_: bloco ORBITTA, formulário, avaliação, nota
 
 **Registro de dificuldade**:
-A linha "dificuldade" do bloco ORBITTA, preenchida pelo próprio liderado durante o desenvolvimento: nota de 1 a 5, atualizável, com texto curto opcional (sugerido quando a nota for 4 ou 5). Alimenta as trilhas e nunca reduz a prontidão do liderado.
+A dificuldade do registro do card, informada pelo próprio liderado durante o desenvolvimento: nota de 1 a 5, atualizável, com texto curto opcional (sugerido quando a nota for 4 ou 5). Alimenta as trilhas e nunca reduz a prontidão do liderado.
 _Evitar_: parecer, feedback, avaliação
 
 **Desafio individual**:
@@ -33,7 +33,7 @@ Dificuldade que se repete nos registros de vários liderados do mesmo time; just
 _Evitar_: problema do time, gargalo
 
 **Barreira**:
-Obstáculo causado pela empresa ou pela infraestrutura, não pelo liderado, registrado pelo liderado na linha "barreira" do bloco, numa lista padrão: nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro (texto livre). Não indica necessidade de aprendizagem; quem resolve é a empresa ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md); antes chamada impedimento externo).
+Obstáculo causado pela empresa ou pela infraestrutura, não pelo liderado, registrado pelo liderado no registro do card, numa lista padrão: nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro (texto livre). Não indica necessidade de aprendizagem; quem resolve é a empresa ([ADR 0011](adr/0011-barreira-e-obstaculo-externo.md); antes chamada impedimento externo).
 _Evitar_: impedimento externo, bloqueio, dificuldade
 
 **Resumo executivo**:

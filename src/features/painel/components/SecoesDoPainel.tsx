@@ -148,7 +148,7 @@ export function ImpedimentosDoTime({
   const dados = useMemo(() => {
     const desde = periodo ? Date.now() - Number(periodo) * 86_400_000 : 0;
     return impedimentosPorCategoria(
-      registros.filter((r) => (!pessoa || r.pessoa_id === pessoa) && (!desde || new Date(r.lido_em).getTime() >= desde)),
+      registros.filter((r) => (!pessoa || r.pessoa_id === pessoa) && (!desde || new Date(r.atualizado_em).getTime() >= desde)),
     );
   }, [registros, periodo, pessoa]);
   const ordenados = [...liderados].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -168,6 +168,21 @@ export function ImpedimentosDoTime({
         vazio="Nenhuma barreira nos cards deste filtro."
         altura={240}
       />
+      {/* Tempo travado (RF15): da marcação da barreira até voltar para "nenhuma" ou o card ser concluído. */}
+      {dados.some((i) => i.dias > 0) && (
+        <dl className="mt-4 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+          {dados
+            .filter((i) => i.dias > 0)
+            .map((i) => (
+              <div key={i.categoria} className="flex justify-between gap-4 border-b py-1.5">
+                <dt className="text-muted-foreground">{i.rotulo}</dt>
+                <dd className="font-medium">
+                  {i.dias.toLocaleString("pt-BR")} {i.dias === 1 ? "dia travado" : "dias travados"}
+                </dd>
+              </div>
+            ))}
+        </dl>
+      )}
     </>
   );
 }

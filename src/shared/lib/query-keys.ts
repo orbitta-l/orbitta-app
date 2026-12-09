@@ -29,4 +29,8 @@ export const chaves = {
   // Trilha e comprovação (RF18 a RF20)
   trilhas: ["trilha"] as const,
   trilha: (pessoaId: string) => ["trilha", pessoaId] as const,
+  // Registro do card (ADR 0014)
+  meusCards: ["cards", "meus"] as const,
+  catalogoTecnologias: ["tecnologias"] as const,
+  colegas: ["time", "colegas"] as const,
 };

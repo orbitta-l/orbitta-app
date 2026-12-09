@@ -1,42 +1,19 @@
-// RF03 a RF06, RF14, RF15: "sincronizar agora" do líder.
+// RF03, RF15, RF20 (ADR 0014): "sincronizar agora" do líder.
 // Lê, só com leitura, os cards do projeto do time no Jira (todos na primeira
-// vez; depois, os alterados desde a última sincronização), lê o bloco ORBITTA,
-// extrai com a IA o tema das dificuldades 4 e 5 (o texto bruto não é guardado),
-// grava registros e evidências, recalcula barreiras e maturidade.
-// Uma falha num card não interrompe os outros; tudo fica em sincronizacoes.
+// vez; depois, os alterados desde a última sincronização) e grava de cada um
+// só chave, link, título, responsável, status e data de conclusão. Não lê a
+// descrição: o liderado registra o card no ORBITTA (registrar-card). No fim,
+// fecha as barreiras dos cards concluídos, grava as evidências de registros que
+// ainda não têm (os do seed), recalcula desafios e confere a comprovação de etapas.
+// Uma falha não interrompe os outros cards; tudo fica em sincronizacoes.
 
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { servir } from "../_shared/handler.ts";
 import { ErroHttp, erroDoBanco } from "../_shared/erros.ts";
-import { gerarJson } from "../_shared/ia.ts";
-import { tempoRestanteMs } from "../_shared/prazo.ts";
-import { modeloDaPessoa, type ModeloDaPessoa, recalcularMaturidade } from "../_shared/carreira.ts";
+import { recalcularMaturidade } from "../_shared/carreira.ts";
 import { type CardJira, contaJiraPorEmail, credenciaisJira, lerCardsDoProjeto } from "../_shared/jira.ts";
-import { textoDoAdf } from "../_shared/dominio/adf.ts";
-import { type BlocoLido, lerBloco } from "../_shared/dominio/bloco.ts";
-import { competenciasDaTecnologia, normalizarTecnologia, type TecnologiaCatalogo } from "../_shared/dominio/tecnologias.ts";
-import { detectarBarreiras } from "../_shared/dominio/diagnostico.ts";
-import { FORCA } from "../_shared/dominio/maturidade.ts";
+import { cardDoJira } from "../_shared/dominio/registro.ts";
+import { fecharBarreirasDosConcluidos, processarRegistrosSemEvidencia, recalcularDesafiosDoTime } from "../_shared/registro.ts";
 import { atualizarTrilhas } from "../_shared/trilha.ts";
-
-const SISTEMA_EXTRACAO = `Você lê frases curtas em que um liderado conta a dificuldade que teve num card.
-Para cada frase, devolva o tema da dificuldade em até 6 palavras (ex.: "mock de serviço externo", "volumes do Docker") e a tecnologia relacionada, escolhida entre as tecnologias do card.
-Não repita a frase, não cite pessoas. Português do Brasil, sem emojis.`;
-
-const ESQUEMA_EXTRACAO = {
-  type: "object",
-  properties: {
-    itens: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { chave: { type: "string" }, tema: { type: "string" }, tecnologia: { type: "string" } },
-        required: ["chave", "tema", "tecnologia"],
-      },
-    },
-  },
-  required: ["itens"],
-};
 
 interface Membro {
   pessoaId: string;
@@ -67,34 +44,6 @@ async function mapaDeResponsaveis(cred: NonNullable<ReturnType<typeof credenciai
     }
   }
   return mapa;
-}
-
-async function extrairTemas(
-  admin: SupabaseClient,
-  empresaId: string,
-  itens: { chave: string; texto: string; tecnologias: string[] }[],
-): Promise<Map<string, { tema: string; tecnologia: string }>> {
-  const temas = new Map<string, { tema: string; tecnologia: string }>();
-  if (!itens.length || tempoRestanteMs() < 40_000) return temas;
-  try {
-    const json = (await gerarJson({
-      admin,
-      empresaId,
-      funcionalidade: "extrator-bloco",
-      tarefa: "extracao",
-      sistema: SISTEMA_EXTRACAO,
-      mensagem: itens.map((i) => `- chave ${i.chave} | tecnologias: ${i.tecnologias.join(", ")} | frase: ${i.texto}`).join("\n"),
-      esquema: ESQUEMA_EXTRACAO,
-      maxTokens: 4000,
-    })) as { itens?: { chave?: string; tema?: string; tecnologia?: string }[] };
-    for (const item of json.itens ?? []) {
-      if (item.chave && item.tema) temas.set(item.chave, { tema: item.tema.slice(0, 80), tecnologia: item.tecnologia ?? "" });
-    }
-  } catch (erro) {
-    // RF05: falha da IA deixa o registro sem tema, sem quebrar a sincronização.
-    console.error(`sincronizar-jira: extração sem IA (${erro instanceof Error ? erro.message : erro})`);
-  }
-  return temas;
 }
 
 servir("sincronizar-jira", { perfis: ["lider"] }, async ({ corpo, pessoa, admin }) => {
@@ -139,166 +88,39 @@ servir("sincronizar-jira", { perfis: ["lider"] }, async ({ corpo, pessoa, admin 
     });
     const responsaveis = await mapaDeResponsaveis(cred, membros, cardsJira);
 
-    const { data: catalogo } = await admin.from("tecnologias").select("nome, apelidos, palavras_competencia");
-    const tecnologias = (catalogo ?? []) as TecnologiaCatalogo[];
-
-    // 1. Ler os blocos (código, sem IA). Um card com problema não para os outros.
-    const lidos: { card: CardJira; pessoaId: string | null; bloco: BlocoLido; tecs: string[] }[] = [];
+    // 1. Cards: chave, link, título, responsável, status e data de conclusão.
+    const linhas: ReturnType<typeof cardDoJira>[] = [];
     for (const card of cardsJira) {
       try {
-        const bloco = lerBloco(textoDoAdf(card.fields.description));
-        const tecs = [...new Set(bloco.tecnologias.map((t) => normalizarTecnologia(t, tecnologias).nome))];
-        const pessoaId = card.fields.assignee ? responsaveis.get(card.fields.assignee.accountId) ?? null : null;
-        lidos.push({ card, pessoaId, bloco, tecs });
+        const responsavelId = card.fields.assignee ? responsaveis.get(card.fields.assignee.accountId) ?? null : null;
+        linhas.push(cardDoJira(card as CardJira, { base: cred.base, empresaId: pessoa.empresa_id, timeId: time.id, responsavelId }));
       } catch (erro) {
         erros.push({ card: card.key, mensagem: erro instanceof Error ? erro.message : "Falha ao ler o card." });
       }
     }
-
-    // 2. Cards: só a chave e o link.
-    const { data: cardsGravados, error: erroCards } = lidos.length
-      ? await admin
-          .from("cards")
-          .upsert(
-            lidos.map(({ card, pessoaId }) => ({
-              empresa_id: pessoa.empresa_id,
-              time_id: time.id,
-              chave_externa: card.key,
-              url: `${cred.base}/browse/${card.key}`,
-              responsavel_id: pessoaId,
-              atualizado_na_origem: card.fields.updated ?? null,
-            })),
-            { onConflict: "time_id,chave_externa" },
-          )
-          .select("id, chave_externa, url")
-      : { data: [], error: null };
-    erroDoBanco(erroCards, "Não foi possível gravar os cards");
-    const idDoCard = new Map((cardsGravados ?? []).map((c) => [c.chave_externa, c]));
-
-    // 3. Tema das dificuldades 4 e 5 (IA, tarefa de extração), em um pedido só.
-    const temas = await extrairTemas(
-      admin,
-      pessoa.empresa_id,
-      lidos
-        .filter(({ bloco }) => (bloco.dificuldade ?? 0) >= 4 && bloco.textoDificuldade)
-        .map(({ card, bloco, tecs }) => ({ chave: card.key, texto: bloco.textoDificuldade!.slice(0, 300), tecnologias: tecs })),
-    );
-
-    // 4. Registros do bloco: o extraído, sem o texto bruto.
-    const registros = lidos.flatMap(({ card, pessoaId, bloco, tecs }) => {
-      const gravado = idDoCard.get(card.key);
-      if (!gravado) return [];
-      return [{
-        empresa_id: pessoa.empresa_id,
-        card_id: gravado.id,
-        time_id: time.id,
-        pessoa_id: pessoaId,
-        prioridade: bloco.prioridade,
-        tecnologias: tecs,
-        dificuldade: bloco.dificuldade,
-        tema_dificuldade: temas.get(card.key)?.tema ?? null,
-        impedimento: bloco.impedimento,
-        impedimento_outro: bloco.impedimentoOutro,
-        bloco_encontrado: bloco.encontrado,
-        bloco_valido: bloco.valido,
-        avisos: bloco.avisos,
-        lido_em: new Date().toISOString(),
-      }];
-    });
-    if (registros.length) {
-      const { error } = await admin.from("registros_bloco").upsert(registros, { onConflict: "card_id" });
-      erroDoBanco(error, "Não foi possível gravar os registros do bloco");
+    if (linhas.length) {
+      const { error } = await admin.from("cards").upsert(linhas, { onConflict: "time_id,chave_externa" });
+      erroDoBanco(error, "Não foi possível gravar os cards");
     }
 
-    // 5. Evidências de card: uma por competência ligada à tecnologia; sem competência no modelo, fica a tecnologia.
-    const modelos = new Map<string, ModeloDaPessoa | null>();
-    for (const pessoaId of new Set(lidos.map((l) => l.pessoaId).filter((p): p is string => !!p))) {
-      modelos.set(pessoaId, await modeloDaPessoa(admin, pessoaId));
-    }
-    const idsCards = lidos.map((l) => idDoCard.get(l.card.key)?.id).filter((id): id is string => !!id);
-    if (idsCards.length) {
-      const { error } = await admin.from("evidencias").delete().eq("origem_tipo", "card").in("origem_id", idsCards);
-      erroDoBanco(error, "Não foi possível atualizar as evidências");
-    }
-    const evidencias = lidos.flatMap(({ card, pessoaId, bloco, tecs }) => {
-      const gravado = idDoCard.get(card.key);
-      if (!pessoaId || !gravado || !bloco.encontrado) return [];
-      const competencias = modelos.get(pessoaId)?.competencias ?? [];
-      return tecs.flatMap((tec) => {
-        const doCatalogo = tecnologias.find((t) => t.nome === tec);
-        const ligadas = doCatalogo ? competenciasDaTecnologia(doCatalogo, competencias) : [];
-        const base = {
-          empresa_id: pessoa.empresa_id,
-          pessoa_id: pessoaId,
-          tecnologia: tec,
-          tipo: "card",
-          forca: FORCA.card,
-          origem_tipo: "card",
-          origem_id: gravado.id,
-          url_origem: gravado.url,
-          descricao: `${tec} no card ${card.key}`,
-        };
-        const ids: (string | null)[] = ligadas.length ? ligadas : [null];
-        return ids.map((competencia_id) => ({ ...base, competencia_id }));
-      });
-    });
-    if (evidencias.length) {
-      const { error } = await admin.from("evidencias").insert(evidencias);
-      erroDoBanco(error, "Não foi possível gravar as evidências");
+    // 2. Barreiras dos cards concluídos: o tempo travado termina na conclusão (RF15).
+    let barreirasFechadas = 0;
+    try {
+      barreirasFechadas = await fecharBarreirasDosConcluidos(admin, time.id);
+    } catch (erro) {
+      erros.push({ card: "", mensagem: `Barreiras: ${erro instanceof Error ? erro.message : "falha ao fechar."}` });
     }
 
-    // 6. Barreiras do time inteiro, com todos os registros (não só os desta leitura).
-    const { data: todos } = await admin
-      .from("registros_bloco")
-      .select("pessoa_id, tecnologias, dificuldade, lido_em, cards(atualizado_na_origem)")
-      .eq("time_id", time.id)
-      .gte("dificuldade", 4)
-      .not("pessoa_id", "is", null);
-    const { individuais, doTime } = detectarBarreiras(
-      (todos ?? []).flatMap((r) =>
-        (r.tecnologias as string[]).map((tecnologia) => ({
-          pessoaId: r.pessoa_id as string,
-          tecnologia,
-          dificuldade: r.dificuldade as number,
-          data: new Date((r.cards as unknown as { atualizado_na_origem: string | null } | null)?.atualizado_na_origem ?? r.lido_em),
-        })),
-      ),
-    );
-    if (individuais.length) {
-      const { error } = await admin.from("barreiras").upsert(
-        individuais.map((b) => ({
-          empresa_id: pessoa.empresa_id,
-          escopo: "individual",
-          time_id: time.id,
-          pessoa_id: b.pessoaId,
-          tecnologia: b.tecnologia,
-        })),
-        { onConflict: "escopo,time_id,pessoa_id,tecnologia", ignoreDuplicates: true },
-      );
-      erroDoBanco(error, "Não foi possível gravar os desafios");
-    }
-    for (const b of doTime) {
-      const { data: existente } = await admin
-        .from("barreiras")
-        .select("id")
-        .eq("escopo", "time")
-        .eq("time_id", time.id)
-        .eq("tecnologia", b.tecnologia)
-        .is("pessoa_id", null)
-        .maybeSingle();
-      const { error } = existente
-        ? await admin.from("barreiras").update({ pessoas_afetadas: b.pessoas }).eq("id", existente.id)
-        : await admin.from("barreiras").insert({
-            empresa_id: pessoa.empresa_id,
-            escopo: "time",
-            time_id: time.id,
-            tecnologia: b.tecnologia,
-            pessoas_afetadas: b.pessoas,
-          });
-      erroDoBanco(error, "Não foi possível gravar o desafio do time");
+    // 3. Registros ainda sem evidência (seed da demonstração) e desafios do time (RF14).
+    let afetados: string[] = [];
+    try {
+      afetados = await processarRegistrosSemEvidencia(admin, pessoa.empresa_id, time.id);
+      await recalcularDesafiosDoTime(admin, pessoa.empresa_id, time.id);
+    } catch (erro) {
+      erros.push({ card: "", mensagem: `Registros: ${erro instanceof Error ? erro.message : "falha ao processar."}` });
     }
 
-    // 7. Trilhas (RF18 a RF20): cards novos comprovam etapas; barreiras novas viram etapas.
+    // 4. Trilhas (RF18 a RF20): cards concluídos com registro comprovam etapas.
     //    Uma falha aqui não desfaz a leitura do quadro.
     let trilhas: Awaited<ReturnType<typeof atualizarTrilhas>> | null = null;
     try {
@@ -308,23 +130,19 @@ servir("sincronizar-jira", { perfis: ["lider"] }, async ({ corpo, pessoa, admin 
       erros.push({ card: "", mensagem: `Trilhas: ${erro instanceof Error ? erro.message : "falha ao atualizar."}` });
     }
 
-    // 8. Maturidade de quem teve card lido ou etapa comprovada (só de quem já concluiu a primeira avaliação).
-    const recalcular = new Set([...modelos.keys(), ...(trilhas?.comprovaram ?? [])]);
-    for (const pessoaId of recalcular) await recalcularMaturidade(admin, pessoaId, pessoa.empresa_id);
+    // 5. Maturidade de quem ganhou evidência ou teve etapa comprovada (só de quem já concluiu a primeira avaliação).
+    for (const pessoaId of new Set([...afetados, ...(trilhas?.comprovaram ?? [])])) await recalcularMaturidade(admin, pessoaId, pessoa.empresa_id);
 
-    const blocosValidos = registros.filter((r) => r.bloco_valido).length;
     await admin
       .from("sincronizacoes")
-      .update({ fim: new Date().toISOString(), cards_lidos: lidos.length, blocos_validos: blocosValidos, erros, status: "concluida" })
+      .update({ fim: new Date().toISOString(), cards_lidos: linhas.length, erros, status: "concluida" })
       .eq("id", sinc!.id);
 
     return {
-      cards_lidos: lidos.length,
-      blocos_validos: blocosValidos,
-      avisos: registros.filter((r) => !r.bloco_valido).length,
-      barreiras_individuais: individuais.length,
-      barreiras_do_time: doTime.length,
-      sem_responsavel: lidos.filter((l) => !l.pessoaId).length,
+      cards_lidos: linhas.length,
+      concluidos: linhas.filter((l) => l.status === "concluido").length,
+      sem_responsavel: linhas.filter((l) => !l.responsavel_id).length,
+      barreiras_fechadas: barreirasFechadas,
       etapas_novas: trilhas?.etapas_novas ?? 0,
       etapas_comprovadas: trilhas?.etapas_comprovadas ?? 0,
       barreiras_superadas: trilhas?.barreiras_superadas ?? 0,

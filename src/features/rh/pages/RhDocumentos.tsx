@@ -1,6 +1,6 @@
 // Passo 1 do RH: envio dos documentos da empresa (RI01). Desenho de "mesa de
 // arquivos": cabeçalho claro com o que enviar, área de envio larga e os
-// documentos em blocos. Basta a missão e os valores.
+// documentos em cartões. Basta a missão e os valores.
 
 import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Circle, Clock, FileText, Trash2, TriangleAlert } from "lucide-react";

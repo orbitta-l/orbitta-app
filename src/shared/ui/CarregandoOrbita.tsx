@@ -6,12 +6,12 @@ import { cn } from "@/lib/utils";
 
 const TAMANHOS = {
   pagina: { caixa: "h-20 w-20", estrela: "h-5 w-5", planeta: "h-3 w-3" },
-  bloco: { caixa: "h-12 w-12", estrela: "h-3 w-3", planeta: "h-2 w-2" },
+  medio: { caixa: "h-12 w-12", estrela: "h-3 w-3", planeta: "h-2 w-2" },
 } as const;
 
 export function CarregandoOrbita({
   texto = "Carregando...",
-  tamanho = "bloco",
+  tamanho = "medio",
   className,
 }: {
   texto?: string;

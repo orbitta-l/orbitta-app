@@ -1,4 +1,4 @@
-// Tecnologias do bloco: normalização por apelidos ("reactjs" vira "React") e
+// Tecnologias do registro do card: normalização por apelidos ("reactjs" vira "React") e
 // ligação com as competências do modelo de cargo.
 
 import { normalizar } from "./texto.ts";

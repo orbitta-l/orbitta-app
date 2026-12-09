@@ -3,7 +3,7 @@
 // de D dias. Barreira do time: a mesma barreira em P pessoas. Os parâmetros
 // seguem a proposta do PRD (Decisões pendentes, item 5).
 
-import type { Impedimento } from "./bloco.ts";
+import type { Impedimento } from "./registro.ts";
 
 export const PARAMETROS_BARREIRA = { cards: 2, dias: 30, pessoas: 2 };
 

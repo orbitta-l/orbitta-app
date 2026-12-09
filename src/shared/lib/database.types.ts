@@ -317,32 +317,41 @@ export type Database = {
         Row: {
           atualizado_na_origem: string | null
           chave_externa: string
+          concluido_em: string | null
           criado_em: string
           empresa_id: string
           id: string
           responsavel_id: string | null
+          status: string
           time_id: string
+          titulo: string | null
           url: string
         }
         ComputedFields: never
         Insert: {
           atualizado_na_origem?: string | null
           chave_externa: string
+          concluido_em?: string | null
           criado_em?: string
           empresa_id: string
           id?: string
           responsavel_id?: string | null
+          status?: string
           time_id: string
+          titulo?: string | null
           url: string
         }
         Update: {
           atualizado_na_origem?: string | null
           chave_externa?: string
+          concluido_em?: string | null
           criado_em?: string
           empresa_id?: string
           id?: string
           responsavel_id?: string | null
+          status?: string
           time_id?: string
+          titulo?: string | null
           url?: string
         }
         Relationships: [
@@ -2061,83 +2070,86 @@ export type Database = {
         }
         Relationships: []
       }
-      registros_bloco: {
+      registros_card: {
         Row: {
-          avisos: string[]
-          bloco_encontrado: boolean
-          bloco_valido: boolean
+          ajudas: string[]
+          atualizado_em: string
           card_id: string
+          criado_em: string
           dificuldade: number | null
           empresa_id: string
           id: string
           impedimento: string | null
+          impedimento_ate: string | null
+          impedimento_desde: string | null
           impedimento_outro: string | null
-          lido_em: string
-          pessoa_id: string | null
-          prioridade: string | null
+          impedimento_registrado: string | null
+          pessoa_id: string
           tecnologias: string[]
           tema_dificuldade: string | null
           time_id: string
         }
         ComputedFields: never
         Insert: {
-          avisos?: string[]
-          bloco_encontrado: boolean
-          bloco_valido: boolean
+          ajudas?: string[]
+          atualizado_em?: string
           card_id: string
+          criado_em?: string
           dificuldade?: number | null
           empresa_id: string
           id?: string
           impedimento?: string | null
+          impedimento_ate?: string | null
+          impedimento_desde?: string | null
           impedimento_outro?: string | null
-          lido_em?: string
-          pessoa_id?: string | null
-          prioridade?: string | null
+          impedimento_registrado?: string | null
+          pessoa_id: string
           tecnologias?: string[]
           tema_dificuldade?: string | null
           time_id: string
         }
         Update: {
-          avisos?: string[]
-          bloco_encontrado?: boolean
-          bloco_valido?: boolean
+          ajudas?: string[]
+          atualizado_em?: string
           card_id?: string
+          criado_em?: string
           dificuldade?: number | null
           empresa_id?: string
           id?: string
           impedimento?: string | null
+          impedimento_ate?: string | null
+          impedimento_desde?: string | null
           impedimento_outro?: string | null
-          lido_em?: string
-          pessoa_id?: string | null
-          prioridade?: string | null
+          impedimento_registrado?: string | null
+          pessoa_id?: string
           tecnologias?: string[]
           tema_dificuldade?: string | null
           time_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "registros_bloco_card_id_fkey"
+            foreignKeyName: "registros_card_card_id_fkey"
             columns: ["card_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "cards"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "registros_bloco_empresa_id_fkey"
+            foreignKeyName: "registros_card_empresa_id_fkey"
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "registros_bloco_pessoa_id_fkey"
+            foreignKeyName: "registros_card_pessoa_id_fkey"
             columns: ["pessoa_id"]
             isOneToOne: false
             referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "registros_bloco_time_id_fkey"
+            foreignKeyName: "registros_card_time_id_fkey"
             columns: ["time_id"]
             isOneToOne: false
             referencedRelation: "times"
@@ -2245,7 +2257,6 @@ export type Database = {
       }
       sincronizacoes: {
         Row: {
-          blocos_validos: number
           cards_lidos: number
           empresa_id: string
           erros: NonNullable<Json>
@@ -2258,7 +2269,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          blocos_validos?: number
           cards_lidos?: number
           empresa_id: string
           erros?: NonNullable<Json>
@@ -2270,7 +2280,6 @@ export type Database = {
           time_id: string
         }
         Update: {
-          blocos_validos?: number
           cards_lidos?: number
           empresa_id?: string
           erros?: NonNullable<Json>
@@ -2728,6 +2737,10 @@ export type Database = {
       clear_first_login_flag: {
         Args: { p_auth_uid: string }
         Returns: undefined
+      }
+      colegas_do_time: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; nome: string }[]
       }
       compor_modelos: { Args: { p_empresa: string }; Returns: number }
       concluir_primeiro_acesso: {
