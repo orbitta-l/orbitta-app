@@ -184,7 +184,7 @@ function Formulario({ dados }: { dados: DadosComportamental }) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur md:left-60">
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur md:left-[var(--largura-barra)]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="h-2 w-40 overflow-hidden rounded-full bg-secondary" aria-hidden="true">

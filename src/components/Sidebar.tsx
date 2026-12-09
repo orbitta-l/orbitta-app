@@ -1,12 +1,31 @@
-import { Home, Users, ClipboardCheck, LogOut, Settings, Mail, FileText, ListChecks, Layers, UserPlus, Route, type LucideIcon } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
+import {
+  Home,
+  Users,
+  ClipboardCheck,
+  LogOut,
+  Settings,
+  Mail,
+  FileText,
+  ListChecks,
+  Layers,
+  UserPlus,
+  Route,
+  PanelLeftClose,
+  PanelLeftOpen,
+  type LucideIcon,
+} from "lucide-react";
+import { NavLink } from "react-router-dom";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { toast } from "@/hooks/use-toast";
 import { Logo } from "@/shared/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { Avatar, AvatarFallback } from "./ui/avatar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 import { getCargoNameById } from "@/utils/cargoUtils";
 import type { Perfil } from "@/features/auth/sessao";
+import { NOME_DO_PERFIL, iniciais, useSair } from "@/features/auth/useSair";
+import { useTemaDoPerfil } from "@/shared/ui/tema";
+import { CartaoLiderado } from "./CartaoLiderado";
 
 interface ItemMenu {
   to: string;
@@ -42,12 +61,8 @@ const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   diretoria: [],
 };
 
-const NOME_DO_PERFIL: Record<Perfil, string> = {
-  rh: "RH",
-  lider: "Líder técnico",
-  liderado: "Liderado",
-  diretoria: "Diretoria",
-};
+// Telas de entrada só ficam marcadas na própria rota, não nas filhas.
+const ROTAS_DE_ENTRADA = ["/dashboard-lider", "/rh", "/lider", "/liderado"];
 
 /** Órbitas em traço fino no rodapé da barra: só decoração, nada de texto por cima. */
 function OrbitaDecorativa() {
@@ -69,112 +84,177 @@ function OrbitaDecorativa() {
   );
 }
 
-const getInitials = (name: string) => {
-  if (!name) return "U";
-  return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-};
+const FOCO = "outline-none focus-visible:ring-2 focus-visible:ring-tema-texto/60";
+const INATIVO = "text-tema-texto/85 hover:bg-tema-texto/10 hover:text-tema-texto";
+const ATIVO = "bg-tema-ativo font-medium text-tema-ativo-texto shadow-sm";
+
+function classesDoItem(compacta: boolean, ativo = false) {
+  return cn(
+    "flex items-center text-sm transition-colors duration-200",
+    FOCO,
+    compacta ? "h-11 w-11 justify-center rounded-full" : "w-full gap-3 rounded-full px-4 py-2.5",
+    ativo ? ATIVO : INATIVO,
+  );
+}
+
+/** No modo compacto, o item só com ícone ganha o nome numa dica ao lado. */
+function ComDica({ compacta, rotulo, children }: { compacta: boolean; rotulo: string; children: ReactNode }) {
+  if (!compacta) return <>{children}</>;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="right">{rotulo}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function ItemDaBarra({ item, compacta, aoNavegar }: { item: ItemMenu; compacta: boolean; aoNavegar?: () => void }) {
+  return (
+    <ComDica compacta={compacta} rotulo={item.label}>
+      <NavLink
+        to={item.to}
+        onClick={aoNavegar}
+        end={ROTAS_DE_ENTRADA.includes(item.to)}
+        aria-label={compacta ? item.label : undefined}
+        className={({ isActive }) => classesDoItem(compacta, isActive)}
+      >
+        <item.icon className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+        {!compacta && <span>{item.label}</span>}
+      </NavLink>
+    </ComDica>
+  );
+}
 
 interface SidebarProps {
   /** "fixa": barra lateral do computador; "gaveta": dentro do menu do celular. */
   modo?: "fixa" | "gaveta";
   /** Chamado ao escolher um item (fecha o menu do celular). */
   aoNavegar?: () => void;
+  /** Só no modo "fixa": barra compacta, só com ícones. */
+  recolhida?: boolean;
+  /** Só no modo "fixa": alterna entre expandida e compacta. */
+  aoAlternar?: () => void;
 }
 
-export const Sidebar = ({ modo = "fixa", aoNavegar }: SidebarProps) => {
-  const navigate = useNavigate();
-  const { logout, profile, pessoa, perfis } = useAuth();
+export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar }: SidebarProps) => {
+  const { profile, pessoa, perfis } = useAuth();
+  const sair = useSair(aoNavegar);
+  const compacta = modo === "fixa" && recolhida;
+  const tema = useTemaDoPerfil();
 
-  const handleLogout = () => {
-    aoNavegar?.();
-    logout();
-    toast({
-      title: "Saindo...",
-      description: "Você foi desconectado com sucesso.",
-    });
-    navigate("/");
-  };
-  
   const userName = pessoa?.nome || profile?.nome || "Usuário";
-  const userEmail = pessoa?.email || profile?.email || 'email@exemplo.com';
+  const userEmail = pessoa?.email || profile?.email || "email@exemplo.com";
   const userCargo = pessoa
     ? perfis.map((p) => NOME_DO_PERFIL[p]).join(" · ")
-    : profile?.id_cargo ? getCargoNameById(profile.id_cargo) : 'N/A';
+    : profile?.id_cargo ? getCargoNameById(profile.id_cargo) : "N/A";
   const itensMenu = pessoa ? perfis.flatMap((p) => MENU_POR_PERFIL[p]) : navItems;
   // Configurações só existe nas telas antigas por enquanto.
   const mostrarConfiguracoes = !pessoa;
 
-  return (
+  // Botão de recolher no canto superior da própria barra, discreto até receber
+  // o ponteiro ou o foco. A gaveta do celular não tem.
+  const botaoAlternar =
+    modo === "fixa" && aoAlternar ? (
+      <ComDica compacta={compacta} rotulo={compacta ? "Expandir menu" : "Recolher menu"}>
+        <button
+          type="button"
+          onClick={aoAlternar}
+          aria-label={compacta ? "Expandir menu" : "Recolher menu"}
+          aria-expanded={!compacta}
+          className={cn(
+            "flex items-center justify-center rounded-full text-tema-texto/45 transition-colors duration-200 hover:bg-tema-texto/10 hover:text-tema-texto focus-visible:text-tema-texto",
+            FOCO,
+            compacta ? "h-11 w-11" : "h-8 w-8",
+          )}
+        >
+          {compacta ? (
+            <PanelLeftOpen className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+          )}
+        </button>
+      </ComDica>
+    ) : null;
+
+  const conteudo = (
     <aside
       className={cn(
         "relative flex flex-col overflow-hidden bg-gradient-to-b from-tema to-tema-2 text-tema-texto",
-        modo === "fixa" ? "fixed left-0 top-0 z-20 hidden h-screen w-60 md:flex" : "h-full w-full",
+        modo === "gaveta" && "h-full w-full",
+        modo === "fixa" && !compacta && "h-full w-64 rounded-3xl shadow-lg",
+        // Compacta: um bloco do tamanho dos ícones, não a altura toda da tela.
+        compacta && "max-h-[calc(100vh-1.5rem)] w-16 items-center overflow-y-auto rounded-[2rem] py-3 shadow-lg",
       )}
     >
-      <OrbitaDecorativa />
+      {compacta ? (
+        botaoAlternar && <div className="mb-1 flex justify-center">{botaoAlternar}</div>
+      ) : (
+        <>
+          <OrbitaDecorativa />
+          <div className="relative flex h-16 items-center justify-center px-4">
+            <Logo cor="tema" className="h-8 w-36" />
+            {botaoAlternar && <div className="absolute right-2 top-2">{botaoAlternar}</div>}
+          </div>
 
-      <div className="relative flex h-16 items-center justify-center px-4">
-        <Logo cor="tema" className="h-8 w-36" />
-      </div>
+          {/* Área do liderado: cartão próprio. Líder (e telas antigas) seguem com o cartão de antes. */}
+          {tema === "liderado" && pessoa ? (
+            <CartaoLiderado nome={userName} email={userEmail} foto={profile?.avatar_url} />
+          ) : (
+            <div className="relative mx-3 mb-2 flex flex-col items-center rounded-2xl bg-tema-texto/10 p-4 text-center">
+              <Avatar className="mb-2 h-12 w-12 ring-2 ring-tema-brilho ring-offset-2 ring-offset-tema">
+                <AvatarFallback className="bg-tema-ativo text-lg font-semibold text-tema-ativo-texto">{iniciais(userName)}</AvatarFallback>
+              </Avatar>
+              <p className="mb-0.5 max-w-full truncate text-base font-semibold">{userName}</p>
+              <div className="mb-2 flex max-w-full items-center gap-1 text-xs text-tema-suave">
+                <Mail className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                <span className="truncate">{userEmail}</span>
+              </div>
+              <span className="rounded-full border border-tema-texto/25 px-2.5 py-0.5 text-xs font-medium">{userCargo}</span>
+            </div>
+          )}
+        </>
+      )}
 
-      <div className="relative mx-3 mb-2 flex flex-col items-center rounded-2xl bg-tema-texto/10 p-4 text-center">
-        <Avatar className="mb-2 h-12 w-12 ring-2 ring-tema-brilho ring-offset-2 ring-offset-tema">
-          <AvatarFallback className="bg-tema-ativo text-lg font-semibold text-tema-ativo-texto">{getInitials(userName)}</AvatarFallback>
-        </Avatar>
-        <p className="mb-0.5 max-w-full truncate text-base font-semibold">{userName}</p>
-        <div className="mb-2 flex max-w-full items-center gap-1 text-xs text-tema-suave">
-          <Mail className="h-3 w-3 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-          <span className="truncate">{userEmail}</span>
-        </div>
-        <span className="rounded-full border border-tema-texto/25 px-2.5 py-0.5 text-xs font-medium">{userCargo}</span>
-      </div>
-
-      <nav className="relative flex-1 space-y-1 overflow-y-auto p-3" aria-label="Menu principal">
+      <nav
+        className={cn("relative flex flex-col gap-1", compacta ? "items-center px-2.5" : "flex-1 overflow-y-auto p-3")}
+        aria-label="Menu principal"
+      >
         {itensMenu.map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            onClick={aoNavegar}
-            // Telas de entrada só ficam marcadas na própria rota, não nas filhas.
-            end={["/dashboard-lider", "/rh", "/lider", "/liderado"].includes(item.to)}
-            className={({ isActive }) =>
-              cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-tema-texto/60",
-                isActive ? "bg-tema-ativo font-medium text-tema-ativo-texto shadow-sm" : "text-tema-texto/85 hover:bg-tema-texto/10 hover:text-tema-texto",
-              )
-            }
-          >
-            <item.icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            <span>{item.label}</span>
-          </NavLink>
+          <ItemDaBarra key={item.to} item={item} compacta={compacta} aoNavegar={aoNavegar} />
         ))}
       </nav>
 
-      <div className="relative space-y-1 border-t border-tema-texto/15 p-3">
-        {mostrarConfiguracoes && (
-          <NavLink
-            to="/settings"
-            onClick={aoNavegar}
-            className={({ isActive }) =>
-              cn(
-                "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-200",
-                isActive ? "bg-tema-ativo font-medium text-tema-ativo-texto" : "text-tema-texto/85 hover:bg-tema-texto/10",
-              )
-            }
-          >
-            <Settings className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            <span>Configurações</span>
-          </NavLink>
+      <div
+        className={cn(
+          "relative flex flex-col gap-1",
+          compacta ? "mt-1 items-center px-2.5" : "border-t border-tema-texto/15 p-3",
         )}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-tema-texto/85 outline-none transition-colors duration-200 hover:bg-tema-texto/10 hover:text-tema-texto focus-visible:ring-2 focus-visible:ring-tema-texto/60"
-        >
-          <LogOut className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-          <span>Sair</span>
-        </button>
+      >
+        {mostrarConfiguracoes && (
+          <ItemDaBarra item={{ to: "/settings", icon: Settings, label: "Configurações" }} compacta={compacta} aoNavegar={aoNavegar} />
+        )}
+        <ComDica compacta={compacta} rotulo="Sair">
+          <button type="button" onClick={sair} aria-label={compacta ? "Sair" : undefined} className={classesDoItem(compacta)}>
+            <LogOut className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+            {!compacta && <span>Sair</span>}
+          </button>
+        </ComDica>
       </div>
     </aside>
+  );
+
+  if (modo === "gaveta") return conteudo;
+
+  // Computador: painel flutuante. Expandido ocupa a altura (com margem);
+  // compacto vira uma pílula centrada na vertical, só do tamanho dos ícones.
+  return (
+    <div
+      className={cn(
+        "fixed left-3 z-20 hidden md:block",
+        compacta ? "top-1/2 -translate-y-1/2" : "bottom-3 top-3",
+      )}
+    >
+      {conteudo}
+    </div>
   );
 };

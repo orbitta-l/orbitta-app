@@ -1,14 +1,16 @@
-// Layout das telas logadas. No computador, barra lateral fixa; no celular,
-// uma barra no topo com o menu numa gaveta (o líder vai usar o copiloto pelo celular).
-// A cor da barra e dos cabeçalhos segue o perfil da área (src/shared/ui/tema.ts).
+// Layout das telas logadas. No computador, barra lateral flutuante e recolhível;
+// no celular, uma barra no topo com o menu numa gaveta (o líder vai usar o
+// copiloto pelo celular). A cor da barra e dos cabeçalhos segue o perfil da
+// área (src/shared/ui/tema.ts).
 
-import { ReactNode, useState } from "react";
+import { CSSProperties, ReactNode, useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "@/shared/ui/Logo";
 import { useTemaDoPerfil } from "@/shared/ui/tema";
 import { Sidebar } from "./Sidebar";
+import { LARGURA_BARRA, useBarraRecolhida } from "./barraLateral";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -16,11 +18,14 @@ interface DashboardLayoutProps {
 
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [recolhida, alternar] = useBarraRecolhida();
   const tema = useTemaDoPerfil();
+  // Recuo do conteúdo (e de barras fixas das páginas) igual à largura da barra.
+  const estilo = { "--largura-barra": recolhida ? LARGURA_BARRA.recolhida : LARGURA_BARRA.expandida } as CSSProperties;
 
   return (
-    <div data-perfil={tema} className="min-h-screen w-full bg-background">
-      <Sidebar modo="fixa" />
+    <div data-perfil={tema} style={estilo} className="min-h-screen w-full bg-background">
+      <Sidebar modo="fixa" recolhida={recolhida} aoAlternar={alternar} />
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between bg-tema px-4 md:hidden">
         <Logo cor="tema" className="h-7 w-28" />
@@ -38,7 +43,7 @@ export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
         </Sheet>
       </header>
 
-      <main className="w-full pt-4 md:pl-60">{children}</main>
+      <main className="w-full pt-4 md:pl-[var(--largura-barra)]">{children}</main>
     </div>
   );
 };

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
 import { ZonaDeEnvio } from "@/shared/ui/ZonaDeEnvio";
 import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
-import { JornadaRh } from "../components/JornadaRh";
+import { JornadaRh, TituloPasso } from "../components/JornadaRh";
 import { useDocumentos, useEnviarDocumentos, useRemoverDocumento } from "../hooks";
 
 const SITUACAO = {
@@ -53,17 +53,12 @@ export default function RhDocumentos() {
 
   return (
     <JornadaRh passo="documentos">
-      <header className="grid gap-8 border-b pb-10 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <FileText className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          <h1 className="mt-5 font-titulo text-2xl">Documentos</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            Basta o documento de missão e valores. Se a empresa tiver descrições de cargo ou plano de carreira, envie também: os modelos
-            ficam mais próximos da realidade dela.
-          </p>
-        </div>
+      <header className="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+        <TituloPasso
+          icone={FileText}
+          titulo="Documentos"
+          descricao="Basta o documento de missão e valores. Se a empresa tiver descrições de cargo ou plano de carreira, envie também: os modelos ficam mais próximos da realidade dela."
+        />
         <ul className="flex flex-wrap gap-2 md:flex-col md:items-stretch" aria-label="Quais documentos enviar">
           {TIPOS.map((tipo) => (
             <li
@@ -85,7 +80,7 @@ export default function RhDocumentos() {
         </ul>
       </header>
 
-      <div className="mt-10">
+      <div className="mt-8">
         <ZonaDeEnvio
           aceitar=".pdf,.txt,.md,application/pdf,text/plain,text/markdown"
           dica="PDF com texto selecionável, TXT ou MD, até 10 MB cada"
