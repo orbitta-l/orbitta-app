@@ -313,6 +313,81 @@ export type Database = {
           },
         ]
       }
+      ciclos_avaliacao: {
+        Row: {
+          abre_em: string
+          ciclo: string
+          concluido_em: string | null
+          criado_em: string
+          empresa_id: string
+          id: string
+          lider_id: string | null
+          pessoa_id: string
+          prazo_em: string
+          proxima_em: string | null
+          status: string
+          time_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          abre_em: string
+          ciclo: string
+          concluido_em?: string | null
+          criado_em?: string
+          empresa_id: string
+          id?: string
+          lider_id?: string | null
+          pessoa_id: string
+          prazo_em: string
+          proxima_em?: string | null
+          status?: string
+          time_id: string
+        }
+        Update: {
+          abre_em?: string
+          ciclo?: string
+          concluido_em?: string | null
+          criado_em?: string
+          empresa_id?: string
+          id?: string
+          lider_id?: string | null
+          pessoa_id?: string
+          prazo_em?: string
+          proxima_em?: string | null
+          status?: string
+          time_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ciclos_avaliacao_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ciclos_avaliacao_lider_id_fkey"
+            columns: ["lider_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ciclos_avaliacao_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ciclos_avaliacao_time_id_fkey"
+            columns: ["time_id"]
+            isOneToOne: false
+            referencedRelation: "times"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           atualizado_na_origem: string | null
@@ -1897,6 +1972,58 @@ export type Database = {
             columns: ["modelo_cargo_id"]
             isOneToOne: false
             referencedRelation: "modelos_cargo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notificacoes: {
+        Row: {
+          criada_em: string
+          empresa_id: string
+          id: string
+          lida_em: string | null
+          link: string | null
+          pessoa_id: string
+          texto: string
+          tipo: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          criada_em?: string
+          empresa_id: string
+          id?: string
+          lida_em?: string | null
+          link?: string | null
+          pessoa_id: string
+          texto: string
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          criada_em?: string
+          empresa_id?: string
+          id?: string
+          lida_em?: string | null
+          link?: string | null
+          pessoa_id?: string
+          texto?: string
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notificacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notificacoes_pessoa_id_fkey"
+            columns: ["pessoa_id"]
+            isOneToOne: false
+            referencedRelation: "pessoas"
             referencedColumns: ["id"]
           },
         ]

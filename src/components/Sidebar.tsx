@@ -10,6 +10,9 @@ import {
   UserPlus,
   Route,
   SquareKanban,
+  House,
+  ChartColumn,
+  BookUser,
   PanelLeftClose,
   PanelLeftOpen,
   type LucideIcon,
@@ -49,9 +52,14 @@ const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
     { to: "/rh/cargos", icon: Layers, label: "Cargos e modelos" },
     { to: "/rh/lideres", icon: UserPlus, label: "Líderes" },
   ],
+  // Área do líder técnico (ADR 0015), nesta ordem.
   lider: [
-    { to: "/lider", icon: Home, label: "Painel" },
+    { to: "/lider", icon: House, label: "Início" },
     { to: "/lider/time", icon: Users, label: "Time" },
+    { to: "/lider/avaliacoes", icon: ClipboardCheck, label: "Avaliações" },
+    { to: "/lider/desempenho", icon: ChartColumn, label: "Desempenho" },
+    { to: "/lider/album", icon: BookUser, label: "Álbum de talentos" },
+    { to: "/lider/configuracoes", icon: Settings, label: "Configurações" },
   ],
   liderado: [
     { to: "/liderado", icon: Home, label: "Início" },

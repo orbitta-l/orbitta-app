@@ -29,15 +29,15 @@ describe("Sidebar recolhível", () => {
 
   it("expandida mostra os rótulos dos itens e não tem Sair", () => {
     renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
-    expect(screen.getByText("Painel")).toBeInTheDocument();
+    expect(screen.getByText("Início")).toBeInTheDocument();
     expect(screen.getByText("Time")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
   });
 
   it("compacta mostra só ícones, com nome acessível em cada item", () => {
     renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
-    expect(screen.queryByText("Painel")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Painel" })).toHaveAttribute("href", "/lider");
+    expect(screen.queryByText("Início")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/lider");
     expect(screen.getByRole("link", { name: "Time" })).toHaveAttribute("href", "/lider/time");
   });
 
@@ -46,8 +46,21 @@ describe("Sidebar recolhível", () => {
     const barra = screen.getByRole("complementary");
     expect(within(barra).queryByText("AL")).not.toBeInTheDocument();
     expect(within(barra).queryByRole("img", { name: "ORBITTA" })).not.toBeInTheDocument();
-    expect(within(barra).getAllByRole("link")).toHaveLength(2);
+    expect(within(barra).getAllByRole("link")).toHaveLength(6);
     expect(within(barra).queryAllByRole("button")).toHaveLength(0);
+  });
+
+  it("menu do líder na ordem: Início, Time, Avaliações, Desempenho, Álbum de talentos, Configurações", () => {
+    renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn() });
+    const menu = screen.getByRole("navigation", { name: "Menu principal" });
+    expect(within(menu).getAllByRole("link").map((l) => l.textContent?.trim())).toEqual([
+      "Início",
+      "Time",
+      "Avaliações",
+      "Desempenho",
+      "Álbum de talentos",
+      "Configurações",
+    ]);
   });
 
   it("o botão de expandir fica fora da pílula recolhida, logo acima dela", () => {
@@ -73,7 +86,7 @@ describe("Sidebar recolhível", () => {
     renderizar({ modo: "gaveta" });
     expect(screen.queryByRole("button", { name: /menu$/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sair" })).not.toBeInTheDocument();
-    expect(screen.getByText("Painel")).toBeInTheDocument();
+    expect(screen.getByText("Início")).toBeInTheDocument();
   });
 });
 
