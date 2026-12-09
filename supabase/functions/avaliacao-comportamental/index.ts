@@ -10,6 +10,9 @@ import { servir, texto } from "../_shared/handler.ts";
 import { ErroHttp, erroDoBanco, exigir } from "../_shared/erros.ts";
 import { exigirLiderDe, exigirModelo, recalcularMaturidade } from "../_shared/carreira.ts";
 import { FORCA, type Nivel } from "../_shared/dominio/maturidade.ts";
+import { cicloAtual } from "../_shared/ciclos.ts";
+import { gerarJson } from "../_shared/ia.ts";
+import { ESQUEMA_RASCUNHO, mensagemDoRascunho, rascunhoSemAjudas, SISTEMA_RASCUNHO, validarRascunho } from "../_shared/dominio/rascunho.ts";
 
 const NIVEIS = ["M1", "M2", "M3", "M4"];
 
@@ -22,21 +25,63 @@ servir("avaliacao-comportamental", { perfis: ["lider"] }, async ({ corpo, pessoa
   const comportamentais = modelo.competencias.filter((c) => c.tipo === "comportamental");
   exigir(comportamentais.length > 0, "O modelo deste cargo não tem competências comportamentais.");
 
+  // Ciclo trimestral em andamento (ADR 0015); sem ciclo aberto, o "inicial".
+  const ciclo = await cicloAtual(admin, lideradoId);
   const { data: atual } = await admin
     .from("avaliacoes_comportamentais")
-    .select("id, status, notas, concluida_em")
+    .select("id, status, notas, concluida_em, comentario")
     .eq("pessoa_id", lideradoId)
-    .eq("ciclo", "inicial")
+    .eq("ciclo", ciclo)
     .maybeSingle();
+
+  // Rascunho da IA a partir dos registros de ajuda (RF10); o líder ajusta e confirma.
+  if (corpo.acao === "sugerir") {
+    const competenciasDoRascunho = comportamentais.map((c) => ({ id: c.id, nome: c.nome, rubrica: c.rubrica }));
+    const { data: ajudas } = await admin
+      .from("evidencias")
+      .select("descricao")
+      .eq("pessoa_id", lideradoId)
+      .eq("tipo", "ajuda")
+      .order("criado_em", { ascending: false })
+      .limit(30);
+    if (!ajudas?.length) return { notas: rascunhoSemAjudas(competenciasDoRascunho), ajudas: 0 };
+    const bruto = await gerarJson({
+      admin,
+      empresaId: pessoa.empresa_id,
+      funcionalidade: "rascunho-comportamental",
+      tarefa: "julgamento",
+      sistema: SISTEMA_RASCUNHO,
+      mensagem: mensagemDoRascunho(competenciasDoRascunho, ajudas as { descricao: string }[]),
+      esquema: ESQUEMA_RASCUNHO,
+      maxTokens: 2000,
+    });
+    return { notas: validarRascunho(bruto, competenciasDoRascunho), ajudas: ajudas.length };
+  }
 
   if (acao === "carregar") {
     const { data: liderado } = await admin.from("pessoas").select("nome, vinculo").eq("id", lideradoId).single();
-    const { data: auto } = await admin
+    // Autoavaliação técnica deste ciclo e do anterior, só para leitura do líder:
+    // a parte técnica vem de evidências; o líder avalia só o comportamental (regra 7).
+    const { data: autos } = await admin
       .from("autoavaliacoes")
-      .select("status, respostas")
+      .select("ciclo, status, respostas, concluida_em")
       .eq("pessoa_id", lideradoId)
-      .eq("ciclo", "inicial")
-      .maybeSingle();
+      .order("criado_em", { ascending: false })
+      .limit(5);
+    const auto = (autos ?? []).find((a) => a.ciclo === ciclo) ?? null;
+    const anterior = (autos ?? []).find((a) => a.ciclo !== ciclo && a.status === "concluida") ?? null;
+    const tecnicas = new Map(modelo.competencias.filter((c) => c.tipo === "tecnica").map((c) => [c.id, c.nome]));
+    const { data: nomesExtras } = await admin.from("competencias").select("id, nome").in(
+      "id",
+      [...new Set([auto, anterior].flatMap((a) => (Array.isArray(a?.respostas) ? a!.respostas : [])).map((r) => (r as { competencia_id?: string }).competencia_id).filter((id): id is string => !!id && !tecnicas.has(id)))],
+    );
+    for (const c of nomesExtras ?? []) tecnicas.set(c.id as string, c.nome as string);
+    const respostasDe = (a: typeof auto) =>
+      (Array.isArray(a?.respostas) ? a!.respostas : [])
+        .map((r) => r as { competencia_id?: string; nivel?: string | null })
+        .filter((r) => typeof r.competencia_id === "string")
+        .map((r) => ({ competencia: tecnicas.get(r.competencia_id!) ?? "Competência", nivel: r.nivel ?? null }))
+        .sort((x, y) => x.competencia.localeCompare(y.competencia, "pt-BR"));
     const declaradas = (Array.isArray(auto?.respostas) ? auto.respostas : []).filter(
       (r) => typeof (r as { competencia_id?: unknown })?.competencia_id === "string" && (r as { nivel?: unknown }).nivel,
     ).length;
@@ -44,6 +89,11 @@ servir("avaliacao-comportamental", { perfis: ["lider"] }, async ({ corpo, pessoa
       liderado: { id: lideradoId, nome: liderado?.nome ?? "", vinculo: liderado?.vinculo ?? null, cargo: modelo.cargo },
       competencias: comportamentais.map((c) => ({ id: c.id, nome: c.nome, especializacao: c.especializacao, peso: c.peso, rubrica: c.rubrica })),
       autoavaliacao: { status: auto?.status ?? "pendente", declaradas },
+      ciclo,
+      tecnica: {
+        atual: auto ? { ciclo: auto.ciclo, status: auto.status, respostas: respostasDe(auto) } : null,
+        anterior: anterior ? { ciclo: anterior.ciclo, status: anterior.status, respostas: respostasDe(anterior) } : null,
+      },
       avaliacao: atual ?? null,
     };
   }
@@ -69,10 +119,12 @@ servir("avaliacao-comportamental", { perfis: ["lider"] }, async ({ corpo, pessoa
         empresa_id: pessoa.empresa_id,
         pessoa_id: lideradoId,
         lider_id: pessoa.id,
-        ciclo: "inicial",
+        ciclo,
         notas: comportamentais.map((c) => ({ competencia_id: c.id, nivel: porCompetencia.get(c.id) })),
         status: "concluida",
         concluida_em: new Date().toISOString(),
+        // Comentário opcional para o liderado; vai na notificação de conclusão.
+        comentario: typeof corpo.comentario === "string" && corpo.comentario.trim() ? corpo.comentario.trim().slice(0, 500) : null,
       },
       { onConflict: "pessoa_id,ciclo" },
     )

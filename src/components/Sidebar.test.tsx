@@ -63,6 +63,13 @@ describe("Sidebar recolhível", () => {
     ]);
   });
 
+  it("Avaliações mostra o contador de pendentes, também na barra recolhida", () => {
+    const { rerenderizar } = renderizar({ modo: "fixa", recolhida: false, aoAlternar: vi.fn(), contadores: { "/lider/avaliacoes": 2 } });
+    expect(screen.getByRole("link", { name: "Avaliações, 2 pendentes" })).toBeInTheDocument();
+    rerenderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn(), contadores: { "/lider/avaliacoes": 1 } });
+    expect(screen.getByRole("link", { name: "Avaliações, 1 pendente" })).toBeInTheDocument();
+  });
+
   it("o botão de expandir fica fora da pílula recolhida, logo acima dela", () => {
     renderizar({ modo: "fixa", recolhida: true, aoAlternar: vi.fn() });
     const botao = screen.getByRole("button", { name: "Expandir menu" });

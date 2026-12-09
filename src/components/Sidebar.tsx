@@ -117,18 +117,28 @@ function ComDica({ compacta, rotulo, children }: { compacta: boolean; rotulo: st
   );
 }
 
-function ItemDaBarra({ item, compacta, aoNavegar }: { item: ItemMenu; compacta: boolean; aoNavegar?: () => void }) {
+function ItemDaBarra({ item, compacta, aoNavegar, contador = 0 }: { item: ItemMenu; compacta: boolean; aoNavegar?: () => void; contador?: number }) {
+  // Contador (ex.: avaliações pendentes) entra no nome acessível, não só na cor.
+  const rotulo = contador > 0 ? `${item.label}, ${contador} ${contador === 1 ? "pendente" : "pendentes"}` : item.label;
   return (
-    <ComDica compacta={compacta} rotulo={item.label}>
+    <ComDica compacta={compacta} rotulo={rotulo}>
       <NavLink
         to={item.to}
         onClick={aoNavegar}
         end={ROTAS_DE_ENTRADA.includes(item.to)}
-        aria-label={compacta ? item.label : undefined}
-        className={({ isActive }) => classesDoItem(compacta, isActive)}
+        aria-label={compacta || contador > 0 ? rotulo : undefined}
+        className={({ isActive }) => cn(classesDoItem(compacta, isActive), "relative")}
       >
         <item.icon className="h-5 w-5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
         {!compacta && <span>{item.label}</span>}
+        {contador > 0 &&
+          (compacta ? (
+            <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-marca-cobre ring-2 ring-tema" aria-hidden="true" />
+          ) : (
+            <span className="ml-auto rounded-full bg-marca-cobre px-2 py-0.5 text-xs font-semibold text-marca-preto" aria-hidden="true">
+              {contador}
+            </span>
+          ))}
       </NavLink>
     </ComDica>
   );
@@ -143,9 +153,11 @@ interface SidebarProps {
   recolhida?: boolean;
   /** Só no modo "fixa": alterna entre expandida e compacta. */
   aoAlternar?: () => void;
+  /** Contadores por rota do menu (ex.: { "/lider/avaliacoes": 2 }). */
+  contadores?: Record<string, number>;
 }
 
-export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar }: SidebarProps) => {
+export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar, contadores = {} }: SidebarProps) => {
   const { profile, pessoa, perfis } = useAuth();
   const compacta = modo === "fixa" && recolhida;
   const tema = useTemaDoPerfil();
@@ -229,7 +241,7 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         aria-label="Menu principal"
       >
         {itensMenu.map((item) => (
-          <ItemDaBarra key={item.to} item={item} compacta={compacta} aoNavegar={aoNavegar} />
+          <ItemDaBarra key={item.to} item={item} compacta={compacta} aoNavegar={aoNavegar} contador={contadores[item.to] ?? 0} />
         ))}
       </nav>
 

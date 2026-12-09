@@ -2865,6 +2865,8 @@ export type Database = {
         Args: { p_auth_uid: string }
         Returns: undefined
       }
+      abrir_ciclo_agora: { Args: { p_pessoa: string }; Returns: undefined }
+      mudar_data_do_ciclo: { Args: { p_data: string; p_pessoa: string }; Returns: undefined }
       colegas_do_time: {
         Args: Record<PropertyKey, never>
         Returns: { id: string; nome: string }[]

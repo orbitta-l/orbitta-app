@@ -1,7 +1,7 @@
 // Primeira avaliação (docs/plano-implementacao.md, seção 6): autoavaliação
 // técnica do liderado e avaliação comportamental do líder, pelas Edge Functions.
 
-import { invocarFuncao } from "@/shared/lib/invokeFunction";
+import { invocarFuncao, TEMPO_IA_MS } from "@/shared/lib/invokeFunction";
 
 export type Nivel = "M1" | "M2" | "M3" | "M4";
 export type Regua = Record<Nivel, string>;
@@ -71,6 +71,13 @@ export interface DadosComportamental {
   competencias: CompetenciaComportamental[];
   /** A autoavaliação é só técnica: aqui vem só se foi enviada e quantos níveis declarou. */
   autoavaliacao: { status: string; declaradas: number };
+  /** Ciclo trimestral em andamento (ADR 0015). */
+  ciclo?: string;
+  /** Autoavaliação técnica deste ciclo e do anterior, só para leitura do líder. */
+  tecnica?: {
+    atual: { ciclo: string; status: string; respostas: { competencia: string; nivel: Nivel | null }[] } | null;
+    anterior: { ciclo: string; status: string; respostas: { competencia: string; nivel: Nivel | null }[] } | null;
+  };
   avaliacao: {
     id: string;
     status: "pendente" | "concluida";
@@ -82,9 +89,18 @@ export interface DadosComportamental {
 export const carregarComportamental = (pessoaId: string) =>
   invocarFuncao<DadosComportamental>("avaliacao-comportamental", { acao: "carregar", pessoa_id: pessoaId });
 
-export const concluirComportamental = (pessoaId: string, notas: { competencia_id: string; nivel: Nivel | null }[]) =>
+export const concluirComportamental = (pessoaId: string, notas: { competencia_id: string; nivel: Nivel | null }[], comentario = "") =>
   invocarFuncao<{ ok: true; primeira_avaliacao_concluida: boolean }>("avaliacao-comportamental", {
     acao: "concluir",
     pessoa_id: pessoaId,
     notas,
+    comentario,
   });
+
+/** Rascunho da IA a partir dos registros de ajuda (RF10): o líder revisa antes de concluir. */
+export const sugerirComportamental = (pessoaId: string) =>
+  invocarFuncao<{ notas: { competencia_id: string; nivel: Nivel | null; motivo: string }[]; ajudas: number }>(
+    "avaliacao-comportamental",
+    { acao: "sugerir", pessoa_id: pessoaId },
+    TEMPO_IA_MS,
+  );

@@ -15,6 +15,7 @@ import { erroDoBanco, exigir } from "../_shared/erros.ts";
 import { exigirModelo, recalcularMaturidade } from "../_shared/carreira.ts";
 import { reguaDe, validarDeclaracoes } from "../_shared/dominio/autoavaliacao.ts";
 import { FORCA, type Nivel } from "../_shared/dominio/maturidade.ts";
+import { cicloAtual } from "../_shared/ciclos.ts";
 
 const MAX_QUERO_APRENDER = 10;
 
@@ -82,11 +83,13 @@ servir("autoavaliacao", { perfis: ["liderado"] }, async ({ corpo, pessoa, admin 
   const doCatalogo = new Map(catalogo.map((c) => [c.id, c]));
   const doCargo = modelo.competencias.filter((c) => c.tipo === "tecnica");
 
+  // Ciclo trimestral em andamento (ADR 0015); sem ciclo aberto, o "inicial".
+  const ciclo = await cicloAtual(admin, pessoa.id);
   const { data: atual } = await admin
     .from("autoavaliacoes")
     .select("id, status, concluida_em, respostas")
     .eq("pessoa_id", pessoa.id)
-    .eq("ciclo", "inicial")
+    .eq("ciclo", ciclo)
     .maybeSingle();
 
   if (acao === "carregar") {
@@ -140,7 +143,7 @@ servir("autoavaliacao", { perfis: ["liderado"] }, async ({ corpo, pessoa, admin 
         empresa_id: pessoa.empresa_id,
         pessoa_id: pessoa.id,
         modelo_cargo_id: modelo.modeloId,
-        ciclo: "inicial",
+        ciclo,
         respostas: declaracoes.map((d) => ({ competencia_id: d.competenciaId, nivel: d.nivel })),
         status: "concluida",
         // A data da primeira conclusão fica: é ela que marca a primeira avaliação.

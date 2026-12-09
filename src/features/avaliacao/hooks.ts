@@ -27,7 +27,8 @@ export const useComportamental = (pessoaId: string | undefined) =>
 export function useConcluirComportamental(pessoaId: string) {
   const cliente = useQueryClient();
   return useMutation({
-    mutationFn: (notas: Parameters<typeof api.concluirComportamental>[1]) => api.concluirComportamental(pessoaId, notas),
+    mutationFn: ({ notas, comentario }: { notas: Parameters<typeof api.concluirComportamental>[1]; comentario: string }) =>
+      api.concluirComportamental(pessoaId, notas, comentario),
     onSuccess: () => {
       cliente.invalidateQueries({ queryKey: chaves.comportamental(pessoaId) });
       cliente.invalidateQueries({ queryKey: chaves.painel });
