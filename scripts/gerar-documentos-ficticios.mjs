@@ -40,8 +40,8 @@ function quebrar(texto, tamanho, negrito, largura) {
 
 const escapar = (s) => s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 
-/** blocos: [{ tipo: "titulo"|"subtitulo"|"paragrafo"|"item", texto }] */
-function gerarPdf(blocos) {
+/** trechos: [{ tipo: "titulo"|"subtitulo"|"paragrafo"|"item", texto }] */
+function gerarPdf(trechos) {
   const estilos = {
     titulo: { tamanho: 18, fonte: "F2", antes: 0, depois: 10 },
     subtitulo: { tamanho: 13, fonte: "F2", antes: 12, depois: 4 },
@@ -58,10 +58,10 @@ function gerarPdf(blocos) {
     y = ALTURA - MARGEM;
   };
 
-  for (const bloco of blocos) {
-    const e = estilos[bloco.tipo];
+  for (const trecho of trechos) {
+    const e = estilos[trecho.tipo];
     const recuo = e.recuo ?? 0;
-    const texto = bloco.tipo === "item" ? `- ${bloco.texto}` : bloco.texto;
+    const texto = trecho.tipo === "item" ? `- ${trecho.texto}` : trecho.texto;
     const linhas = quebrar(texto, e.tamanho, e.fonte === "F2", LARGURA - 2 * MARGEM - recuo);
     const alturaLinha = e.tamanho * 1.4;
     y -= e.antes;
@@ -218,8 +218,8 @@ const documentos = {
   ],
 };
 
-for (const [nome, blocos] of Object.entries(documentos)) {
-  const pdf = gerarPdf(blocos);
+for (const [nome, trechos] of Object.entries(documentos)) {
+  const pdf = gerarPdf(trechos);
   writeFileSync(join(saida, nome), pdf);
   console.log(`${nome}: ${pdf.length} bytes`);
 }

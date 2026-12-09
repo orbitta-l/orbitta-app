@@ -19,10 +19,10 @@ Público: todos os liderados, com destaque para estagiários e início de carrei
 
 | # | Diferencial | Na fala |
 |---|---|---|
-| 1 | O desenvolvimento nasce do trabalho real: o dado vem do card que o time já usa, não de formulário a mais | Rodada 1 |
+| 1 | O desenvolvimento nasce do trabalho real: cada registro parte de um card que o time já usa e leva ao link dele; o liderado responde em menos de um minuto, sem formulário genérico | Rodada 1 |
 | 2 | A trilha só termina quando é comprovada no trabalho, não quando o curso acaba | Rodada 1 |
 | 3 | Sem carga nova para o líder: técnica automática, comportamental em cerca de 5 minutos por semestre, relatório de estágio pré-preenchido | Rodada 1 |
-| 4 | Funciona em qualquer ferramenta de quadro, só com leitura e sem campo novo | Rodada 2 |
+| 4 | Funciona com qualquer ferramenta de quadro: só leitura de chave, título, responsável e status, sem campo novo nem mudança no jeito de usar o quadro | Rodada 2 |
 | 5 | Avaliação justa e segura: dificuldades nunca contam contra, toda nota mostra a origem, diretoria só vê agregados | Rodada 2 |
 | 6 | Álbum de talentos: mobilidade interna por competência comprovada | Rodada Final |
 
@@ -35,11 +35,11 @@ Em empresas de tecnologia, os líderes técnicos estão sobrecarregados: são pr
 ## Regras de negócio
 
 ### Registro
-1. O registro é o **bloco ORBITTA**: texto formatado na descrição do card, sem campos novos, para funcionar em qualquer ferramenta de board.
-2. Linhas do bloco: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, barreira e ajuda (liderado, durante o desenvolvimento).
+1. O registro é o **registro do card**, feito pelo liderado dentro do ORBITTA, na tela Meus cards, um por card ([ADR 0014](adr/0014-registro-do-card-no-orbitta.md)). Do quadro, só leitura de chave, link, título, responsável e status.
+2. O registro tem tecnologias, dificuldade, barreira e ajuda, respondidas uma por vez, durante o desenvolvimento ou ao concluir o card.
 3. Dificuldade: nota de 1 a 5, atualizável, com texto curto opcional (sugerido para 4 ou 5).
 4. Barreira (obstáculo de fora do time, antes chamado impedimento externo; [ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)): lista padrão (nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro).
-5. `ajuda: @nome` é opcional, escrita por quem recebeu ajuda, e conta só como evidência positiva para quem ajudou.
+5. A ajuda é opcional, informada por quem recebeu ajuda (nomes do time), e conta só como evidência positiva para quem ajudou.
 
 ### Avaliação
 6. Dificuldades **nunca** reduzem maturidade nem prontidão; só evidências sobem o nível.

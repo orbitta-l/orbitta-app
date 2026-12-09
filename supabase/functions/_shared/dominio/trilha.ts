@@ -84,7 +84,7 @@ export function textosDosPassos(tecnologia: string, conteudo: ConteudoCatalogo |
       ? `Repita fora do projeto o ponto que travou nos seus cards: ${tema}.`
       : `Faça um exercício pequeno com ${tecnologia} fora do projeto, repetindo o que viu no conteúdo.`,
     aplicar: `Use ${tecnologia} numa tarefa real do time. Se puder, combine com o líder um card com ${tecnologia}.`,
-    comprovar: `Feche um card com ${tecnologia} e dificuldade até ${DIFICULDADE_QUE_COMPROVA} no bloco ORBITTA. Na próxima sincronização, a etapa fecha sozinha.`,
+    comprovar: `Conclua um card com ${tecnologia} e registre em Meus cards com dificuldade até ${DIFICULDADE_QUE_COMPROVA}. A etapa fecha sozinha.`,
   };
 }
 

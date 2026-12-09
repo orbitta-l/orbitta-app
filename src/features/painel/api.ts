@@ -19,13 +19,22 @@ export interface RegistroDoQuadro {
   tecnologias: string[];
   dificuldade: number | null;
   tema_dificuldade: string | null;
+  card_id: string;
   impedimento: string | null;
   impedimento_outro: string | null;
-  bloco_encontrado: boolean;
-  bloco_valido: boolean;
-  avisos: string[];
-  lido_em: string;
-  card: { chave: string; url: string } | null;
+  impedimento_registrado: string | null;
+  impedimento_desde: string | null;
+  impedimento_ate: string | null;
+  criado_em: string;
+  atualizado_em: string;
+  card: { chave: string; url: string; titulo: string | null } | null;
+}
+
+/** Card do quadro do time (chave, título, responsável e status), para o lembrete de registros. */
+export interface CardDoTime {
+  id: string;
+  responsavel_id: string | null;
+  status: string;
 }
 
 export interface Barreira {
@@ -51,18 +60,17 @@ export interface Sincronizacao {
   inicio: string;
   fim: string | null;
   cards_lidos: number;
-  blocos_validos: number;
   status: "rodando" | "concluida" | "erro";
 }
 
 const SELECAO_REGISTRO =
-  "id, pessoa_id, tecnologias, dificuldade, tema_dificuldade, impedimento, impedimento_outro, bloco_encontrado, bloco_valido, avisos, lido_em, cards(chave_externa, url)";
+  "id, pessoa_id, card_id, tecnologias, dificuldade, tema_dificuldade, impedimento, impedimento_outro, impedimento_registrado, impedimento_desde, impedimento_ate, criado_em, atualizado_em, cards(chave_externa, url, titulo)";
 
-type LinhaRegistro = Omit<RegistroDoQuadro, "card"> & { cards: { chave_externa: string; url: string } | null };
+type LinhaRegistro = Omit<RegistroDoQuadro, "card"> & { cards: { chave_externa: string; url: string; titulo: string | null } | null };
 
 function paraRegistro(l: LinhaRegistro): RegistroDoQuadro {
   const { cards, ...resto } = l;
-  return { ...resto, card: cards ? { chave: cards.chave_externa, url: cards.url } : null };
+  return { ...resto, card: cards ? { chave: cards.chave_externa, url: cards.url, titulo: cards.titulo } : null };
 }
 
 const SELECAO_COMPETENCIA = "id, nome, tipo, especializacoes(nome, categorias(nome))";
@@ -86,7 +94,7 @@ function infoDasCompetencias(linhas: LinhaCompetencia[]): Map<string, InfoCompet
 
 export async function carregarPainel(timeId: string, lideradoIds: string[]) {
   const ids = lideradoIds.length ? lideradoIds : ["00000000-0000-0000-0000-000000000000"];
-  const [autos, comps, maturidades, registros, barreiras, sinc, evidencias, competencias] = await Promise.all([
+  const [autos, comps, maturidades, registros, barreiras, sinc, evidencias, competencias, cards] = await Promise.all([
     db.from("autoavaliacoes").select("pessoa_id, status").eq("ciclo", "inicial").in("pessoa_id", ids),
     db.from("avaliacoes_comportamentais").select("pessoa_id, status").eq("ciclo", "inicial").in("pessoa_id", ids),
     db
@@ -94,11 +102,11 @@ export async function carregarPainel(timeId: string, lideradoIds: string[]) {
       .select("pessoa_id, nivel, nivel_tecnico, nivel_comportamental, prontidao_pct, por_competencia, calculado_em")
       .in("pessoa_id", ids)
       .order("calculado_em", { ascending: false }),
-    db.from("registros_bloco").select(SELECAO_REGISTRO).eq("time_id", timeId).order("lido_em", { ascending: false }),
+    db.from("registros_card").select(SELECAO_REGISTRO).eq("time_id", timeId).order("atualizado_em", { ascending: false }),
     db.from("barreiras").select("id, escopo, pessoa_id, tecnologia, pessoas_afetadas, status").eq("time_id", timeId),
     db
       .from("sincronizacoes")
-      .select("inicio, fim, cards_lidos, blocos_validos, status")
+      .select("inicio, fim, cards_lidos, status")
       .eq("time_id", timeId)
       .order("inicio", { ascending: false })
       .limit(1)
@@ -110,15 +118,17 @@ export async function carregarPainel(timeId: string, lideradoIds: string[]) {
       .in("pessoa_id", ids)
       .not("competencia_id", "is", null),
     db.from("competencias").select(SELECAO_COMPETENCIA),
+    db.from("cards").select("id, responsavel_id, status").eq("time_id", timeId),
   ]);
   const listaMaturidades = garantir(maturidades, "Não foi possível carregar a maturidade") as unknown as Maturidade[];
   return {
     autoavaliacoes: garantir(autos, "Não foi possível carregar as autoavaliações"),
     comportamentais: garantir(comps, "Não foi possível carregar as avaliações comportamentais"),
     maturidades: listaMaturidades,
-    registros: (garantir(registros, "Não foi possível carregar os registros do quadro") as unknown as LinhaRegistro[]).map(paraRegistro),
+    registros: (garantir(registros, "Não foi possível carregar os registros dos cards") as unknown as LinhaRegistro[]).map(paraRegistro),
     barreiras: garantir(barreiras, "Não foi possível carregar as barreiras") as Barreira[],
     ultimaSincronizacao: garantirOpcional(sinc, "Não foi possível carregar a sincronização") as Sincronizacao | null,
+    cards: garantir(cards, "Não foi possível carregar os cards do time") as CardDoTime[],
     competenciasDoTime: mapaDeHabilidades(
       garantir(evidencias, "Não foi possível carregar as evidências") as EvidenciaDoMapa[],
       infoDasCompetencias(garantir(competencias, "Não foi possível carregar as competências") as unknown as LinhaCompetencia[]),
@@ -130,11 +140,9 @@ export type DadosPainel = Awaited<ReturnType<typeof carregarPainel>>;
 
 export interface ResultadoSincronizacao {
   cards_lidos: number;
-  blocos_validos: number;
-  avisos: number;
-  barreiras_individuais: number;
-  barreiras_do_time: number;
+  concluidos: number;
   sem_responsavel: number;
+  barreiras_fechadas: number;
   etapas_novas: number;
   etapas_comprovadas: number;
   barreiras_superadas: number;
@@ -171,7 +179,7 @@ export async function carregarFicha(pessoaId: string) {
       .select("id, competencia_id, tecnologia, tipo, forca, nivel, descricao, url_origem, criado_em")
       .eq("pessoa_id", pessoaId)
       .order("criado_em", { ascending: false }),
-    db.from("registros_bloco").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("lido_em", { ascending: false }),
+    db.from("registros_card").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("atualizado_em", { ascending: false }),
     db.from("barreiras").select("id, escopo, pessoa_id, tecnologia, pessoas_afetadas, status").eq("pessoa_id", pessoaId),
   ]);
   const dadosPessoa = garantirOpcional(pessoa, "Não foi possível carregar o liderado");
@@ -208,7 +216,7 @@ export async function carregarMinhaEstrela(pessoaId: string) {
       .eq("pessoa_id", pessoaId)
       .neq("tipo", "autoavaliacao")
       .order("criado_em", { ascending: false }),
-    db.from("registros_bloco").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("lido_em", { ascending: false }),
+    db.from("registros_card").select(SELECAO_REGISTRO).eq("pessoa_id", pessoaId).order("atualizado_em", { ascending: false }),
     db.from("barreiras").select("id, escopo, pessoa_id, tecnologia, pessoas_afetadas, status").eq("pessoa_id", pessoaId),
   ]);
   return {

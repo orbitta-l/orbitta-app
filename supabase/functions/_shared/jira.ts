@@ -2,6 +2,7 @@
 // das Edge Functions: JIRA_BASE_URL, JIRA_EMAIL e JIRA_API_TOKEN.
 
 import { ErroHttp } from "./erros.ts";
+import { CAMPOS_DO_CARD, type CardJira } from "./dominio/registro.ts";
 
 export interface CredenciaisJira {
   base: string;
@@ -34,14 +35,8 @@ export async function getJira<T>(cred: CredenciaisJira, caminho: string): Promis
   return (await resposta.json()) as T;
 }
 
-export interface CardJira {
-  key: string;
-  fields: {
-    description?: unknown;
-    updated?: string;
-    assignee?: { accountId: string; displayName?: string; emailAddress?: string } | null;
-  };
-}
+// Só chave, título, status, responsável e datas (ADR 0014): a descrição não é pedida.
+export type { CardJira } from "./dominio/registro.ts";
 
 /** Lê os cards do projeto (todos, ou os alterados desde uma data), página por página. */
 export async function lerCardsDoProjeto(cred: CredenciaisJira, projeto: string, desde: Date | null): Promise<CardJira[]> {
@@ -57,7 +52,7 @@ export async function lerCardsDoProjeto(cred: CredenciaisJira, projeto: string, 
   const cards: CardJira[] = [];
   let proxima: string | undefined;
   for (let pagina = 0; pagina < 10; pagina++) {
-    const params = new URLSearchParams({ jql, fields: "description,assignee,updated", maxResults: "100" });
+    const params = new URLSearchParams({ jql, fields: CAMPOS_DO_CARD, maxResults: "100" });
     if (proxima) params.set("nextPageToken", proxima);
     const resposta = await getJira<{ issues?: CardJira[]; nextPageToken?: string; isLast?: boolean }>(
       cred,

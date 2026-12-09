@@ -37,6 +37,7 @@ const InicioLiderado = lazy(() => import("./features/painel/pages/InicioLiderado
 const FichaLiderado = lazy(() => import("./features/painel/pages/FichaLiderado"));
 const Autoavaliacao = lazy(() => import("./features/avaliacao/pages/Autoavaliacao"));
 const MinhaTrilha = lazy(() => import("./features/trilha/pages/MinhaTrilha"));
+const MeusCards = lazy(() => import("./features/cards/pages/MeusCards"));
 const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
 const queryClient = new QueryClient();
@@ -115,6 +116,7 @@ const App = () => (
               <Route path="/liderado" element={<PaginaDoPerfil perfil="liderado"><InicioLiderado /></PaginaDoPerfil>} />
               <Route path="/liderado/autoavaliacao" element={<PaginaDoPerfil perfil="liderado"><Autoavaliacao /></PaginaDoPerfil>} />
               <Route path="/liderado/trilha" element={<PaginaDoPerfil perfil="liderado"><MinhaTrilha /></PaginaDoPerfil>} />
+              <Route path="/liderado/cards" element={<PaginaDoPerfil perfil="liderado"><MeusCards /></PaginaDoPerfil>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

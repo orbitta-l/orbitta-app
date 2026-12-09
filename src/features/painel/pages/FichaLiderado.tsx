@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardCheck, Construction, ExternalLink, Layers, Mountain, Sparkles, Telescope } from "lucide-react";
+import { ArrowLeft, ArrowRight, ClipboardCheck, Construction, ExternalLink, Layers, Mountain, Sparkles, Telescope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,6 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
   const comprovadas = competencias.filter((c) => c.comprovado).length;
   const declaradas = competencias.filter((c) => c.declarado).length;
   const abertas = barreiras.filter((b) => b.status === "aberta");
-  const paraAjustar = registros.filter((r) => !r.bloco_valido && r.card);
   const comBarreira = registros.filter((r) => r.impedimento && r.impedimento !== "nenhum");
   const semSituacao = competencias.filter((c) => c.doCargo && c.situacao === "nao_observada");
   const semCompetencia = evidencias.filter((e) => !e.competencia_id && e.tecnologia);
@@ -91,11 +90,6 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
     comBarreira.length > 0 && {
       icone: Construction,
       texto: `${comBarreira.length} ${comBarreira.length === 1 ? "card travado" : "cards travados"} por barreira de fora do time (${[...new Set(comBarreira.map((r) => ROTULO_IMPEDIMENTO[r.impedimento!] ?? r.impedimento_outro ?? "outro"))].join(", ").toLowerCase()}). Quem resolve é a empresa, não ${primeiroNome}.`,
-      acao: <Button size="sm" variant="outline" onClick={() => setAba("cards")}>Ver cards</Button>,
-    },
-    paraAjustar.length > 0 && {
-      icone: AlertTriangle,
-      texto: `${paraAjustar.length} ${paraAjustar.length === 1 ? "card com bloco" : "cards com bloco"} fora do formato: o que está neles ainda não virou evidência.`,
       acao: <Button size="sm" variant="outline" onClick={() => setAba("cards")}>Ver cards</Button>,
     },
     semSituacao.length > 0 && {
@@ -211,14 +205,14 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
                   </thead>
                   <tbody className="divide-y">
                     {registros.map((r) => (
-                      <tr key={r.id} className={cn(!r.bloco_valido && "bg-secondary/40")}>
+                      <tr key={r.id}>
                         <td className="py-2 pr-4">
                           {r.card && (
                             <a href={r.card.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
                               {r.card.chave} <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
                             </a>
                           )}
-                          {!r.bloco_valido && <p className="text-xs text-muted-foreground">{r.avisos.join(" ")}</p>}
+                          {r.card?.titulo && <p className="text-xs text-muted-foreground">{r.card.titulo}</p>}
                         </td>
                         <td className="py-2 pr-4">{r.tecnologias.join(", ") || "-"}</td>
                         <td className="py-2 pr-4">{r.dificuldade ?? "-"}</td>

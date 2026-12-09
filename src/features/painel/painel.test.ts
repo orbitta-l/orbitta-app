@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   competenciasDaPessoa,
+  concluidosSemRegistro,
   distribuicaoDeNiveis,
   filtrarCompetencias,
   impedimentosPorCategoria,
@@ -37,7 +38,48 @@ describe("painel do líder", () => {
   it("impedimentos por categoria, sem 'nenhum'", () => {
     expect(
       impedimentosPorCategoria([{ impedimento: "nenhum" }, { impedimento: "acesso_permissao" }, { impedimento: "acesso_permissao" }]),
-    ).toEqual([{ categoria: "acesso_permissao", rotulo: "Acesso ou permissão", cards: 2 }]);
+    ).toEqual([{ categoria: "acesso_permissao", rotulo: "Acesso ou permissão", cards: 2, dias: 0 }]);
+  });
+
+  it("barreiras por categoria contam também as já resolvidas e somam o tempo travado (RF15)", () => {
+    const agora = new Date("2026-12-09T12:00:00Z");
+    expect(
+      impedimentosPorCategoria(
+        [
+          // Resolvida: voltou para "nenhuma" depois de 1 dia.
+          { impedimento: "nenhum", impedimento_registrado: "acesso_permissao", impedimento_desde: "2026-12-07T12:00:00Z", impedimento_ate: "2026-12-08T12:00:00Z" },
+          // Aberta há 1 dia.
+          { impedimento: "acesso_permissao", impedimento_registrado: "acesso_permissao", impedimento_desde: "2026-12-08T12:00:00Z", impedimento_ate: null },
+          // Marcada depois de o card concluir: conta, sem tempo.
+          { impedimento: "outro", impedimento_registrado: "outro", impedimento_desde: null, impedimento_ate: null },
+        ],
+        agora,
+      ),
+    ).toEqual([
+      { categoria: "acesso_permissao", rotulo: "Acesso ou permissão", cards: 2, dias: 2 },
+      { categoria: "outro", rotulo: "Outro", cards: 1, dias: 0 },
+    ]);
+  });
+});
+
+describe("cards concluídos sem registro (lembrete do líder)", () => {
+  it("conta por liderado só os cards concluídos que o responsável ainda não registrou", () => {
+    const cards = [
+      { id: "c1", responsavel_id: "ana", status: "concluido" },
+      { id: "c2", responsavel_id: "ana", status: "concluido" },
+      { id: "c3", responsavel_id: "ana", status: "em_andamento" },
+      { id: "c4", responsavel_id: "bruno", status: "concluido" },
+      { id: "c5", responsavel_id: null, status: "concluido" },
+    ];
+    const registros = [
+      { card_id: "c1", pessoa_id: "ana" },
+      { card_id: "c4", pessoa_id: "bruno" },
+    ];
+    expect(concluidosSemRegistro(cards, registros)).toEqual(new Map([["ana", 1]]));
+  });
+
+  it("sem cards concluídos pendentes, ninguém aparece", () => {
+    expect(concluidosSemRegistro([{ id: "c1", responsavel_id: "ana", status: "concluido" }], [{ card_id: "c1", pessoa_id: "ana" }]).size).toBe(0);
   });
 });
 

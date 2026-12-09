@@ -15,7 +15,7 @@ Líderes técnicos sobrecarregados não conseguem ligar as tarefas do dia a dia 
 
 | Perfil | Quem é | O que faz no MVP |
 |---|---|---|
-| Liderado | Estagiário ou profissional em início de carreira | Escreve o bloco nos cards; responde autoavaliação; declara interesses; envia currículo; segue e ajusta a trilha; envia provas; vê o próprio card |
+| Liderado | Estagiário ou profissional em início de carreira | Registra os próprios cards em Meus cards; responde autoavaliação; declara interesses; envia currículo; segue e ajusta a trilha; envia provas; vê o próprio card |
 | Líder técnico | Lidera um time | Painel do time, copiloto, alertas, avaliação comportamental semestral, revisão do relatório de estágio, prévia do resumo executivo, álbum |
 | RH | Gestão de pessoas | Envia documentos; aprova modelos e rubricas; define prioridades e fornecedores; atende pedidos de revisão |
 | Diretoria | Superiores do líder | Lê o resumo executivo agregado |
@@ -28,7 +28,7 @@ A função de visibilidade aplica esta tabela. "Time" = só pessoas do time que 
 
 | Dado | Liderado (sobre si) | Líder técnico (time) | RH | Diretoria | Outros líderes |
 |---|---|---|---|---|---|
-| Registros do bloco (tecnologias, dificuldade, barreira, ajuda) | sim | sim | ? | não | não |
+| Registros do card (tecnologias, dificuldade, barreira, ajuda) | sim | sim | ? | não | não |
 | Desafios individuais | sim | sim | ? | não | não |
 | Desafios do time | sim, sem nomes | sim | ? | só contagem agregada | não |
 | Trilha e etapas | sim | sim | ? | só etapas comprovadas, agregadas | não |
@@ -44,27 +44,21 @@ A função de visibilidade aplica esta tabela. "Time" = só pessoas do time que 
 
 Testes obrigatórios: um caso permitido e um negado para cada linha.
 
-## 4. Formato do bloco ORBITTA
+## 4. Formato do registro do card
 
-Texto na descrição do card. Proposta de formato (confirmar a escala de prioridade, ver Decisões pendentes):
+O liderado registra cada card dentro do ORBITTA, na tela **Meus cards** (`/liderado/cards`), num fluxo guiado de uma pergunta por vez, com barra de progresso, em até um minuto ([ADR 0014](adr/0014-registro-do-card-no-orbitta.md)). Do quadro, o ORBITTA só lê chave, link, título, responsável e status.
 
-```
---- ORBITTA ---
-descrição: o que precisa ser feito
-prioridade: alta | média | baixa
-tecnologias: React, Node.js
-dificuldade: 4 - não sabia configurar o mock do serviço
-barreira: nenhuma
-ajuda: @maria
---- fim ---
-```
+| Pergunta | Resposta | Regra |
+|---|---|---|
+| Tecnologias usadas | Chips do catálogo `tecnologias`, com busca e apelidos ("reactjs" → React) | Regra 2 |
+| Dificuldade | 1 a 5, com uma frase de apoio em cada nota; com 4 ou 5, texto curto opcional "O que foi mais difícil?" | Regras 3 e 6 |
+| Barreira | Nenhuma, rede ou infraestrutura, acesso ou permissão, ambiente ou ferramenta fora do ar, dependência de outro time, cliente ou fornecedor, outro (texto) | Regra 4; [ADR 0011](adr/0011-barreira-e-obstaculo-externo.md) |
+| Ajuda | "Alguém te ajudou?", com os nomes do time | Regra 5 |
 
-- Linhas e autores: descrição e prioridade (scrum master e liderado); tecnologias, dificuldade, barreira e ajuda (liderado, durante o desenvolvimento). Regras 1 a 5.
-- `dificuldade`: número de 1 a 5, atualizável; texto opcional depois de " - " (sugerido para 4 ou 5).
-- `barreira` (aceita também o nome antigo `impedimento externo`, [ADR 0011](adr/0011-barreira-e-obstaculo-externo.md)): um de `nenhuma`, `rede ou infraestrutura`, `acesso ou permissão`, `ambiente ou ferramenta fora do ar`, `dependência de outro time`, `cliente ou fornecedor`, `outro: texto`.
-- `ajuda`: opcional, um ou mais `@nome`, escrito por quem recebeu ajuda; conta como evidência positiva para quem ajudou.
-- Leitura tolerante: maiúsculas, acentos, espaços extras e vírgula ou ponto e vírgula entre tecnologias. Tecnologias são normalizadas por uma tabela de apelidos ("reactjs", "React.js" → "React").
-- Bloco ausente ou fora do formato gera um aviso ao liderado, nunca um erro de sincronização.
+- Um registro por card e pessoa, atualizável: a dificuldade pode mudar durante o desenvolvimento e a barreira pode ser marcada assim que acontecer. Card concluído sem registro ganha o botão "Fechar registro".
+- O texto da dificuldade vai só para o extrator (RF05); fica guardado só o tema.
+- O tempo travado de uma barreira vai da marcação até ela voltar para "nenhuma" ou o card ser concluído.
+- A escrita passa só pela Edge Function `registrar-card`, que confere se o card é de quem registra.
 
 ## 5. Requisitos funcionais
 
@@ -79,12 +73,12 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 ### Quadro e evidências
 
-- **RF03 Conector do Jira.** Lê, só com leitura, os cards alterados desde a última sincronização, 1 vez por dia e pelo botão "sincronizar agora".
-  - Aceite: sincronização registrada em `sincronizacoes` com cards lidos e erros; uma falha num card não interrompe os outros.
-- **RF04 Leitor do bloco.** Código (expressões regulares) que extrai as linhas do bloco (seção 4).
-  - Aceite: testes com ao menos 10 exemplos, incluindo bloco válido, sem bloco, linha faltando, acentos e maiúsculas trocados, `outro: texto` e duas ajudas.
+- **RF03 Conector do Jira.** Lê, só com leitura, os cards alterados desde a última sincronização, 1 vez por dia e pelo botão "sincronizar agora": chave, link, título, responsável, status (do `statusCategory`: a fazer, em andamento, concluído) e data de conclusão. Não lê a descrição. No fim, confere a comprovação de etapas (RF20) dos cards concluídos.
+  - Aceite: sincronização registrada em `sincronizacoes` com cards lidos e erros; uma falha num card não interrompe os outros; um teste confere que a descrição do card não é pedida ao Jira.
+- **RF04 Registro do card.** Tela Meus cards e Edge Function `registrar-card` (seção 4): grava ou atualiza o registro e as tecnologias, chama o extrator (RF05) quando há texto de dificuldade 4 ou 5, grava as evidências (RF06; a ajuda vira evidência positiva para quem ajudou) e recalcula desafios, maturidade e prontidão e a comprovação de etapas (RF14, RF12, RF20) com as mesmas regras da sincronização. Substitui o leitor do bloco ([ADR 0014](adr/0014-registro-do-card-no-orbitta.md)).
+  - Aceite: o liderado não registra em card de outra pessoa; editar atualiza o mesmo registro, sem duplicar; o texto bruto da dificuldade não é gravado; dificuldade 5 não reduz maturidade; card concluído sem registro aparece no contador do líder, só como lembrete.
 - **RF05 Extrator de texto livre (IA, extração).** Só para dificuldade 4 ou 5 com texto: devolve o tema da dificuldade e a tecnologia relacionada, em JSON.
-  - Aceite: o texto bruto não é guardado, só o resultado; uma falha da IA deixa o registro sem tema, sem quebrar a sincronização.
+  - Aceite: o texto bruto não é guardado, só o resultado; uma falha da IA deixa o registro sem tema, sem impedir que ele seja salvo.
 - **RF06 Base de evidências.** Cada evidência guarda pessoa, competência, tipo, força, origem e link.
   - Aceite: na tela, toda evidência abre a origem (card, etapa, currículo, autoavaliação).
 
@@ -110,7 +104,7 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 
 - **RF14 Desafios.** Individual: dificuldade 4 ou 5 na mesma tecnologia em N cards dentro de D dias. Do time: o mesmo desafio em P pessoas do time. N, D e P são parâmetros (proposta: 2, 30 e 2).
   - Aceite: um desafio vira "superado" quando a etapa ligada a ele é comprovada.
-- **RF15 Barreiras.** Obstáculos de fora do time: contagem por categoria e tempo travado por time.
+- **RF15 Barreiras.** Obstáculos de fora do time: contagem por categoria e tempo travado por time (da marcação da barreira no registro até ela voltar para "nenhuma" ou o card ser concluído).
   - Aceite: aparecem no painel do líder e, agregados, no resumo executivo; não indicam necessidade de aprendizagem.
 - **RF16 Necessidades da empresa.** Tecnologias de todos os quadros, ponderadas pelo uso, mais as prioridades do RH.
 - **RF17 Alertas.** "Desenvolvimento parado" quando um desafio fica sem etapa ou uma etapa fica sem avanço por X dias (proposta: 14).
@@ -169,7 +163,7 @@ Cada requisito tem critérios de aceite verificáveis. "IA" indica chamada ao m�
 Todos fictícios e assim apresentados na batalha.
 - 1 empresa, 1 RH, 1 diretoria, 2 áreas.
 - Time A com 1 líder e 6 liderados (5+ para os agregados aparecerem); time B com 1 líder e 3 liderados (para mostrar a soma à área).
-- Quadro de demonstração no Jira com cerca de 40 cards com bloco, incluindo: um desafio individual, um desafio do time, barreiras de 3 categorias, ajudas entre colegas, 3 blocos fora do formato.
+- Quadro de demonstração no Jira com cerca de 40 cards (chave, título, responsável e status, sem bloco na descrição). Os registros desses cards vêm prontos no seed, em `registros_card`, incluindo: um desafio individual, um desafio do time, barreiras de 3 categorias e ajudas entre colegas; alguns cards concluídos ficam sem registro, para o contador do líder.
 - Um modelo de cargo aprovado (estagiário → júnior) e um em rascunho.
 - Uma etapa já comprovada por card e uma por certificado; uma etapa parada há mais de 14 dias.
 
@@ -177,7 +171,7 @@ Todos fictícios e assim apresentados na batalha.
 
 Os passos 1 a 7 usam só as partes principais e precisam funcionar até 9/12. Os passos 8 a 10 dependem das partes extras.
 
-1. Liderado preenche o bloco num card do Jira; líder clica "sincronizar agora".
+1. Liderado registra um card concluído em Meus cards.
 2. O registro aparece como evidência, com link para o card.
 3. Painel do líder mostra o desafio do time e as barreiras por categoria.
 4. Liderado abre a trilha: 3 etapas, com conteúdo de fornecedor do RH.
@@ -195,12 +189,12 @@ Várias empresas no mesmo banco, retenção zero contratada, IA na borda, conect
 ## 10. Decisões pendentes
 
 Até a equipe decidir, siga a proposta entre parênteses e registre a escolha.
-1. Escala de prioridade do bloco (alta, média, baixa).
+1. ~~Escala de prioridade do bloco~~: sem efeito desde a [ADR 0014](adr/0014-registro-do-card-no-orbitta.md) (o registro do card não tem prioridade).
 2. O que o RH vê de registros, desafios, trilhas e autoavaliação (não vê).
 3. Se o liderado vê a própria avaliação comportamental (vê depois que o líder confirma).
 4. Se o RH recebe o resumo executivo (sim, igual à diretoria).
 5. Parâmetros N, D, P dos desafios e X dos alertas (2, 30, 2, 14).
-6. Como medir "tempo travado" de barreira (dias entre a primeira e a última sincronização com a barreira no card).
+6. ~~Como medir "tempo travado" de barreira~~: decidido na [ADR 0014](adr/0014-registro-do-card-no-orbitta.md), da marcação da barreira até ela voltar para "nenhuma" ou o card ser concluído.
 7. Migrar dados do banco atual ou começar do esquema novo com dados de demonstração (ver [modelo-de-dados.md](modelo-de-dados.md)).
 8. Tema padrão da plataforma (escuro, coerente com o tema espaço; claro em relatórios impressos e PDFs).
 9. Mapa da metáfora do espaço em [identidade-visual.md](identidade-visual.md#tema-espaço-e-órbita): a orientação (liderados em órbita do líder, cada liderado uma estrela em formação) está decidida; as imagens de cada conceito (rota, constelação, mapa estelar, galáxia) são proposta.

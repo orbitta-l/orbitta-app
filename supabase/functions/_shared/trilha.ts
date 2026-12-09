@@ -1,6 +1,7 @@
 // Trilha e comprovação no banco (RF18 a RF20). As regras ficam em
 // dominio/trilha.ts; aqui só se busca, chama a regra e grava.
-// Usada pela função "trilha" (ações do liderado) e no fim de "sincronizar-jira".
+// Usada pela função "trilha" (ações do liderado), no fim de "sincronizar-jira"
+// e ao salvar um registro em "registrar-card".
 
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { erroDoBanco } from "./erros.ts";
@@ -31,11 +32,12 @@ interface Registro {
   tecnologias: string[];
   dificuldade: number | null;
   tema_dificuldade: string | null;
-  lido_em: string;
-  cards: { id: string; url: string; chave_externa: string; atualizado_na_origem: string | null } | null;
+  criado_em: string;
+  cards: { id: string; url: string; chave_externa: string; status: string; concluido_em: string | null; atualizado_na_origem: string | null } | null;
 }
 
-const dataDoRegistro = (r: Registro) => new Date(r.cards?.atualizado_na_origem ?? r.lido_em);
+/** Data em que o card comprova: a conclusão no quadro (ADR 0014). */
+const dataDoRegistro = (r: Registro) => new Date(r.cards?.concluido_em ?? r.cards?.atualizado_na_origem ?? r.criado_em);
 
 /** Time de um liderado (o primeiro em que ele está como liderado). */
 export async function timeDoLiderado(admin: SupabaseClient, pessoaId: string): Promise<string | null> {
@@ -59,15 +61,13 @@ export async function atualizarTrilhas(
 
   const [{ data: linhasRegistros, error: e1 }, { data: linhasConteudos, error: e2 }, { data: catalogo }] = await Promise.all([
     admin
-      .from("registros_bloco")
-      .select("pessoa_id, tecnologias, dificuldade, tema_dificuldade, lido_em, cards(id, url, chave_externa, atualizado_na_origem)")
-      .eq("time_id", timeId)
-      .eq("bloco_encontrado", true)
-      .not("pessoa_id", "is", null),
+      .from("registros_card")
+      .select("pessoa_id, tecnologias, dificuldade, tema_dificuldade, criado_em, cards(id, url, chave_externa, status, concluido_em, atualizado_na_origem)")
+      .eq("time_id", timeId),
     admin.from("conteudos").select("id, empresa_id, tecnologia, titulo, fornecedor, trecho, preferido").or(`empresa_id.is.null,empresa_id.eq.${empresaId}`),
     admin.from("tecnologias").select("nome, apelidos, palavras_competencia"),
   ]);
-  erroDoBanco(e1, "Não foi possível ler os registros do quadro");
+  erroDoBanco(e1, "Não foi possível ler os registros dos cards");
   erroDoBanco(e2, "Não foi possível ler o catálogo de conteúdos");
 
   const registros = (linhasRegistros ?? []) as unknown as Registro[];
@@ -118,9 +118,9 @@ export async function atualizarTrilhas(
       criadaEm: new Date(e.criado_em),
     }));
 
-    // 2. Comprovação por card.
+    // 2. Comprovação por card: só cards concluídos no quadro comprovam (RF20).
     const cardsLidos: CardLido[] = daPessoa.flatMap((r) =>
-      r.cards ? [{ cardId: r.cards.id, pessoaId, tecnologias: r.tecnologias, dificuldade: r.dificuldade, data: dataDoRegistro(r) }] : []
+      r.cards?.status === "concluido" ? [{ cardId: r.cards.id, pessoaId, tecnologias: r.tecnologias, dificuldade: r.dificuldade, data: dataDoRegistro(r) }] : []
     );
     const provas = comprovarPorCard(etapas, cardsLidos);
     if (provas.length) {

@@ -9,6 +9,7 @@ import {
   Layers,
   UserPlus,
   Route,
+  SquareKanban,
   PanelLeftClose,
   PanelLeftOpen,
   type LucideIcon,
@@ -54,6 +55,7 @@ const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   ],
   liderado: [
     { to: "/liderado", icon: Home, label: "Início" },
+    { to: "/liderado/cards", icon: SquareKanban, label: "Meus cards" },
     { to: "/liderado/trilha", icon: Route, label: "Trilha" },
     { to: "/liderado/autoavaliacao", icon: ClipboardCheck, label: "Autoavaliação" },
   ],
@@ -182,7 +184,7 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         "relative flex flex-col overflow-hidden bg-gradient-to-b from-tema to-tema-2 text-tema-texto",
         modo === "gaveta" && "h-full w-full",
         modo === "fixa" && !compacta && "h-full w-64 rounded-3xl shadow-lg",
-        // Compacta: um bloco do tamanho dos ícones, não a altura toda da tela.
+        // Compacta: uma pílula do tamanho dos ícones, não a altura toda da tela.
         compacta && "max-h-[calc(100vh-1.5rem)] w-16 items-center overflow-y-auto rounded-[2rem] py-3 shadow-lg",
       )}
     >

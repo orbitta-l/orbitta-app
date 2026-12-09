@@ -181,7 +181,7 @@ export default function Evaluation() {
       )
     );
     toast({
-      title: "Bloco salvo!",
+      title: "Especialização salva!",
       description: "As notas desta especialização foram salvas localmente.",
     });
   };
@@ -478,7 +478,7 @@ export default function Evaluation() {
                       ))}
                       <div className="flex justify-end">
                         <Button onClick={() => handleSaveBlock(block.especializacao_id)}>
-                          Salvar Bloco
+                          Salvar especialização
                         </Button>
                       </div>
                     </div>

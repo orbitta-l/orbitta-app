@@ -1,12 +1,12 @@
 // Painel do líder (RF22, seções 4, 7 e 8 do plano): saudação, quatro números
 // do time, o quadro do Jira e, um abaixo do outro, a matriz de maturidade (o
 // mesmo gráfico de antes), as competências do time, os níveis, os
-// barreiras de fora do time (barras verticais com filtros), desafios e blocos para ajustar.
+// barreiras de fora do time (barras verticais com filtros), desafios e o lembrete
+// de cards concluídos sem registro (só contagem, nunca nota).
 // Sem primeira avaliação concluída, os gráficos ficam em cinza e sem animação.
 
 import { Link } from "react-router-dom";
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   BarChart3,
@@ -14,7 +14,7 @@ import {
   Compass,
   Construction,
   ClipboardCheck,
-  ExternalLink,
+  ClipboardList,
   Layers,
   Mountain,
   Orbit,
@@ -34,7 +34,7 @@ import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { CriarTimeCard } from "@/features/time/components/CriarTimeCard";
 import { useMeuTime } from "@/features/time/hooks";
 import { usePainelDoTime, useSincronizarJira } from "../hooks";
-import { pontosDaMatriz } from "../painel";
+import { concluidosSemRegistro, pontosDaMatriz } from "../painel";
 import { CompetenciasDoTime, ImpedimentosDoTime, NiveisDoTime, Secao } from "../components/SecoesDoPainel";
 
 type Time = { id: string; nome: string; projeto_externo: string | null };
@@ -45,7 +45,7 @@ function quando(iso: string) {
   return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-function QuadroJira({ time, ultima }: { time: Time; ultima: { inicio: string; cards_lidos: number; blocos_validos: number; status: string } | null }) {
+function QuadroJira({ time, ultima }: { time: Time; ultima: { inicio: string; cards_lidos: number; status: string } | null }) {
   const sincronizar = useSincronizarJira();
   const avisar = useAvisoDeErro();
   const { toast } = useToast();
@@ -55,7 +55,7 @@ function QuadroJira({ time, ultima }: { time: Time; ultima: { inicio: string; ca
       onSuccess: (r) =>
         toast({
           title: "Quadro sincronizado",
-          description: `${r.cards_lidos} card${r.cards_lidos === 1 ? "" : "s"} lido${r.cards_lidos === 1 ? "" : "s"}, ${r.blocos_validos} com bloco completo${r.avisos ? `, ${r.avisos} para ajustar` : ""}.${r.sem_responsavel ? ` ${r.sem_responsavel} sem responsável ligado ao time.` : ""}${
+          description: `${r.cards_lidos} card${r.cards_lidos === 1 ? "" : "s"} lido${r.cards_lidos === 1 ? "" : "s"}, ${r.concluidos} concluído${r.concluidos === 1 ? "" : "s"}.${r.sem_responsavel ? ` ${r.sem_responsavel} sem responsável ligado ao time.` : ""}${
             r.etapas_comprovadas ? ` ${r.etapas_comprovadas} etapa${r.etapas_comprovadas === 1 ? "" : "s"} de trilha comprovada${r.etapas_comprovadas === 1 ? "" : "s"}${r.barreiras_superadas ? `, ${r.barreiras_superadas} desafio${r.barreiras_superadas === 1 ? "" : "s"} superado${r.barreiras_superadas === 1 ? "" : "s"}` : ""}.` : ""
           }${r.etapas_novas ? ` ${r.etapas_novas} etapa${r.etapas_novas === 1 ? "" : "s"} nova${r.etapas_novas === 1 ? "" : "s"} nas trilhas.` : ""}`,
         }),
@@ -73,7 +73,7 @@ function QuadroJira({ time, ultima }: { time: Time; ultima: { inicio: string; ca
         <p className="mt-1 text-lg font-semibold">{time.projeto_externo ?? "Sem projeto ligado"}</p>
         <p className="mt-1 text-sm text-marca-nevoa">
           {ultima
-            ? `Última leitura em ${quando(ultima.inicio)}: ${ultima.cards_lidos} cards, ${ultima.blocos_validos} com bloco completo${ultima.status === "erro" ? " (terminou com erro)" : ""}.`
+            ? `Última leitura em ${quando(ultima.inicio)}: ${ultima.cards_lidos} cards${ultima.status === "erro" ? " (terminou com erro)" : ""}.`
             : "Ainda não lido. A primeira sincronização lê todos os cards."}
         </p>
         </div>
@@ -100,7 +100,10 @@ function Painel({ time }: { time: Time }) {
   const individuais = barreirasAbertas
     .filter((b) => b.escopo === "individual")
     .sort((a, b) => nome(a.pessoa_id).localeCompare(nome(b.pessoa_id), "pt-BR") || a.tecnologia.localeCompare(b.tecnologia));
-  const foraDoFormato = dados.registros.filter((r) => !r.bloco_valido && r.card);
+  const semRegistro = concluidosSemRegistro(dados.cards, dados.registros);
+  const lembretes = liderados
+    .filter((l) => (semRegistro.get(l.id) ?? 0) > 0)
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const concluidas = new Set(liderados.filter((l) => situacoes.get(l.id)?.concluida).map((l) => l.id));
   const pontos = pontosDaMatriz(liderados, maturidades, concluidas);
 
@@ -210,17 +213,21 @@ function Painel({ time }: { time: Time }) {
         )}
       </Secao>
 
-      <Secao titulo="Blocos para ajustar" descricao="Cards sem bloco ou fora do formato. O liderado também vê o aviso." icone={AlertTriangle}>
-        {foraDoFormato.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Nenhum card com bloco para ajustar.</p>
+      <Secao
+        titulo="Cards concluídos sem registro"
+        descricao="Só um lembrete: o registro vira evidência quando o liderado fecha o card em Meus cards. Não conta como nota."
+        icone={ClipboardList}
+      >
+        {lembretes.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Todos os cards concluídos já têm registro.</p>
         ) : (
           <ul className="divide-y text-sm">
-            {foraDoFormato.map((r) => (
-              <li key={r.id} className="py-2">
-                <a href={r.card!.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-                  {r.card!.chave} <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
-                </a>
-                <span className="text-muted-foreground"> · {nome(r.pessoa_id)} · {r.avisos.join(" ")}</span>
+            {lembretes.map((l) => (
+              <li key={l.id} className="flex items-center justify-between gap-4 py-2">
+                <span>{l.nome}</span>
+                <span className="text-muted-foreground">
+                  {semRegistro.get(l.id)} card{semRegistro.get(l.id) === 1 ? "" : "s"}
+                </span>
               </li>
             ))}
           </ul>

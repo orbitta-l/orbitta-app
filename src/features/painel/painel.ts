@@ -248,15 +248,57 @@ export const ROTULO_IMPEDIMENTO: Record<string, string> = {
 };
 
 /** Barreiras (impedimentos externos no banco) por categoria (RF15); "nenhum" não conta. Em ordem alfabética do rótulo. */
-export function impedimentosPorCategoria(registros: { impedimento: string | null }[]) {
-  const contagem = new Map<string, number>();
-  for (const { impedimento } of registros) {
-    if (!impedimento || impedimento === "nenhum") continue;
-    contagem.set(impedimento, (contagem.get(impedimento) ?? 0) + 1);
+const DIA_MS = 86_400_000;
+
+interface RegistroComBarreira {
+  impedimento: string | null;
+  /** Categoria do último período de barreira; fica depois que ela volta para "nenhuma". */
+  impedimento_registrado?: string | null;
+  impedimento_desde?: string | null;
+  impedimento_ate?: string | null;
+}
+
+/**
+ * Barreiras por categoria (RF15): cards que tiveram a barreira, abertas ou já
+ * resolvidas, e os dias travados somados (da marcação até voltar para
+ * "nenhuma" ou o card ser concluído; aberta conta até agora).
+ */
+export function impedimentosPorCategoria(registros: RegistroComBarreira[], agora = new Date()) {
+  const contagem = new Map<string, { cards: number; ms: number }>();
+  for (const r of registros) {
+    const categoria = r.impedimento_registrado ?? (r.impedimento && r.impedimento !== "nenhum" ? r.impedimento : null);
+    if (!categoria) continue;
+    const atual = contagem.get(categoria) ?? { cards: 0, ms: 0 };
+    const fim = r.impedimento_ate ? new Date(r.impedimento_ate).getTime() : agora.getTime();
+    const ms = r.impedimento_desde ? Math.max(0, fim - new Date(r.impedimento_desde).getTime()) : 0;
+    contagem.set(categoria, { cards: atual.cards + 1, ms: atual.ms + ms });
   }
   return [...contagem]
-    .map(([categoria, cards]) => ({ categoria, rotulo: ROTULO_IMPEDIMENTO[categoria] ?? categoria, cards }))
+    .map(([categoria, { cards, ms }]) => ({
+      categoria,
+      rotulo: ROTULO_IMPEDIMENTO[categoria] ?? categoria,
+      cards,
+      dias: Math.round((ms / DIA_MS) * 10) / 10,
+    }))
     .sort((a, b) => a.rotulo.localeCompare(b.rotulo, "pt-BR"));
+}
+
+/**
+ * Lembrete do líder: por liderado, quantos cards concluídos ainda estão sem
+ * registro. Só contagem, nunca nota.
+ */
+export function concluidosSemRegistro(
+  cards: { id: string; responsavel_id: string | null; status: string }[],
+  registros: { card_id: string; pessoa_id: string }[],
+): Map<string, number> {
+  const registrados = new Set(registros.map((r) => `${r.card_id} ${r.pessoa_id}`));
+  const contagem = new Map<string, number>();
+  for (const c of cards) {
+    if (c.status !== "concluido" || !c.responsavel_id) continue;
+    if (registrados.has(`${c.id} ${c.responsavel_id}`)) continue;
+    contagem.set(c.responsavel_id, (contagem.get(c.responsavel_id) ?? 0) + 1);
+  }
+  return contagem;
 }
 
 export const ROTULO_NIVEL: Record<NivelGeral, string> = {
