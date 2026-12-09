@@ -1,9 +1,11 @@
-// Aba Time do líder no esquema novo (seção 5 do plano): liderados em ordem
-// alfabética, cadastro e remoção.
+// Time do líder (ADR 0015): liderados em ordem alfabética, cada um num cartão
+// com cargo, selo do ciclo de avaliação e tarefas ativas (cards em andamento
+// e o lembrete de concluídos sem registro). Cadastro, remoção, leitura do
+// quadro do Jira e comparação de perfis (RF23).
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Circle, Trash2 } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -17,104 +19,144 @@ import { useAvisoDeErro } from "@/shared/ui/useAvisoDeErro";
 import { SenhaTemporariaDialog, type ContaCriada } from "@/shared/ui/SenhaTemporariaDialog";
 import { CriarTimeCard } from "../components/CriarTimeCard";
 import { NovoLideradoDialog } from "../components/NovoLideradoDialog";
-import { useLiderados, useMeuTime, useRemoverLiderado } from "../hooks";
-import type { Liderado } from "../api";
-import { usePainelDoTime } from "@/features/painel/hooks";
-import type { SituacaoPrimeiraAvaliacao } from "@/features/painel/painel";
+import { ComparacaoDePerfis } from "../components/ComparacaoDePerfis";
+import { useLiderados, useMeuTime, useQuadroDoTime, useRemoverLiderado } from "../hooks";
+import type { CicloAtual, Liderado } from "../api";
+import { iniciais } from "@/features/auth/useSair";
+import { QuadroJira } from "@/features/painel/components/QuadroJira";
+import { cn } from "@/lib/utils";
+import { type SeloDoCiclo, seloDoCiclo, type TarefaAtiva, tarefasAtivas } from "../time";
 
 const ROTULO_VINCULO = { estagiario: "Estagiário", efetivo: "Efetivo" } as const;
 
-function Marca({ feito, texto }: { feito: boolean; texto: string }) {
-  const Icone = feito ? CheckCircle2 : Circle;
-  return (
-    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-      <Icone className={feito ? "h-3.5 w-3.5 text-primary" : "h-3.5 w-3.5"} strokeWidth={1.5} aria-hidden="true" />
-      {texto}
-    </span>
-  );
-}
+const ESTILO_SELO: Record<SeloDoCiclo, string> = {
+  "Em dia": "border text-muted-foreground",
+  Pendente: "bg-marca-cobre text-marca-preto",
+  Atrasada: "bg-marca-noite text-white",
+};
 
-function LinhaLiderado({ liderado, timeId, situacao }: { liderado: Liderado; timeId: string; situacao?: SituacaoPrimeiraAvaliacao }) {
+function CartaoLiderado({
+  liderado,
+  timeId,
+  ciclo,
+  tarefas,
+}: {
+  liderado: Liderado;
+  timeId: string;
+  ciclo: CicloAtual | null;
+  tarefas: { emAndamento: TarefaAtiva[]; concluidosSemRegistro: number };
+}) {
   const avisar = useAvisoDeErro();
   const remover = useRemoverLiderado(timeId);
+  const selo = seloDoCiclo(ciclo, new Date());
 
   return (
-    <Card className="flex flex-wrap items-center gap-4 p-4">
-      <div className="min-w-[12rem] flex-1">
-        <p className="text-sm font-medium">{liderado.nome}</p>
-        <p className="text-xs text-muted-foreground">
-          {[liderado.cargo, liderado.vinculo ? ROTULO_VINCULO[liderado.vinculo] : null, liderado.email].filter(Boolean).join(" · ")}
-        </p>
+    <Card className="flex h-full flex-col p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-marca-nevoa/30 bg-marca-cobre text-sm font-semibold text-marca-preto" aria-hidden="true">
+          {iniciais(liderado.nome)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <Link to={`/lider/time/${liderado.id}`} className="block truncate font-medium hover:underline">
+            {liderado.nome}
+          </Link>
+          <p className="truncate text-xs text-muted-foreground">
+            {[liderado.cargo, liderado.vinculo ? ROTULO_VINCULO[liderado.vinculo] : null].filter(Boolean).join(" · ") || "Sem cargo"}
+          </p>
+        </div>
+        <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium", ESTILO_SELO[selo])} title={ciclo ? `Ciclo ${ciclo.ciclo}` : undefined}>
+          {selo}
+        </span>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        {liderado.primeiro_acesso && <Badge variant="outline">Aguardando primeiro acesso</Badge>}
-        {situacao?.concluida ? (
-          <Badge>Avaliado</Badge>
+
+      {liderado.primeiro_acesso && <Badge variant="outline" className="mt-3 self-start">Aguardando primeiro acesso</Badge>}
+
+      <div className="mt-4 flex-1">
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">Tarefas ativas</p>
+        {tarefas.emAndamento.length === 0 ? (
+          <p className="mt-1 text-sm text-muted-foreground">Nenhum card em andamento.</p>
         ) : (
-          <>
-            <Marca feito={!!situacao?.autoavaliacao} texto="Autoavaliação" />
-            <Marca feito={!!situacao?.comportamental} texto="Comportamental" />
-          </>
+          <ul className="mt-2 space-y-2">
+            {tarefas.emAndamento.slice(0, 3).map((t) => (
+              <li key={t.id} className="text-sm">
+                <a href={t.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                  {t.chave}
+                  <ExternalLink className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
+                </a>
+                <span className="text-muted-foreground"> · {t.titulo}</span>
+                {t.tecnologias.length > 0 && <span className="block text-xs text-muted-foreground">{t.tecnologias.join(", ")}</span>}
+              </li>
+            ))}
+            {tarefas.emAndamento.length > 3 && <li className="text-xs text-muted-foreground">e mais {tarefas.emAndamento.length - 3}</li>}
+          </ul>
+        )}
+        {tarefas.concluidosSemRegistro > 0 && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            {tarefas.concluidosSemRegistro} {tarefas.concluidosSemRegistro === 1 ? "card concluído" : "cards concluídos"} sem registro (lembrete, não nota)
+          </p>
         )}
       </div>
-      <div className="flex gap-2">
-        {!situacao?.comportamental && (
-          <Button asChild size="sm" variant="outline"><Link to={`/lider/avaliacoes/${liderado.id}`}>Avaliar</Link></Button>
-        )}
-        <Button asChild size="sm" variant="ghost"><Link to={`/lider/time/${liderado.id}`}>Ver ficha</Link></Button>
+
+      <div className="mt-4 flex items-center gap-2">
+        <Button asChild size="sm" variant="outline"><Link to={`/lider/time/${liderado.id}`}>Ver ficha</Link></Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="ghost" size="icon" className="ml-auto" aria-label={`Remover ${liderado.nome}`}>
+              <Trash2 className="h-4 w-4" strokeWidth={1.5} />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Remover {liderado.nome}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                A conta e os dados individuais são apagados. Use quando a pessoa sair do time ou da empresa.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Voltar</AlertDialogCancel>
+              <AlertDialogAction onClick={() => remover.mutate(liderado.id, { onError: (erro) => avisar("Não foi possível remover", erro) })}>
+                Remover
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Remover ${liderado.nome}`}>
-            <Trash2 className="h-4 w-4" strokeWidth={1.5} />
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remover {liderado.nome}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              A conta e os dados individuais são apagados. Use quando a pessoa sair do time ou da empresa.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Voltar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() =>
-                remover.mutate(liderado.id, {
-                  onError: (erro) => avisar("Não foi possível remover", erro),
-                })
-              }
-            >
-              Remover
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </Card>
   );
 }
 
 function ListaDoTime({ time }: { time: { id: string; nome: string; projeto_externo: string | null } }) {
   const liderados = useLiderados(time.id);
-  const { situacoes } = usePainelDoTime(time.id);
+  const quadro = useQuadroDoTime(time.id);
   const [contaCriada, setContaCriada] = useState<ContaCriada | null>(null);
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
       <CabecalhoPagina
         titulo={`Time · ${time.nome}`}
-        descricao={time.projeto_externo ? `Quadro do Jira: ${time.projeto_externo}.` : "Sem quadro do Jira ligado ainda."}
-        acoes={<NovoLideradoDialog timeId={time.id} aoCriar={setContaCriada} />}
+        descricao="Liderados em ordem alfabética, com o ciclo de avaliação e as tarefas ativas de cada um."
+        acoes={
+          <div className="flex flex-wrap gap-2">
+            <ComparacaoDePerfis liderados={(liderados.data ?? []).map((l) => ({ id: l.id, nome: l.nome }))} />
+            <NovoLideradoDialog timeId={time.id} aoCriar={setContaCriada} />
+          </div>
+        }
       />
+      <QuadroJira time={time} ultima={quadro.data?.ultimaSincronizacao ?? null} />
       <Consulta consulta={liderados}>
         {(lista) =>
           lista.length === 0 ? (
             <Card className="p-8 text-center text-sm text-muted-foreground">Cadastre seu primeiro liderado para começar.</Card>
           ) : (
-            <ul className="space-y-2">
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {lista.map((liderado) => (
                 <li key={liderado.id}>
-                  <LinhaLiderado liderado={liderado} timeId={time.id} situacao={situacoes.get(liderado.id)} />
+                  <CartaoLiderado
+                    liderado={liderado}
+                    timeId={time.id}
+                    ciclo={quadro.data?.ciclos.get(liderado.id) ?? null}
+                    tarefas={tarefasAtivas(liderado.id, quadro.data?.cards ?? [], quadro.data?.registros ?? [])}
+                  />
                 </li>
               ))}
             </ul>

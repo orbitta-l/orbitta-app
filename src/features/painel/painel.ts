@@ -291,11 +291,11 @@ export function concluidosSemRegistro(
   cards: { id: string; responsavel_id: string | null; status: string }[],
   registros: { card_id: string; pessoa_id: string }[],
 ): Map<string, number> {
-  const registrados = new Set(registros.map((r) => `${r.card_id} ${r.pessoa_id}`));
+  const registrados = new Set(registros.map((r) => `${r.card_id}\u0000${r.pessoa_id}`));
   const contagem = new Map<string, number>();
   for (const c of cards) {
     if (c.status !== "concluido" || !c.responsavel_id) continue;
-    if (registrados.has(`${c.id} ${c.responsavel_id}`)) continue;
+    if (registrados.has(`${c.id}\u0000${c.responsavel_id}`)) continue;
     contagem.set(c.responsavel_id, (contagem.get(c.responsavel_id) ?? 0) + 1);
   }
   return contagem;

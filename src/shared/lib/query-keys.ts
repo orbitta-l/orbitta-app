@@ -33,4 +33,7 @@ export const chaves = {
   meusCards: ["cards", "meus"] as const,
   catalogoTecnologias: ["tecnologias"] as const,
   colegas: ["time", "colegas"] as const,
+  // Área do líder (ADR 0015)
+  quadroDoTime: (timeId: string) => ["painel", "quadro", timeId] as const,
+  comparacao: (ids: string[]) => ["painel", "comparacao", ...ids] as const,
 };

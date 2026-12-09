@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { Consulta } from "@/shared/ui/Pagina";
 import { useFichaLiderado } from "../hooks";
+import { TarefasDoLiderado } from "@/features/time/components/TarefasDoLiderado";
 import { TrilhaDoLiderado } from "@/features/trilha/components/TrilhaDoLiderado";
 import { ROTULO_IMPEDIMENTO, ROTULO_NIVEL, posicaoDoNivel, type NivelGeral } from "../painel";
 import type { FichaLiderado as Ficha } from "../api";
@@ -159,6 +160,9 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
           <TabsTrigger value="trilha" className="rounded-xl px-4 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             Trilha
           </TabsTrigger>
+          <TabsTrigger value="tarefas" className="rounded-xl px-4 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            Tarefas
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="competencias" className="mt-4">
@@ -242,6 +246,10 @@ function Conteudo({ ficha, pessoaId }: { ficha: Ficha; pessoaId: string }) {
               Ver competências <ArrowRight className="h-3 w-3" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </p>
+        </TabsContent>
+
+        <TabsContent value="tarefas" className="mt-4">
+          <TarefasDoLiderado pessoaId={pessoaId} />
         </TabsContent>
       </Tabs>
     </div>

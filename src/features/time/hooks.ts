@@ -48,3 +48,18 @@ export function useRemoverLiderado(timeId: string) {
     onSuccess: () => cliente.invalidateQueries({ queryKey: chaves.membros(timeId) }),
   });
 }
+
+/** Cards, registros, ciclo de cada liderado e última leitura do quadro. */
+export function useQuadroDoTime(timeId: string | undefined) {
+  return useQuery({ queryKey: chaves.quadroDoTime(timeId ?? ""), queryFn: () => api.carregarQuadroDoTime(timeId!), enabled: !!timeId });
+}
+
+/** Competências das pessoas escolhidas para comparar (2 a 4, do próprio time). */
+export function useComparacao(pessoas: { id: string; nome: string }[]) {
+  const ids = pessoas.map((p) => p.id).sort();
+  return useQuery({ queryKey: chaves.comparacao(ids), queryFn: () => api.carregarComparacao(pessoas), enabled: pessoas.length >= 2 });
+}
+
+export function useTarefasDaPessoa(pessoaId: string) {
+  return useQuery({ queryKey: [...chaves.quadroDoTime("pessoa"), pessoaId], queryFn: () => api.carregarTarefasDaPessoa(pessoaId) });
+}
