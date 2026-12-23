@@ -1,34 +1,17 @@
-import { ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuth } from '@/context/AuthContext';
-import { UserRole } from '@/types/mer';
-import type { Perfil } from '@/features/auth/sessao';
-import { CarregandoTela } from '@/shared/ui/CarregandoOrbita';
+import type { ReactNode } from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import type { Perfil } from "@/features/auth/sessao";
+import { CarregandoTela } from "@/shared/ui/CarregandoOrbita";
 
-type ProtectedRouteProps =
-  // Telas do esquema novo: exigem um perfil (rh, lider, liderado, diretoria).
-  | { children: ReactNode; perfil: Perfil; allowedRole?: never }
-  // Telas antigas: exigem o papel da tabela usuario.
-  | { children: ReactNode; allowedRole: UserRole; perfil?: never };
+/** Exige login e um perfil (rh, lider, liderado, diretoria); senão, leva à tela da pessoa. */
+export function ProtectedRoute({ children, perfil }: { children: ReactNode; perfil: Perfil }) {
+  const { isAuthenticated, pessoa, perfis, destinoInicial, loading } = useAuth();
 
-export function ProtectedRoute({ children, allowedRole, perfil }: ProtectedRouteProps) {
-  const { isAuthenticated, profile, pessoa, perfis, destinoInicial, loading } = useAuth();
-
-  if (loading) {
-    return <CarregandoTela />;
+  if (loading) return <CarregandoTela />;
+  if (!isAuthenticated) return <Navigate to="/" replace />;
+  if (!pessoa || pessoa.primeiro_acesso || !perfis.includes(perfil)) {
+    return <Navigate to={destinoInicial ?? "/"} replace />;
   }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/" replace />;
-  }
-
-  const outraTela = <Navigate to={destinoInicial ?? '/'} replace />;
-
-  if (perfil) {
-    if (!pessoa || pessoa.primeiro_acesso || !perfis.includes(perfil)) return outraTela;
-    return <>{children}</>;
-  }
-
-  if (!profile || profile.role !== allowedRole) return outraTela;
   return <>{children}</>;
 }

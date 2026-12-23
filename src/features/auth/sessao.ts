@@ -1,8 +1,6 @@
-// Sessão do esquema novo (pessoas e perfis) e a rota inicial de cada pessoa.
-// Convive com o perfil antigo (tabela usuario) até a virada.
+// Sessão da pessoa logada (pessoas e perfis) e a rota inicial de cada uma.
 
 import { supabase } from "@/lib/supabaseClient";
-import type { Usuario } from "@/types/mer";
 
 export type Perfil = "liderado" | "lider" | "rh" | "diretoria";
 
@@ -22,36 +20,26 @@ export interface SessaoNova {
 }
 
 export const ROTA_PRIMEIRO_ACESSO = "/set-new-password";
+export const ROTA_SEM_CADASTRO = "/sem-cadastro";
 
-/** Tela de entrada de cada perfil do esquema novo, em ordem de prioridade. */
+/** Tela de entrada de cada perfil, em ordem de prioridade. */
 export const ROTA_POR_PERFIL: [Perfil, string][] = [
   ["rh", "/rh"],
   ["lider", "/lider"],
   ["liderado", "/liderado"],
 ];
 
-/**
- * Para onde a pessoa vai depois do login. O esquema novo tem prioridade; quem
- * só existe no esquema antigo continua indo para as telas antigas.
- */
-export function rotaInicial(sessao: SessaoNova | null, perfilAntigo: Usuario | null): string | null {
-  if (sessao) {
-    if (sessao.pessoa.primeiro_acesso) return ROTA_PRIMEIRO_ACESSO;
-    return ROTA_POR_PERFIL.find(([perfil]) => sessao.perfis.includes(perfil))?.[1] ?? null;
-  }
-  if (perfilAntigo) {
-    if (perfilAntigo.role === "LIDERADO" && perfilAntigo.first_login) return ROTA_PRIMEIRO_ACESSO;
-    return perfilAntigo.role === "LIDER" ? "/dashboard-lider" : "/dashboard-liderado";
-  }
-  return null;
+/** Para onde a conta logada vai depois do login. */
+export function rotaInicial(sessao: SessaoNova | null): string {
+  if (!sessao) return ROTA_SEM_CADASTRO;
+  if (sessao.pessoa.primeiro_acesso) return ROTA_PRIMEIRO_ACESSO;
+  return ROTA_POR_PERFIL.find(([perfil]) => sessao.perfis.includes(perfil))?.[1] ?? ROTA_SEM_CADASTRO;
 }
 
+/** Null: a conta não tem cadastro. Falha de rede ou do banco vira erro. */
 export async function carregarSessaoNova(): Promise<SessaoNova | null> {
   const { data, error } = await supabase.rpc("minha_sessao");
-  if (error) {
-    console.error("Erro ao carregar a sessão:", error.message);
-    return null;
-  }
+  if (error) throw new Error(`Erro ao carregar a sessão: ${error.message}`);
   return (data as SessaoNova | null) ?? null;
 }
 

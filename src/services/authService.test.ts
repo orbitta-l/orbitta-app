@@ -1,12 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 
-const signOut = vi.fn();
-
-vi.mock("@/lib/supabaseClient", () => ({
-  supabase: { auth: { signOut: (...args: unknown[]) => signOut(...args) } },
-}));
-
+import { supabaseFalso } from "@/testes/supabaseFalso";
 import { logoutUser } from "./authService";
+
+const { signOut } = supabaseFalso;
 
 describe("logoutUser", () => {
   beforeEach(() => signOut.mockReset());

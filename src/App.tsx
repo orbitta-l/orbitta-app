@@ -3,8 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense, ReactNode } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { CarregandoTela } from "./shared/ui/CarregandoOrbita";
 import { DashboardLayout } from "./components/DashboardLayout";
@@ -16,17 +16,10 @@ import { ProvedorDeTema } from "./shared/ui/ProvedorDeTema";
 const Landing = lazy(() => import("./pages/Landing"));
 const Login = lazy(() => import("./pages/Login"));
 const SetNewPassword = lazy(() => import("./pages/SetNewPassword"));
-const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const Home = lazy(() => import("./pages/Home"));
-const Team = lazy(() => import("./pages/Team"));
-const MemberDetail = lazy(() => import("./pages/MemberDetail"));
-const Compare = lazy(() => import("./pages/Compare"));
-const EvaluationList = lazy(() => import("./pages/EvaluationList"));
-const Evaluation = lazy(() => import("./pages/Evaluation"));
-const DashboardLiderado = lazy(() => import("./pages/DashboardLiderado"));
+const SemCadastro = lazy(() => import("./features/auth/pages/SemCadastro"));
 
-// Esquema novo (docs/plano-implementacao.md, fluxos do RH, do líder e do cadastro).
+// Áreas do RH, do líder e do liderado (docs/plano-implementacao.md).
 const RhInicio = lazy(() => import("./features/rh/pages/RhInicio"));
 const RhDocumentos = lazy(() => import("./features/rh/pages/RhDocumentos"));
 const RhConferencia = lazy(() => import("./features/rh/pages/RhConferencia"));
@@ -46,18 +39,18 @@ const Album = lazy(() => import("./features/album/pages/Album"));
 const ConfiguracoesLider = lazy(() => import("./features/time/pages/ConfiguracoesLider"));
 const AvaliacaoComportamental = lazy(() => import("./features/avaliacao/pages/AvaliacaoComportamental"));
 
-
-
 const CarregandoPagina = () => <CarregandoTela />;
 
-// Páginas do líder: login obrigatório, papel LIDER e barra lateral.
-const PaginaLider = ({ children }: { children: ReactNode }) => (
-  <ProtectedRoute allowedRole="LIDER">
-    <DashboardLayout>{children}</DashboardLayout>
-  </ProtectedRoute>
-);
+// Endereços da versão 1.0 (branch release-1.0), que ainda podem estar salvos no
+// navegador: levam à área da pessoa ou, sem login, à página inicial.
+const ROTAS_DA_VERSAO_1 = ["/dashboard-lider", "/dashboard-liderado", "/home", "/team/*", "/compare", "/evaluation/*", "/settings"];
 
-// Páginas do esquema novo: login obrigatório, perfil exigido e barra lateral.
+const IrParaMinhaArea = () => {
+  const { destinoInicial } = useAuth();
+  return <Navigate to={destinoInicial ?? "/"} replace />;
+};
+
+// Páginas logadas: login obrigatório, perfil exigido e barra lateral.
 const PaginaDoPerfil = ({ perfil, children }: { perfil: Perfil; children: ReactNode }) => (
   <ProtectedRoute perfil={perfil}>
     <DashboardLayout>{children}</DashboardLayout>
@@ -80,29 +73,12 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/set-new-password" element={<SetNewPassword />} />
 
-              {/* Líder técnico */}
-              <Route path="/dashboard-lider" element={<PaginaLider><Home /></PaginaLider>} />
-              <Route path="/home" element={<PaginaLider><Home /></PaginaLider>} />
-              <Route path="/team" element={<PaginaLider><Team /></PaginaLider>} />
-              <Route path="/team/:memberId" element={<PaginaLider><MemberDetail /></PaginaLider>} />
-              <Route path="/compare" element={<PaginaLider><Compare /></PaginaLider>} />
-              <Route path="/evaluation" element={<PaginaLider><EvaluationList /></PaginaLider>} />
-              <Route path="/evaluation/:memberId" element={<PaginaLider><Evaluation /></PaginaLider>} />
-              <Route path="/settings" element={<PaginaLider><Settings /></PaginaLider>} />
+              <Route path="/sem-cadastro" element={<SemCadastro />} />
+              {ROTAS_DA_VERSAO_1.map((rota) => (
+                <Route key={rota} path={rota} element={<IrParaMinhaArea />} />
+              ))}
 
-              {/* Liderado do esquema antigo: barra lateral com o Sair, como as outras áreas */}
-              <Route
-                path="/dashboard-liderado"
-                element={
-                  <ProtectedRoute allowedRole="LIDERADO">
-                    <DashboardLayout>
-                      <DashboardLiderado />
-                    </DashboardLayout>
-                  </ProtectedRoute>
-                }
-              />
-
-              {/* RH (esquema novo) */}
+              {/* RH */}
               <Route path="/rh" element={<PaginaDoPerfil perfil="rh"><RhInicio /></PaginaDoPerfil>} />
               <Route path="/rh/documentos" element={<PaginaDoPerfil perfil="rh"><RhDocumentos /></PaginaDoPerfil>} />
               <Route path="/rh/conferencia" element={<PaginaDoPerfil perfil="rh"><RhConferencia /></PaginaDoPerfil>} />
@@ -110,7 +86,7 @@ const App = () => (
               <Route path="/rh/modelos/:modeloId" element={<PaginaDoPerfil perfil="rh"><RhModeloEditor /></PaginaDoPerfil>} />
               <Route path="/rh/lideres" element={<PaginaDoPerfil perfil="rh"><RhLideres /></PaginaDoPerfil>} />
 
-              {/* Líder técnico e liderado (esquema novo) */}
+              {/* Líder técnico e liderado */}
               <Route path="/lider" element={<PaginaDoPerfil perfil="lider"><InicioLider /></PaginaDoPerfil>} />
               <Route path="/lider/desempenho" element={<PaginaDoPerfil perfil="lider"><Desempenho /></PaginaDoPerfil>} />
               <Route path="/lider/avaliacoes" element={<PaginaDoPerfil perfil="lider"><AvaliacoesLider /></PaginaDoPerfil>} />

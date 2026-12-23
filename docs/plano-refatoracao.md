@@ -15,6 +15,8 @@
 - Feito da etapa 1, em parte: a migração `supabase/migrations/20261205180000_correcao_seguranca.sql` está escrita, mas ainda não foi aplicada no banco.
 - Falta da etapa 0: Supabase CLI, dumps do banco e a troca da possível senha que estava no `AI_RULES.md`.
 
+**Virada do site, em 23/12:** a interface antiga saiu de `dev` e `main` (telas, `mockData.ts`, `evaluationTemplates.ts`, `types/mer.ts`, serviços antigos e as fontes de `create-liderado` e `delete-liderado`) e está preservada no branch `release-1.0`, criado do commit `9508d22`. As tabelas e funções antigas do banco ficam enquanto a `release-1.0` for usada; por isso a migração final da etapa 8 continua pendente. As notas antigas não migram: maturidade só sobe com evidência que tem origem e link.
+
 ## 1. Onde estamos e para onde vamos
 
 | Tema | Projeto atual | Projeto do kit |

@@ -8,26 +8,34 @@ import { vi } from "vitest";
 export const authFalso = {
   logout: vi.fn(),
   navigate: vi.fn(),
+  recarregarSessao: vi.fn(),
   estado: {
-    profile: null as null | { nome?: string; email?: string; avatar_url?: string | null },
     pessoa: { id: "p1", nome: "Ana Lima", email: "ana@exemplo.com" } as { id: string; nome: string; email: string } | null,
     perfis: ["lider"] as string[],
     empresa: { id: "e1", nome: "Nebula Tech" } as { id: string; nome: string } | null,
+    isAuthenticated: true,
+    loading: false,
+    erroSessao: false,
+    destinoInicial: "/lider" as string | null,
   },
 };
 
 export function reiniciarAuthFalso(estado: Partial<typeof authFalso.estado> = {}) {
   authFalso.logout.mockClear();
   authFalso.navigate.mockClear();
+  authFalso.recarregarSessao.mockClear();
   authFalso.estado = {
-    profile: null,
     pessoa: { id: "p1", nome: "Ana Lima", email: "ana@exemplo.com" },
     perfis: ["lider"],
     empresa: { id: "e1", nome: "Nebula Tech" },
+    isAuthenticated: true,
+    loading: false,
+    erroSessao: false,
+    destinoInicial: "/lider",
     ...estado,
   };
 }
 
 export function useAuthFalso() {
-  return { logout: authFalso.logout, ...authFalso.estado };
+  return { logout: authFalso.logout, recarregarSessao: authFalso.recarregarSessao, ...authFalso.estado };
 }

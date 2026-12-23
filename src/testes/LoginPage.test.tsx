@@ -11,7 +11,6 @@ const mockNavigate = vi.fn();
 vi.mock("@/context/AuthContext", () => ({
   useAuth: () => ({
     login: mockLogin,
-    profile: null,
   }),
 }));
 
