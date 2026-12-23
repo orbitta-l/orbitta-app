@@ -54,7 +54,7 @@ A função só roda pelo SQL Editor (ninguém do site consegue chamá-la).
 2. **Líder:** entra com a senha temporária, troca a senha, cria o time, vê o painel completo em cinza e sem animação, e cadastra um liderado num cargo com modelo aprovado.
 3. **Liderado:** entra com a senha temporária, troca a senha e vê a tela de início (a autoavaliação chega no próximo fluxo).
 
-Quem só existe no esquema antigo (tabela `usuario`) continua entrando nas telas antigas, como hoje.
+Quem só existe no esquema antigo (tabela `usuario`) entra e vê o aviso "Conta sem cadastro", com a orientação de falar com o RH. As telas antigas estão no branch `release-1.0`.
 
 ## Testes
 

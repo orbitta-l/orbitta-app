@@ -25,7 +25,6 @@ import { cn } from "@/lib/utils";
 import { Logo } from "@/shared/ui/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { getCargoNameById } from "@/utils/cargoUtils";
 import type { Perfil } from "@/features/auth/sessao";
 import { NOME_DO_PERFIL, useSair } from "@/features/auth/useSair";
 import { useTemaDoPerfil } from "@/shared/ui/tema";
@@ -39,17 +38,7 @@ interface ItemMenu {
   label: string;
 }
 
-// Menu das telas antigas (tabela usuario).
-const navItems: ItemMenu[] = [
-  { to: "/dashboard-lider", icon: Home, label: "Dashboard" },
-  { to: "/team", icon: Users, label: "Time" },
-  { to: "/evaluation", icon: ClipboardCheck, label: "Avaliação" },
-];
-
-// Liderado que só existe no esquema antigo: a página antiga dele.
-const menuAntigoLiderado: ItemMenu[] = [{ to: "/dashboard-liderado", icon: Home, label: "Meu desenvolvimento" }];
-
-// Menu do esquema novo, montado pelos perfis da pessoa (RF01).
+// Menu montado pelos perfis da pessoa (RF01).
 const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
   rh: [
     { to: "/rh", icon: Home, label: "Visão geral" },
@@ -77,7 +66,7 @@ const MENU_POR_PERFIL: Record<Perfil, ItemMenu[]> = {
 };
 
 // Telas de entrada só ficam marcadas na própria rota, não nas filhas.
-const ROTAS_DE_ENTRADA = ["/dashboard-lider", "/rh", "/lider", "/liderado"];
+const ROTAS_DE_ENTRADA = ["/rh", "/lider", "/liderado"];
 
 /** Órbitas em traço fino no rodapé da barra: só decoração, nada de texto por cima. */
 function OrbitaDecorativa() {
@@ -164,20 +153,15 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlternar, contadores = {} }: SidebarProps) => {
-  const { profile, pessoa, perfis, empresa } = useAuth();
+  const { pessoa, perfis, empresa } = useAuth();
   const sair = useSair(aoNavegar);
   const compacta = modo === "fixa" && recolhida;
   const tema = useTemaDoPerfil();
 
-  const userName = pessoa?.nome || profile?.nome || "Usuário";
-  const userEmail = pessoa?.email || profile?.email || "email@exemplo.com";
-  const userCargo = pessoa
-    ? perfis.map((p) => NOME_DO_PERFIL[p]).join(" · ")
-    : profile?.id_cargo ? getCargoNameById(profile.id_cargo) : "N/A";
-  const liderAntigo = !pessoa && profile?.role !== "LIDERADO";
-  const itensMenu = pessoa ? perfis.flatMap((p) => MENU_POR_PERFIL[p]) : liderAntigo ? navItems : menuAntigoLiderado;
-  // Configurações só existe nas telas antigas do líder por enquanto.
-  const mostrarConfiguracoes = liderAntigo;
+  const userName = pessoa?.nome || "Usuário";
+  const userEmail = pessoa?.email ?? "";
+  const userCargo = perfis.map((p) => NOME_DO_PERFIL[p]).join(" · ");
+  const itensMenu = perfis.flatMap((p) => MENU_POR_PERFIL[p]);
 
   // Botão de recolher no canto superior da própria barra, discreto até receber
   // o ponteiro ou o foco. A gaveta do celular não tem.
@@ -224,7 +208,7 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
             {botaoAlternar && <div className="absolute right-2 top-2">{botaoAlternar}</div>}
           </div>
 
-          {/* Área do liderado: cartão próprio. Líder (e telas antigas) seguem com o cartão de antes. */}
+          {/* Área do liderado: cartão próprio. Líder e RH usam o cartão comum. */}
           {tema === "liderado" ? (
             <CartaoLiderado nome={userName} email={userEmail} />
           ) : (
@@ -261,11 +245,8 @@ export const Sidebar = ({ modo = "fixa", aoNavegar, recolhida = false, aoAlterna
         ))}
       </nav>
 
-      {/* Rodapé: Configurações (só nas telas antigas), tema escuro e Sair, a única saída da conta em todas as áreas. */}
+      {/* Rodapé: tema escuro e Sair, a única saída da conta em todas as áreas. */}
       <div className={cn("relative flex flex-col gap-1", compacta ? "mt-3 items-center gap-3 px-2.5" : "border-t border-tema-texto/15 p-3")}>
-        {mostrarConfiguracoes && (
-          <ItemDaBarra item={{ to: "/settings", icon: Settings, label: "Configurações" }} compacta={compacta} aoNavegar={aoNavegar} />
-        )}
         <AlternarTema compacta={compacta} className={classesDoItem(compacta)} />
         <ComDica compacta={compacta} rotulo="Sair">
           <button type="button" onClick={sair} aria-label="Sair" className={classesDoItem(compacta)}>

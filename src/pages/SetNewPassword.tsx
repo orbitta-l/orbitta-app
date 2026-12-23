@@ -29,9 +29,8 @@ type PasswordFormData = z.infer<typeof passwordSchema>;
 export default function SetNewPassword() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { profile, pessoa, destinoInicial, updateFirstLoginStatus, loading: authLoading, session } = useAuth();
-  // Esquema novo (pessoas) ou antigo (usuario).
-  const primeiroAcesso = pessoa ? pessoa.primeiro_acesso : profile?.first_login;
+  const { pessoa, destinoInicial, updateFirstLoginStatus, loading: authLoading, session } = useAuth();
+  const primeiroAcesso = pessoa?.primeiro_acesso;
 
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -126,8 +125,6 @@ export default function SetNewPassword() {
       return;
     }
 
-    const authUid = session.user.id;
-
     try {
       // A senha muda antes da marca de primeiro acesso: se a troca falhar,
       // a pessoa continua nesta tela em vez de ficar com a senha temporária.
@@ -136,7 +133,7 @@ export default function SetNewPassword() {
         throw updateError;
       }
 
-      const { success, error: flagError } = await updateFirstLoginStatus(authUid);
+      const { success, error: flagError } = await updateFirstLoginStatus();
       if (!success) {
         throw new Error(flagError || "A senha foi trocada, mas não foi possível concluir o primeiro acesso. Entre de novo.");
       }

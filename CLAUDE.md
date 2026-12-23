@@ -25,7 +25,7 @@ Valem em todo código, tela, consulta e prompt:
 
 ## Como trabalhar
 
-- **Branches:** o desenvolvimento parte de `dev`. Crie um branch por tarefa a partir de `dev` (por exemplo, `frente-a/rf04-leitor`) e junte de volta em `dev`; `main` não recebe commits diretos.
+- **Branches:** o desenvolvimento parte de `dev`. Crie um branch por tarefa a partir de `dev` (por exemplo, `frente-a/rf04-leitor`) e junte de volta em `dev`; `main` não recebe commits diretos. O branch `release-1.0` guarda a versão antiga (interface de avaliação manual, tabela `usuario`) e não recebe código novo; `dev` e `main` têm só a interface nova. As tabelas, funções SQL e Edge Functions antigas (`create-liderado`, `delete-liderado`) continuam publicadas no Supabase porque a `release-1.0` depende delas.
 - **Skills:** antes de cada tarefa, escolha a skill e a ferramenta pela tabela de [docs/ferramentas.md](docs/ferramentas.md). As skills dão o método; os documentos deste repositório decidem cores, fontes, ícones, tema e regras do produto.
 - As regras acima nascem como testes: escreva o teste, veja-o **vermelho**, depois faça passar.
 - Toda mudança de banco vira migração versionada em `supabase/migrations/`.

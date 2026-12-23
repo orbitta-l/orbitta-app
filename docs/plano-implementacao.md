@@ -53,8 +53,8 @@ Implementados no código (fluxos das seções 3, 4 e 5): ingestão pelo RH, prim
 
 Diferenças em relação ao texto deste plano:
 
-- O cliente tipado (`src/shared/lib/supabase.ts`) e os tipos gerados cobrem só o esquema novo; as telas antigas seguem com o cliente sem tipo até a virada.
-- O `AuthContext` ficou em `src/context/` e carrega os dois esquemas: quem existe no novo vai para `/rh`, `/lider` ou `/liderado`; quem só existe no antigo continua nas telas antigas.
+- O cliente tipado (`src/shared/lib/supabase.ts`) e os tipos gerados cobrem só o esquema novo. As telas antigas saíram de `dev` e `main` e estão no branch `release-1.0`.
+- O `AuthContext` ficou em `src/context/` e carrega só o esquema novo: cada pessoa vai para `/rh`, `/lider` ou `/liderado`; conta sem cadastro em `pessoas` vai para `/sem-cadastro`.
 - O painel do líder no esquema novo fica sempre inativo até o fluxo de primeira avaliação (seção 6) existir; `src/features/painel/estado.ts` já decide o estado pela contagem de avaliações concluídas.
 - A paleta centralizada e o `ChartCard` (seção 8.2) ficam para o fluxo de primeira avaliação, quando o estado ativo passa a existir. Por ora, os dois gráficos mantidos usam a prop `empty`, e o gráfico de barras não anima no estado inativo.
 - O líder também é convidado com o usuário do Jira, para ligar os cards dele quando necessário.

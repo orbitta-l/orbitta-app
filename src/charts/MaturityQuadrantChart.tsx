@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScatterChart, Scatter, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, ReferenceArea } from 'recharts';
-import { NivelMaturidade } from "@/types/mer";
+import type { NivelMaturidade } from "@/charts/nivelMaturidade";
 import { Button } from "@/components/ui/button"; 
 import { cn } from "@/lib/utils";
 import { useNavigate } from "react-router-dom";
@@ -79,7 +79,7 @@ const CustomDot = (props: any) => {
   );
 };
 
-export default function MaturityQuadrantChart({ teamMembers, empty = false, rotaDoMembro = (id) => `/team/${id}` }: CompetencyQuadrantChartProps) {
+export default function MaturityQuadrantChart({ teamMembers, empty = false, rotaDoMembro = (id) => `/lider/time/${id}` }: CompetencyQuadrantChartProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedPointPosition, setSelectedPointPosition] = useState<{ x: string | number; y: string | number } | null>(null);

@@ -2,7 +2,7 @@
 
 Plataforma que transforma o trabalho real do quadro ágil (Jira) em desenvolvimento do liderado. O liderado escreve um bloco curto na descrição do card; o sistema extrai evidências, detecta barreiras e monta trilhas que só fecham quando comprovadas no trabalho. O líder técnico recebe um painel e um copiloto, sem carga extra.
 
-O projeto está em refatoração para o MVP da demonstração de 11/12/2026. O modelo antigo, de avaliação manual por notas, foi retirado do código.
+O projeto está em refatoração para o MVP da demonstração de 11/12/2026. O modelo antigo, de avaliação manual por notas, foi retirado do código e está preservado no branch `release-1.0`.
 
 ## Documentos
 

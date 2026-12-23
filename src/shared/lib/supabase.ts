@@ -1,6 +1,6 @@
-// Cliente do Supabase tipado com o esquema novo. Use este nas features novas
-// (src/features); o cliente sem tipo de src/lib/supabaseClient.ts continua
-// servindo às telas antigas até a virada. É a mesma instância (uma sessão só).
+// Cliente do Supabase tipado com o esquema novo. Use este nas features
+// (src/features); o cliente sem tipo de src/lib/supabaseClient.ts serve à
+// autenticação e às Edge Functions. É a mesma instância (uma sessão só).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabaseClient";

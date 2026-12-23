@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
-vi.mock("@/lib/supabaseClient", () => ({ supabase: {} }));
+import { carregarSessaoNova, rotaInicial, type SessaoNova } from "./sessao";
+import { supabaseFalso } from "@/testes/supabaseFalso";
 
-import { rotaInicial, type SessaoNova } from "./sessao";
-import type { Usuario } from "@/types/mer";
+const { rpc } = supabaseFalso;
 
 function sessao(perfis: SessaoNova["perfis"], primeiroAcesso = false): SessaoNova {
   return {
@@ -14,31 +14,38 @@ function sessao(perfis: SessaoNova["perfis"], primeiroAcesso = false): SessaoNov
 }
 
 describe("rotaInicial", () => {
-  it("leva cada perfil do esquema novo à sua tela", () => {
-    expect(rotaInicial(sessao(["rh"]), null)).toBe("/rh");
-    expect(rotaInicial(sessao(["lider"]), null)).toBe("/lider");
-    expect(rotaInicial(sessao(["liderado"]), null)).toBe("/liderado");
+  it("leva cada perfil à sua tela", () => {
+    expect(rotaInicial(sessao(["rh"]))).toBe("/rh");
+    expect(rotaInicial(sessao(["lider"]))).toBe("/lider");
+    expect(rotaInicial(sessao(["liderado"]))).toBe("/liderado");
   });
 
   it("dá prioridade ao RH e depois ao líder quando a pessoa tem vários perfis", () => {
-    expect(rotaInicial(sessao(["liderado", "lider"]), null)).toBe("/lider");
-    expect(rotaInicial(sessao(["lider", "rh"]), null)).toBe("/rh");
+    expect(rotaInicial(sessao(["liderado", "lider"]))).toBe("/lider");
+    expect(rotaInicial(sessao(["lider", "rh"]))).toBe("/rh");
   });
 
   it("manda para a troca de senha no primeiro acesso, para qualquer perfil", () => {
-    expect(rotaInicial(sessao(["lider"], true), null)).toBe("/set-new-password");
-    expect(rotaInicial(sessao(["rh"], true), null)).toBe("/set-new-password");
+    expect(rotaInicial(sessao(["lider"], true))).toBe("/set-new-password");
+    expect(rotaInicial(sessao(["rh"], true))).toBe("/set-new-password");
   });
 
-  it("mantém as telas antigas para quem só existe no esquema antigo", () => {
-    const lider = { role: "LIDER", first_login: false } as Usuario;
-    const lideradoNovo = { role: "LIDERADO", first_login: true } as Usuario;
-    expect(rotaInicial(null, lider)).toBe("/dashboard-lider");
-    expect(rotaInicial(null, lideradoNovo)).toBe("/set-new-password");
+  it("sem cadastro ou sem área própria, leva ao aviso de conta sem cadastro", () => {
+    expect(rotaInicial(null)).toBe("/sem-cadastro");
+    expect(rotaInicial(sessao([]))).toBe("/sem-cadastro");
+  });
+});
+
+describe("carregarSessaoNova", () => {
+  beforeEach(() => rpc.mockReset());
+
+  it("devolve null quando a conta não tem cadastro", async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    await expect(carregarSessaoNova()).resolves.toBeNull();
   });
 
-  it("sem cadastro em nenhum esquema não tem rota", () => {
-    expect(rotaInicial(null, null)).toBeNull();
-    expect(rotaInicial(sessao([]), null)).toBeNull();
+  it("falha de rede ou do banco vira erro, não falta de cadastro", async () => {
+    rpc.mockResolvedValue({ data: null, error: { message: "fora do ar" } });
+    await expect(carregarSessaoNova()).rejects.toThrow();
   });
 });
