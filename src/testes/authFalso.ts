@@ -6,6 +6,7 @@
 import { vi } from "vitest";
 
 export const authFalso = {
+  login: vi.fn(),
   logout: vi.fn(),
   navigate: vi.fn(),
   recarregarSessao: vi.fn(),
@@ -21,6 +22,7 @@ export const authFalso = {
 };
 
 export function reiniciarAuthFalso(estado: Partial<typeof authFalso.estado> = {}) {
+  authFalso.login.mockReset();
   authFalso.logout.mockClear();
   authFalso.navigate.mockClear();
   authFalso.recarregarSessao.mockClear();
@@ -37,5 +39,5 @@ export function reiniciarAuthFalso(estado: Partial<typeof authFalso.estado> = {}
 }
 
 export function useAuthFalso() {
-  return { logout: authFalso.logout, recarregarSessao: authFalso.recarregarSessao, ...authFalso.estado };
+  return { login: authFalso.login, logout: authFalso.logout, recarregarSessao: authFalso.recarregarSessao, ...authFalso.estado };
 }
